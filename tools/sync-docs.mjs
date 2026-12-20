@@ -9,7 +9,7 @@
 // names, backup/restore commands and the egress firewall. No customer needs
 // it, and publishing it hands an attacker a map.
 
-import { copyFileSync, existsSync } from 'node:fs'
+import { copyFileSync, existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { execSync } from 'node:child_process'
 
@@ -18,6 +18,7 @@ const PUBLIC_DOCS = [
   'concepts.md',
   'guide-autopilot.md',
   'guide-checks.md',
+  'guide-github-actions.md',
   'guide-azure-devops.md',
   'recipes.md',
   'guide-sessions.md',
@@ -25,21 +26,34 @@ const PUBLIC_DOCS = [
   'guide-extract.md',
   'guide-crawling.md',
   'guide-capture.md',
-  'guide-proxies.md',
   'guide-device-profile.md',
-  'guide-unblocking.md',
   'guide-sdk.md',
   'guide-integrations.md',
   'api-reference.md',
   'errors.md',
   'mcp.md',
+  'unlisted.md',
 ]
+
+// Pages that were published once and have since been deleted in the platform
+// repo. Copying only adds files, so without this the old page would stay on
+// the site, still linked from search, describing something we no longer do.
+const RETIRED_DOCS = ['guide-proxies.md', 'guide-unblocking.md']
 
 const repo = process.argv[2] || process.env.PLATFORM_REPO || '../platform'
 const src = join(repo, 'docs')
 if (!existsSync(src)) {
   console.error(`No docs/ at ${src}. Pass the platform repo path: npm run sync -- ../platform`)
   process.exit(1)
+}
+
+for (const file of RETIRED_DOCS) {
+  for (const stale of [join('content', file), join('docs', file), join('docs', file.replace(/\.md$/, '.html'))]) {
+    if (existsSync(stale)) {
+      rmSync(stale)
+      console.log(`  retired ${stale}`)
+    }
+  }
 }
 
 for (const file of PUBLIC_DOCS) {

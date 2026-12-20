@@ -33,39 +33,46 @@ const OUT = 'docs'
 // Reading order for someone new, not alphabetical. Drives prev/next paging.
 const NAV = [
   ['quickstart', 'Quickstart'],
-  ['concepts', 'Concepts'],
-  ['recipes', 'Recipes'],
-  ['guide-autopilot', 'Autopilot'],
   ['guide-checks', 'Checks'],
+  ['guide-github-actions', 'GitHub Actions'],
   ['guide-azure-devops', 'Azure DevOps'],
+  ['guide-autopilot', 'Autopilot'],
+  ['concepts', 'Concepts'],
+  ['guide-capture', 'Screenshots'],
+  ['guide-device-profile', 'Device profiles'],
+  ['api-reference', 'API reference'],
+  ['errors', 'Errors'],
+  ['mcp', 'MCP server'],
+  ['unlisted', 'Unlisted endpoints'],
   ['guide-sessions', 'Sessions & stable sessions'],
   ['guide-viewer', 'The live viewer'],
   ['guide-extract', 'Structured extraction'],
   ['guide-crawling', 'Crawling a site'],
-  ['guide-capture', 'Screenshots & PDFs'],
-  ['guide-proxies', 'Proxies & geo-targeting'],
-  ['guide-device-profile', 'Device profiles'],
-  ['guide-unblocking', 'Getting through walls'],
-  ['api-reference', 'API reference'],
-  ['errors', 'Errors'],
+  ['recipes', 'Recipes'],
   ['guide-sdk', 'SDKs'],
   ['guide-integrations', 'Integrations'],
-  ['mcp', 'MCP server'],
 ]
 
 // The guide pages, in the order they appear in the sidebar's Guides group.
 const GUIDES = [
-  ['guide-autopilot', 'Autopilot'],
   ['guide-checks', 'Checks'],
+  ['guide-github-actions', 'GitHub Actions'],
   ['guide-azure-devops', 'Azure DevOps'],
+  ['guide-autopilot', 'Autopilot'],
+  ['guide-capture', 'Screenshots'],
+  ['guide-device-profile', 'Device profiles'],
+]
+
+// What a RunBrowser account does not get (it answers 404), kept for people who
+// run the platform themselves with RUNBROWSER_SURFACE=full.
+const UNLISTED = [
+  ['unlisted', 'Unlisted endpoints'],
   ['guide-sessions', 'Sessions & stable sessions'],
   ['guide-viewer', 'The live viewer'],
   ['guide-extract', 'Structured extraction'],
   ['guide-crawling', 'Crawling a site'],
-  ['guide-capture', 'Screenshots & PDFs'],
-  ['guide-proxies', 'Proxies & geo-targeting'],
-  ['guide-device-profile', 'Device profiles'],
-  ['guide-unblocking', 'Getting through walls'],
+  ['guide-sdk', 'SDKs'],
+  ['guide-integrations', 'LangChain & n8n'],
 ]
 
 /**
@@ -336,7 +343,6 @@ function sidebarHtml(currentSlug) {
     <div class="nav-links">
         ${link('quickstart', 'Quickstart')}
         ${link('concepts', 'Concepts')}
-        ${link('recipes', 'Recipes')}
     </div>
 
     <span class="nav-title nav-title-spaced">Guides</span>
@@ -353,10 +359,16 @@ function sidebarHtml(currentSlug) {
 
     <span class="nav-title nav-title-spaced">Integrations</span>
     <div class="nav-links">
-        ${link('guide-sdk', 'SDKs')}
-        ${link('guide-integrations', 'LangChain & n8n')}
         ${link('mcp', 'MCP server')}
     </div>
+
+    <details class="nav-group" ${UNLISTED.some(([s]) => s === currentSlug) ? 'open' : ''}>
+      <summary class="nav-title nav-title-spaced">Unlisted</summary>
+      <div class="nav-links">
+        ${UNLISTED.map(([s, label]) => link(s, label)).join('\n        ')}
+        ${link('recipes', 'Recipes')}
+      </div>
+    </details>
 
     <span class="nav-title nav-title-spaced">Migrating</span>
     <div class="nav-links">
@@ -519,21 +531,20 @@ for (const p of rendered) {
   count++
 }
 
-const SNIPPET = `import { chromium } from 'playwright'
-
-const browser = await chromium.connectOverCDP(
-  'wss://connect.runbrowser.dev?token=' + process.env.RUNBROWSER_TOKEN,
-)
-const page = await browser.newPage()
-await page.goto('https://example.com')`
+const SNIPPET = `curl -X POST https://api.runbrowser.dev/v1/checks \\
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"name": "Checkout reaches payment",
+       "task": "Open shop.example.com, add the first product to the basket, go to checkout and check Pay by card is offered.",
+       "intervalMinutes": 60}'`
 
 const cards = [
-  ['quickstart', 'Quickstart', 'Change one line and run your existing script on our browsers.'],
-  ['guide-sessions', 'Sessions & stable sessions', 'One browser, yours while connected — and how to keep it alive between connects.'],
-  ['guide-viewer', 'The live viewer', 'Watch a run in real time, or hand someone a signed link that carries no key.'],
-  ['guide-extract', 'Structured extraction', 'A URL and a JSON Schema in, validated JSON out — on JavaScript sites too.'],
-  ['guide-crawling', 'Crawling a site', 'Smart-scrape, map and crawl — cheapest-first, and honest about what they did.'],
-  ['api-reference', 'API reference', 'Every endpoint, categorised, with request and response shapes.'],
+  ['quickstart', 'Quickstart', 'From an API key to a check that fails your build, in five calls.'],
+  ['guide-checks', 'Checks', 'How a check is worked out once, replayed without a model, and repaired when the page moves.'],
+  ['guide-github-actions', 'GitHub Actions', 'Run a suite after every deploy and fail the job when a check breaks.'],
+  ['guide-azure-devops', 'Azure DevOps', 'The same in a pipeline, and the test plans you already have turned into checks.'],
+  ['guide-autopilot', 'Autopilot', 'Describe a task in plain language and watch a real browser work through it.'],
+  ['api-reference', 'API reference', 'Every endpoint, with request and response shapes.'],
   ['mcp', 'MCP server', 'Browser tools for Claude, Cursor, or anything that speaks MCP.'],
   ['errors', 'Errors', 'Every status code we return, what causes it, and what to do about it.'],
 ]
@@ -553,15 +564,15 @@ writeFileSync(
     title: 'Documentation',
     slug: '',
     toc: [],
-    description: 'Browser checks that heal themselves, on hosted Chromium you can also drive yourself. Quickstart, guides and API reference.',
+    description: 'Browser checks: describe a flow in one sentence, and it fails your build when it breaks. Quickstart, guides and API reference.',
     body: `    <h1>Documentation</h1>
-    <p class="lede-doc">Describe what your site should do and we check it on a schedule,
-    repairing the journey when your UI moves. Underneath it is hosted Chromium you can also
-    drive yourself over plain CDP.</p>
+    <p class="lede-doc">Describe a flow in one sentence, and it fails your build when it breaks.
+    We work the steps out once on real Chrome, replay them on a schedule and after every deploy,
+    and ask you before we trust a page that changed.</p>
 
     <div class="code-block">
-      <div class="code-bar"><span class="code-lang">typescript</span><button class="copy" type="button" data-code="${escapeHtml(SNIPPET)}">Copy</button></div>
-      <pre class="language-typescript"><code>${Prism.highlight(SNIPPET, Prism.languages.typescript, 'typescript')}</code></pre>
+      <div class="code-bar"><span class="code-lang">bash</span><button class="copy" type="button" data-code="${escapeHtml(SNIPPET)}">Copy</button></div>
+      <pre class="language-bash"><code>${Prism.highlight(SNIPPET, Prism.languages.bash, 'bash')}</code></pre>
     </div>
 
     <div class="cards">
@@ -580,14 +591,16 @@ writeFileSync(join(OUT, 'search-index.json'), JSON.stringify(searchIndex))
 // Sectioned with a sentence per page rather than a flat link dump. A flat list
 // of URLs tells a model nothing about which page to open, so it opens several.
 const BLURB = {
-  quickstart: 'Connect an existing Playwright or Puppeteer script in one line, in TypeScript or Python.',
-  concepts: 'Sessions, the session lifecycle, billing granularity, stable sessions, recording, stealth, proxies and the live viewer.',
+  quickstart: 'From an API key to a check, a suite run and a build step that fails when the check does.',
+  concepts: 'Sessions, the session lifecycle, billing granularity, stable sessions, recording, stealth and the live viewer.',
   'api-reference': 'Every endpoint: the CDP WebSocket, sessions, autopilot runs, browser contexts, fetch, search and extract, with request and response shapes.',
   errors: 'Every status code and error code the API returns, with cause, fix, and whether it is worth retrying.',
   mcp: 'The hosted MCP server: browser tools for Claude, Cursor and other MCP clients.',
   'guide-autopilot': 'Describe a task in plain language: what comes back, how to turn it into a pass/fail check, and where it struggles.',
   'guide-azure-devops': 'Run checks from an Azure pipeline, and turn existing Test Plans into checks — including what cannot be automated and why.',
   'guide-checks': 'Scheduled browser journeys that heal themselves when a site is rebuilt and report when it actually breaks.',
+  'guide-github-actions': 'Run a suite from a GitHub workflow after every deploy, and fail the job when a check does not hold.',
+  unlisted: 'Routes a RunBrowser account does not get (they answer 404), kept for self-hosted deployments with RUNBROWSER_SURFACE=full.',
 }
 
 const SITE = 'https://runbrowser.dev'
@@ -609,6 +622,7 @@ for (const [slug, label] of NAV) {
   const line = `- [${label}](${SITE}/docs/${slug}.md): ${BLURB[slug] || label}`
   if (slug === 'api-reference') llms.push('', '## Reference', '')
   else if (slug === 'mcp') llms.push('', '## Integrations', '')
+  else if (slug === 'unlisted') llms.push('', '## Unlisted: answers 404 on runbrowser.dev, kept for self-hosting', '')
   llms.push(line)
 }
 llms.push('', '## Optional', '', `- [Pricing](${SITE}/#pricing): Plan limits and prices.`, '')

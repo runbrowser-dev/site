@@ -26,7 +26,9 @@ const PAGES = [
   '/docs/concepts',
   '/docs/guide-autopilot',
   '/docs/guide-checks',
+  '/docs/guide-github-actions',
   '/docs/guide-azure-devops',
+  '/docs/unlisted',
   '/docs/api-reference',
   '/docs/errors',
   '/docs/mcp',
@@ -90,6 +92,9 @@ const tokens = await page.locator('pre code .token').count()
 tokens > 40 ? ok(`${tokens} highlighted tokens on quickstart`) : fail(`only ${tokens} tokens highlighted`)
 
 console.log('\n== language tabs ==')
+// The quickstart is one curl per step now, so the tabs are checked where the
+// client libraries still are.
+await page.goto(BASE + '/docs/guide-sdk', { waitUntil: 'networkidle' })
 // Pinned to an exact count, this failed the moment quickstart gained a third
 // example — reporting a docs improvement as a build break. What matters is
 // that tabs render and switch, not how many there are.
@@ -116,13 +121,16 @@ const active = await page.locator('.tabs').nth(0).locator('.tab-panel:visible').
 active === 'Python' ? ok('clicking Python switches the panel') : fail(`panel is ${active}, expected Python`)
 
 // Persistence across a navigation is the whole point of remembering the choice.
-await page.goto(BASE + '/docs/quickstart', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/docs/recipes', { waitUntil: 'networkidle' })
 const remembered = await page.locator('.tabs').nth(0).locator('.tab-panel:visible').getAttribute('data-lang')
 remembered === 'Python' ? ok('language choice persists across pages') : fail(`after reload panel is ${remembered}`)
 
 console.log('\n== copy buttons ==')
 const code = await page.locator('.copy').first().getAttribute('data-code')
-code && code.includes('playwright') ? ok('copy button carries real source') : fail(`data-code looks wrong: ${code}`)
+const shown = (await page.locator('pre').allTextContents()).join('\n')
+code && code.length > 20 && shown.includes(code.split('\n')[0].trim())
+  ? ok('copy button carries real source')
+  : fail(`data-code looks wrong: ${code}`)
 
 console.log('\n== search ==')
 await page.keyboard.press('/')
@@ -217,7 +225,7 @@ for (const w of [390, 768, 1440]) {
 console.log('\n== works with JavaScript disabled ==')
 const noJs = await browser.newContext({ javaScriptEnabled: false })
 const p2 = await noJs.newPage()
-await p2.goto(BASE + '/docs/quickstart', { waitUntil: 'domcontentloaded' })
+await p2.goto(BASE + '/docs/guide-sdk', { waitUntil: 'domcontentloaded' })
 const visiblePanels = await p2.locator('.tab-panel:visible').count()
 const prose = (await p2.locator('.prose').innerText()).length
 visiblePanels >= 5 ? ok(`all ${visiblePanels} code panels visible without JS`) : fail(`only ${visiblePanels} panels without JS`)
