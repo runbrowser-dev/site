@@ -4,17 +4,24 @@ Three surfaces, three hostnames:
 
 | Host | What lives there |
 |---|---|
-| `connect.runbrowser.dev` | CDP, REST shortcuts, sessions, viewer, MCP |
-| `api.runbrowser.dev` | `/v1` primitives (fetch, search, extract) |
+| `api.runbrowser.dev` | [Checks](#checks) and suites, [autopilot](#autopilot), [browser contexts](#browser-contexts) |
+| `connect.runbrowser.dev` | [`POST /screenshot`](#rest-shortcuts), [MCP](#mcp) |
 | `app.runbrowser.dev` | Dashboard, auth, keys, billing, usage |
 
-Auth everywhere is your API key, as `Authorization: Bearer ab_…` or
-`?token=ab_…` on connect URLs. The machine-readable spec for the `/v1`
-primitives is served at `GET https://api.runbrowser.dev/v1/openapi.yml`.
+Auth everywhere is your API key, as `Authorization: Bearer ab_…`. The
+machine-readable spec for the `/v1` API is served at
+`GET https://api.runbrowser.dev/v1/openapi.yml`.
+
+Sections marked **Unlisted** describe what the browser platform under the
+checks offers besides them: CDP, sessions, the other REST shortcuts and the
+`/v1` primitives. They answer `404` on a RunBrowser account. See
+[unlisted endpoints](unlisted.md).
 
 ---
 
 ## Connecting a browser
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 ```
 wss://connect.runbrowser.dev?token=ab_…
@@ -25,19 +32,22 @@ Works with `chromium.connectOverCDP()` and `puppeteer.connect({browserWSEndpoint
 | Query param | |
 |---|---|
 | `token` | your API key |
-| `proxy` | egress proxy URL with credentials embedded (validated against SSRF), **or** the name of an operator-configured pool such as `residential` |
-| `country` | ISO-3166 alpha-2, with a named pool. Also sets the browser's timezone and `Accept-Language` to match the exit country |
 | `session` | reattach to a stable session (`ssn_…`) or redeem a one-use token (`tk_…`) |
+
+Proxies are no longer offered. A URL that still carries `proxy` or `country`
+gets a `400` saying so, rather than a browser quietly started without one.
 
 ---
 
 ## Sessions
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 ### `POST /v1/sessions`
 
 Create a session up front instead of connecting directly. Two reasons to
-bother: it keeps proxy credentials out of the connect URL, and it's how
-you get a stable session.
+bother: it keeps your API key out of the connect URL, and it's how you get
+a stable session.
 
 ```json
 {
@@ -45,8 +55,7 @@ you get a stable session.
   "maxIdleSeconds": 600,
   "record": true,
   "contextId": "…",
-  "persistContext": false,
-  "proxy": { "type": "external", "url": "http://user:pass@host:port" }
+  "persistContext": false
 }
 ```
 
@@ -149,6 +158,8 @@ Default TTL 1 hour, max 24. HMAC-signed; no API key in the URL.
 
 ## REST shortcuts
 
+> **Unlisted.** All of these but `/screenshot` answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 One-shot HTTP endpoints on `connect.runbrowser.dev`, for when you want a
 result rather than a browser. Each one provisions a browser, does the work,
 and releases it. The body shapes follow the conventions common to this class
@@ -180,6 +191,11 @@ All four accept:
 `{name, value}` alone works for the common case — that's what gets you
 past consent walls and age gates in a single call.
 
+**Check `X-Runbrowser-Page-Status` before you trust the result.** Our own status
+says whether the work was done, and a screenshot of somebody's 404 page is work
+done. This response header carries what the page itself came with, after
+redirects. It is absent when you sent `html`.
+
 ### `POST /screenshot` → `image/png|jpeg|webp`
 
 Capture the rendered page — or one element of it — as an image. The response
@@ -191,7 +207,7 @@ envelope to unwrap.
 | Field | Type | Default | Notes |
 |---|---|---|---|
 | `format` | `png` \| `jpeg` \| `webp` | `png` | `Content-Type` follows this |
-| `fullPage` | boolean | `false` | The whole scrollable page, not just the viewport |
+| `fullPage` | boolean | `false` | The whole scrollable page, not just the viewport. Scrolled through first, so pictures that wait to be seen are in it |
 | `selector` | string | — | Clip to the first match, even below the fold. Takes precedence over `fullPage` |
 | `quality` | 1–100 | 80 | `jpeg` and `webp` only; ignored for `png` |
 | `viewport` | `{width,height}` | 1280×720 | The emulated screen size |
@@ -210,6 +226,8 @@ A `selector` that matches nothing returns `400` rather than quietly handing
 back the whole page.
 
 ### `POST /pdf` → `application/pdf`
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Render the page to a PDF. The response body is the PDF bytes.
 
@@ -241,6 +259,8 @@ silently wrong.
 
 ### `POST /content` → `text/html`
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 The page's HTML **after JavaScript has run** — `document.documentElement.outerHTML`,
 not the raw server response. Use it when you want the fully-hydrated DOM to
 parse yourself; use [`/v1/fetch`](#post-v1fetch) instead if you want it
@@ -258,6 +278,8 @@ curl -X POST https://connect.runbrowser.dev/content \
 The response is the raw HTML string with `Content-Type: text/html`.
 
 ### `POST /scrape` → JSON
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Pull specific values out of the page by CSS selector, in one call, without
 shipping your own extraction code.
@@ -290,6 +312,8 @@ error — a missing element is a normal result when you're scraping.
 
 ### `POST /function` → JSON
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Run your own JavaScript against the rendered page, in one call.
 
 ```json
@@ -312,6 +336,8 @@ node, a function — you get told so, rather than a `200` containing `{}`. Retur
 
 ### `POST /export` → the resource, as-is
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Pull a non-HTML resource out through the browser's session: a PDF behind a
 login, an image, a CSV an application only serves to an authenticated user.
 
@@ -328,6 +354,8 @@ no script context to read the bytes back from; from the origin the fetch is
 same-origin, carries the session, and works for any content type.
 
 ### `POST /smart-scrape` → JSON
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Get the page without deciding first whether it needs a browser.
 
@@ -351,6 +379,8 @@ when you already know.
 
 ### `POST /map` → JSON
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 What is on this site.
 
 ```json
@@ -372,6 +402,8 @@ outbound link is not a crawl of that site. Discovery runs inside the page, so
 a sitemap behind a login is readable for the same reason the page was.
 
 ### `POST /crawl` → JSON
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Walk a site and get every page back in one call.
 
@@ -395,9 +427,13 @@ you why it stopped:
 `stoppedBecause` is `exhausted`, `maxPages`, `maxDepth` or `deadline`. *"Did I
 get everything?"* is the first question worth asking of a crawl and the
 expensive one to get wrong, so it is never omitted. A page that fails to load
-is recorded with an `error` and stepped over rather than ending the run.
+is recorded with an `error` and stepped over rather than ending the run. Each
+page carries the `status` it came with, so a link to nowhere shows up as a `404`
+and not as a page with little to say.
 
 ### `POST /download` → the file, as-is
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Get a file a page links to, through that page's session.
 
@@ -418,66 +454,6 @@ redirect that origin performs — a link to `iana.org` that redirects to
 **One thing it cannot do:** a download built entirely in JavaScript, with no
 URL to point at — a blob assembled in the page — is out of reach, and you get
 a clear `404` saying so rather than an empty file.
-
-### `POST /unblock` → JSON
-
-Land on a page that puts up a wall, wait out the interstitial if there is one,
-and hand back the clearance cookies.
-
-```json
-{ "url": "https://example.com" }
-{ "url": "…", "waitMs": 30000, "content": true }
-{ "url": "…", "solver": { "provider": "capsolver", "apiKey": "…" } }
-```
-
-| Field | Default | Meaning |
-|---|---|---|
-| `waitMs` | `20000` | How long to wait for a passive interstitial to clear (max 60s) |
-| `content` | `false` | Include the page markup in the response |
-| `solve` | `true` | Set `false` for the wait only, never a solve |
-| `solver` | — | Your own solving credential; used for this call and never stored |
-| `solver.provider` | — | `capsolver` or `2captcha`. Required when `solver` is present — see [choosing a provider](/docs/guide-unblocking#choosing-a-provider) |
-
-**Response**
-
-```json
-{
-  "url": "https://example.com/",
-  "unblocked": true,
-  "challenge": { "type": "interstitial", "provider": "cloudflare",
-                 "interactive": false, "wall": true, "solved": false, "waitedMs": 4200 },
-  "cookies": [ { "name": "cf_clearance", "value": "…", "domain": "…" } ]
-}
-```
-
-The `cookies` are the point of the call: they come back in the same shape every
-other endpoint accepts as `cookies`, so the clearance carries straight into the
-session that does the real work.
-
-A cookie banner is declined on the way in — reject only, never accept — and
-reported when one was there:
-
-```json
-{ "consent": { "found": true, "dismissed": true, "method": "onetrust" } }
-```
-
-**It tells you which wall you hit,** because the walls need different answers:
-
-| `type` | What it is | What clears it |
-|---|---|---|
-| `interstitial` | A passive JS challenge — "Just a moment…" | Waiting. Handled for you |
-| `turnstile`, `recaptcha_v2`, `hcaptcha` | A question with a sitekey | A solver, if you supply a key |
-| `scoring` | reCAPTCHA v3, DataDome, PerimeterX | Nothing solvable — a residential exit IP |
-
-A `scoring` result comes back in milliseconds rather than after a two-minute
-timeout, with `advice` naming the exit IP as the actual lever. That honesty is
-the feature: the alternative is billing you for a wait that was never going to
-work.
-
-**`wall` tells you whether the widget was actually gating anything.** A login
-modal on a page you can already read matches every CAPTCHA selector, so a naive
-check would tell you to spend a solve on a page that was never blocked. When
-the content is accessible you get `unblocked: true` and no solve is spent.
 
 ---
 
@@ -579,7 +555,10 @@ lowest — below that a run has not finished before the next is due.
 
 `GET /v1/checks` lists them. `GET /v1/checks/{checkId}` reads one.
 `PATCH /v1/checks/{checkId}` takes `name`, `intervalMinutes` and `enabled`;
-re-enabling clears the failure count. `DELETE /v1/checks/{checkId}` removes it.
+re-enabling clears the failure count. A check you disable stays out of suite
+runs. One that paused itself after repeated failures also reads
+`"enabled": false`, but [stays in and fails](guide-checks.md#a-check-that-paused-itself-still-counts)
+until a run passes. `DELETE /v1/checks/{checkId}` removes it.
 
 ### `POST /v1/checks/{checkId}/run`
 
@@ -605,14 +584,66 @@ right now" is worthless as a promise to answer later.
 | Status | Meaning |
 |---|---|
 | `passed` | Every step ran and every assertion held |
-| `failed` | Every step ran; an assertion no longer holds. **This is a finding** |
+| `failed` | Every step ran and an assertion no longer holds; or the site [answered with an error, or not at all](guide-checks.md#an-error-page-is-a-failure); or the page changed and somebody said that was a bug. **This is a finding** |
 | `drifted` | A step could not be carried out and the journey could not be re-derived |
-| `healed` | A step could not be carried out; the journey was re-derived and stored |
+| `healed` | A step could not be carried out and another way through was found. **Not a pass**: it waits for a person to say whether the change was meant |
 | `error` | Something on our side, or the allowance is spent |
+
+`healId` and `reviewUrl` are set when a run was about a change like that. Open
+`reviewUrl` signed in to answer
+["real bug, or fine?"](guide-checks.md#real-bug-or-fine); there is no endpoint
+for answering with an API key. In a suite run a `healed` case counts as failed.
 
 `costMicros` is zero for the overwhelming majority of runs, because a replay
 uses no model. It is non-zero only where a heal happened — which is exactly the
 number worth being able to see.
+
+### `GET /v1/suites`
+
+This org's suites, oldest first. Suites are made, and checks moved into them,
+in the dashboard under **Checks**. This is where a pipeline gets the
+`suiteId` from.
+
+```json
+[
+  {
+    "suiteId": "…", "name": "Checkout", "intervalMinutes": 15, "checkCount": 7,
+    "lastRun": { "suiteRunId": "…", "passed": 6, "failed": 1, "total": 7, "passRate": 86,
+                 "startedAt": "2026-08-23T12:00:00Z", "durationMs": 41000 },
+    "createdAt": "2026-08-20T09:00:00Z"
+  }
+]
+```
+
+`checkCount` is what a run would execute: every check in it except those a
+person paused.
+
+### `POST /v1/suites/{suiteId}/run`
+
+Runs every check in the suite now and returns the result. This is the call a
+deploy pipeline makes. It is synchronous, and every check runs even after one
+fails; [suites](guide-checks.md#suites-and-running-them-after-a-deploy) says
+why.
+
+```json
+{
+  "run": { "suiteRunId": "…", "passed": 6, "failed": 1, "total": 7, "passRate": 86,
+           "startedAt": "2026-08-23T12:00:00Z", "durationMs": 41000 },
+  "cases": [
+    { "runId": "…", "checkId": "…", "name": "Checkout reaches the payment step",
+      "status": "failed", "detail": "…", "results": "[…]", "durationMs": 9100,
+      "healId": null, "reviewUrl": null }
+  ]
+}
+```
+
+`failed` counts everything that did not pass, including drift, errors and a
+`healed` case nobody has approved; each case says which. The answer is `200`
+when the run worked, whatever it found, so read `run.failed`. `400` means the
+suite has nothing to run, and `404` that there is no such suite in this org.
+
+`GET /v1/checks/usage` shows this month's runs and re-derivations against the
+plan; see [going over](guide-checks.md#going-over).
 
 ## Browser contexts
 
@@ -673,6 +704,8 @@ re-run the job that saves. One writer per context — two sessions both
 persisting to the same one will clobber each other.
 
 ## Primitives
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 On `api.runbrowser.dev`. These are the ones that make agent loops cheap.
 
@@ -784,22 +817,13 @@ Screenshot capture is off. If your use case genuinely needs it, get in
 touch — where it is enabled, retention is bounded by construction and there
 is no "keep forever".
 
-### CAPTCHAs
-
-[`/unblock`](#post-unblock-json) handles the wall for you, including the
-passive interstitials that need no solver at all. Where a challenge does pose a
-question, **you hold the solving account** — pass `solver.provider` and
-`solver.apiKey` and we orchestrate it, or talk to your provider directly from
-your own process. Either way the key is yours, used for that call, and never
-stored. See
-[Concepts](concepts.md#captchas) for why it works that way.
-
 ---
 
 ## MCP
 
 `POST https://connect.runbrowser.dev/mcp` — Model Context Protocol over
-Streamable HTTP. Thirteen tools. See [mcp.md](mcp.md).
+Streamable HTTP. Twelve `browser_*` tools. `fetch`, `search` and `extract` are
+[unlisted](unlisted.md). See [mcp.md](mcp.md).
 
 ---
 

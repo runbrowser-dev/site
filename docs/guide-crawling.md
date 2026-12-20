@@ -1,5 +1,7 @@
 # Crawling a site
 
+> **Unlisted.** Everything on this page answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Three endpoints that build on each other: `/smart-scrape` reads one page the
 cheapest way that works, `/map` discovers what's on a site, and `/crawl` walks
 it. All three keep the browser cost down and tell you what they did.

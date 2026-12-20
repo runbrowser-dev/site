@@ -36,22 +36,16 @@
     <div class="nav-links">
         <a class="nav-link " href="/docs/quickstart">Quickstart</a>
         <a class="nav-link " href="/docs/concepts">Concepts</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
     </div>
 
     <span class="nav-title nav-title-spaced">Guides</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-checks">Checks</a>
+        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots &amp; PDFs</a>
-        <a class="nav-link " href="/docs/guide-proxies">Proxies &amp; geo-targeting</a>
+        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
+        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-        <a class="nav-link " href="/docs/guide-unblocking">Getting through walls</a>
     </div>
 
     <details class="nav-group" >
@@ -84,7 +78,6 @@
             <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
             <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
             <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-unblock-json"><span class="m m-post">POST</span><span class="ep-path">/unblock</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -100,6 +93,8 @@
             <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
             <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
             <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -133,10 +128,22 @@
 
     <span class="nav-title nav-title-spaced">Integrations</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
         <a class="nav-link " href="/docs/mcp">MCP server</a>
     </div>
+
+    <details class="nav-group" >
+      <summary class="nav-title nav-title-spaced">Unlisted</summary>
+      <div class="nav-links">
+        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
+        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
+        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
+        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
+        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
+        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
+        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
+        <a class="nav-link " href="/docs/recipes">Recipes</a>
+      </div>
+    </details>
 
     <span class="nav-title nav-title-spaced">Migrating</span>
     <div class="nav-links">
@@ -154,14 +161,15 @@
 <h1 id="errors">Errors</h1>
 <p>Every status we return, what actually causes it, and what to do about it.</p>
 <p>Browser automation fails constantly and mostly not because of your code —
-pages hang, sites block you, proxies die, capacity runs out. This page
+pages hang, sites block you, capacity runs out. This page
 exists so that when something breaks at 3am you can look up the exact
 status you got instead of guessing.</p>
 <h2 id="the-one-thing-to-know-first">The one thing to know first<a class="anchor" href="#the-one-thing-to-know-first" aria-label="Link to this section">#</a></h2>
 <p><strong>Two services answer you, and their error bodies are not the same shape.</strong></p>
-<p><code>connect.runbrowser.dev</code> (browsers, sessions, the REST shortcuts, MCP)
-answers with <strong>plain text</strong>. <code>api.runbrowser.dev</code> (<code>/v1/fetch</code>,
-<code>/v1/search</code>, <code>/v1/extract</code>) answers with <strong>JSON</strong>.</p>
+<p><code>connect.runbrowser.dev</code> (<code>/screenshot</code>, MCP, and the unlisted browsers,
+sessions and other REST shortcuts) answers with <strong>plain text</strong>.
+<code>api.runbrowser.dev</code> (checks, suites, autopilot, contexts, and the unlisted
+<code>/v1/fetch</code>, <code>/v1/search</code> and <code>/v1/extract</code>) answers with <strong>JSON</strong>.</p>
 <p>If you write one error handler that assumes JSON everywhere, it will throw
 a parse error on the exact request that was already failing, and you&#39;ll
 debug the wrong thing. Branch on the host, or on the response&#39;s
@@ -279,6 +287,9 @@ the value <code>30</code>. We do not send it on 429, and we do not send
 <code>X-RateLimit-*</code> headers on anything. Don&#39;t build a client that depends on
 headers we don&#39;t send — use exponential backoff with jitter.</p>
 <h2 id="connecting-a-browser">Connecting a browser<a class="anchor" href="#connecting-a-browser" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Connecting over CDP answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <p>Failures at <code>wss://connect.runbrowser.dev</code> split cleanly in two, and the
 split matters more than any individual code.</p>
 <p><strong>Before the WebSocket upgrade</strong>, you get a normal HTTP response with a
@@ -313,9 +324,9 @@ status and a plain-text body. Playwright and Puppeteer surface this as
 </tr>
 <tr>
 <td>400</td>
-<td><code>invalid proxy parameter: …</code></td>
-<td>Your proxy URL didn&#39;t validate</td>
-<td>See <a href="#proxies">Proxies</a> below</td>
+<td><code>proxies are no longer offered: remove the proxy and country parameters</code></td>
+<td>The URL still carries <code>proxy</code> or <code>country</code>. We no longer route browsers through proxies</td>
+<td>Drop both parameters</td>
 </tr>
 <tr>
 <td>400</td>
@@ -435,6 +446,9 @@ list of things that actually cause one.</p>
 long-running job, read those rather than being surprised by them.</p>
 <p>The lower of your plan&#39;s ceiling and the platform ceiling always wins.</p>
 <h2 id="sessions-api">Sessions API<a class="anchor" href="#sessions-api" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <p><code>POST /v1/sessions</code> and its subresources, on <code>connect.runbrowser.dev</code>.
 Plain-text bodies.</p>
 <div class="table-wrap"><table>
@@ -472,13 +486,8 @@ Plain-text bodies.</p>
 </tr>
 <tr>
 <td>400</td>
-<td><code>proxy.url is required for type=external</code></td>
-<td>Missing proxy URL</td>
-</tr>
-<tr>
-<td>400</td>
-<td><code>unsupported proxy.type … (only &quot;external&quot; in v1)</code></td>
-<td>Only external proxies for now</td>
+<td><code>proxies are no longer offered: remove proxy from the request</code></td>
+<td>The body still has a <code>proxy</code> object. We no longer route browsers through proxies, and we say so rather than quietly start one without it</td>
 </tr>
 <tr>
 <td>404</td>
@@ -512,8 +521,11 @@ Plain-text bodies.</p>
 </tr>
 </tbody></table>
 </div><h2 id="rest-shortcuts">REST shortcuts<a class="anchor" href="#rest-shortcuts" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> All of these but <code>/screenshot</code> answer <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <p><code>/screenshot</code>, <code>/pdf</code>, <code>/content</code>, <code>/scrape</code>, <code>/function</code>, <code>/export</code>,
-<code>/smart-scrape</code>, <code>/map</code>, <code>/crawl</code>, <code>/download</code> and <code>/unblock</code> on
+<code>/smart-scrape</code>, <code>/map</code>, <code>/crawl</code> and <code>/download</code> on
 <code>connect.runbrowser.dev</code>. Plain-text bodies.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -529,6 +541,12 @@ Plain-text bodies.</p>
 <td><code>invalid or missing token</code></td>
 <td>Bad key. We check auth <strong>before</strong> reading your body</td>
 <td>Fix the key</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>proxies are no longer offered: remove the proxy and country parameters</code></td>
+<td>The query string still carries <code>proxy</code> or <code>country</code></td>
+<td>Drop both parameters</td>
 </tr>
 <tr>
 <td>400</td>
@@ -573,8 +591,20 @@ Plain-text bodies.</p>
 <td>Raise <code>waitForTimeout</code> (in ms, ≤60000), or target a page that settles</td>
 </tr>
 <tr>
+<td><strong>504</strong></td>
+<td><code>navigate failed: the server did not answer within …</code></td>
+<td><strong>The site never started to answer.</strong> Same limit as above, and shared with it</td>
+<td>Raise <code>waitForTimeout</code>, or retry: a server waking from sleep is often quick the second time</td>
+</tr>
+<tr>
 <td>502</td>
-<td><code>navigate failed: …</code>, <code>attach failed: …</code>, <code>printToPDF failed: …</code></td>
+<td><code>navigate failed: the page could not be opened: …</code></td>
+<td><strong>There is no page at that address</strong>: no such host, connection refused, a bad certificate, or a download. The browser&#39;s own reason is in brackets</td>
+<td>Check the URL. Retry if the site may be restarting</td>
+</tr>
+<tr>
+<td>502</td>
+<td>any other <code>navigate failed: …</code>, <code>attach failed: …</code>, <code>printToPDF failed: …</code></td>
 <td>The browser failed mid-operation</td>
 <td>Retry with backoff</td>
 </tr>
@@ -585,7 +615,10 @@ Plain-text bodies.</p>
 <td>Same handling</td>
 </tr>
 </tbody></table>
-</div><h2 id="autopilot-and-contexts">Autopilot and contexts<a class="anchor" href="#autopilot-and-contexts" aria-label="Link to this section">#</a></h2>
+</div><p><strong>A page that answers 404 is not an error here.</strong> You asked for a picture of it
+and you get one, with a 200. The page&#39;s own status is in the
+<code>X-Runbrowser-Page-Status</code> header.</p>
+<h2 id="autopilot-and-contexts">Autopilot and contexts<a class="anchor" href="#autopilot-and-contexts" aria-label="Link to this section">#</a></h2>
 <p><code>/v1/agents/runs</code> and <code>/v1/contexts</code> on <code>api.runbrowser.dev</code>. JSON bodies in
 the <a href="#json-error-shapes-on-apirunbrowserdev">standard envelope</a>.</p>
 <div class="table-wrap"><table>
@@ -633,6 +666,9 @@ the <a href="#json-error-shapes-on-apirunbrowserdev">standard envelope</a>.</p>
 to read the run succeeded; the run is what failed. Poll for <code>status</code> and do
 not treat <code>200</code> as &quot;it worked&quot;.</p>
 <h2 id="v1fetch">/v1/fetch<a class="anchor" href="#v1fetch" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <p>JSON bodies. Note that most of these have <strong>no <code>message</code> field</strong> — the
 code is the whole answer.</p>
 <div class="table-wrap"><table>
@@ -720,6 +756,9 @@ code is the whole answer.</p>
 </div><p>A response over 10 MB comes back as a <strong>success</strong> with <code>truncated: true</code>.
 It is not an error.</p>
 <h2 id="v1search">/v1/search<a class="anchor" href="#v1search" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -774,6 +813,9 @@ It is not an error.</p>
 </tbody></table>
 </div><p><strong>Zero results is a 200 with an empty array</strong>, not a 404 and not an error.</p>
 <h2 id="v1extract">/v1/extract<a class="anchor" href="#v1extract" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <p>Extract is the one endpoint where two different things both return <code>429</code>,
 so this is the clearest case for branching on <code>error</code> rather than status.</p>
 <div class="table-wrap"><table>
@@ -891,6 +933,9 @@ model read the problem and adapt instead of crashing:</p>
 <div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;content&quot;: [{ &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;this account already has the maximum number of browsers running; close one and retry&quot; }], &quot;isError&quot;: true }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"content"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"text"</span><span class="token punctuation">,</span> <span class="token property">"text"</span><span class="token operator">:</span> <span class="token string">"this account already has the maximum number of browsers running; close one and retry"</span> <span class="token punctuation">}</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"isError"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><p>Tools time out at 120 seconds, and returned content is truncated at
 120,000 characters with a marker saying so.</p>
 <h2 id="live-viewer">Live viewer<a class="anchor" href="#live-viewer" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Minting a viewer link answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <p>Viewer URLs are signed and short-lived on purpose — anyone with the link
 can watch the session.</p>
 <div class="table-wrap"><table>
@@ -923,6 +968,9 @@ can watch the session.</p>
 </tr>
 </tbody></table>
 </div><h2 id="blocked-not-broken">Blocked, not broken<a class="anchor" href="#blocked-not-broken" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> <code>/v1/fetch</code> answers <code>404</code>, and the MCP <code>fetch</code> tool is an unknown tool, unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>. A check that meets a wall fails and names it.</p>
+</blockquote>
 <p>The most confusing failure in this whole product is not an error at all.</p>
 <p>When a site blocks you, <code>/v1/fetch</code> returns <strong>HTTP 200</strong>. The block is
 reported in the body, and <code>status</code> carries the site&#39;s real status:</p>
@@ -983,55 +1031,12 @@ bug will surface much later as bad data rather than as a failure.</p>
 when <code>blocked</code> is true</strong>, because not every blocker identifies itself.</p>
 <p>When you hit this, <code>/v1/fetch</code> is the wrong tool: it&#39;s plain HTTP and runs
 no JavaScript. Use a real browser session, optionally with
-<a href="/docs/concepts#device-profile">a coherent device profile and a residential proxy</a>.</p>
+<a href="/docs/concepts#device-profile">a coherent device profile</a>. If the wall stops a
+real browser too, the site has to allowlist our egress IP: we don&#39;t solve walls
+or route around them.</p>
 <p>The MCP <code>fetch</code> tool prepends <code>[anti-bot block detected: …]</code> to the text
 for the same reason — so a model doesn&#39;t summarise a block page as
 content.</p>
-<h2 id="proxies">Proxies<a class="anchor" href="#proxies" aria-label="Link to this section">#</a></h2>
-<p>We validate the <strong>syntax and safety</strong> of your proxy URL, not whether it
-works. A proxy that is unreachable, or whose credentials are wrong, will
-pass validation and then fail inside the browser as ordinary navigation
-failures. That&#39;s deliberate — we can&#39;t reach your proxy to test it — but
-it does mean a broken proxy looks like a broken site.</p>
-<p>Proxy problems that <em>are</em> immediate 400s:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Message</th>
-<th>Cause</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>scheme &quot;…&quot; not supported; use http, https, or socks5</code></td>
-<td>SOCKS4 isn&#39;t supported — it has no authentication</td>
-</tr>
-<tr>
-<td><code>proxy port is required</code></td>
-<td>No port</td>
-</tr>
-<tr>
-<td><code>proxy host is empty</code></td>
-<td>No host</td>
-</tr>
-<tr>
-<td><code>proxy URL exceeds 2048 bytes</code></td>
-<td>Too long</td>
-</tr>
-<tr>
-<td><code>proxy points to disallowed address …</code></td>
-<td>Points at a private or loopback address</td>
-</tr>
-<tr>
-<td><code>proxy hostname &quot;…&quot; is disallowed</code></td>
-<td><code>localhost</code>, <code>*.local</code>, <code>*.internal</code>, <code>*.localdomain</code></td>
-</tr>
-<tr>
-<td><code>proxy hostname &quot;…&quot; resolves to disallowed address …</code></td>
-<td>Resolves to something internal</td>
-</tr>
-</tbody></table>
-</div><p>If pages fail only when a proxy is set, and you get no proxy error from
-us, the proxy itself is the first thing to check.</p>
 <h2 id="quotas-and-limits">Quotas and limits<a class="anchor" href="#quotas-and-limits" aria-label="Link to this section">#</a></h2>
 <p>Every monthly allowance resets at the <strong>UTC</strong> month boundary. Not your
 timezone, not your billing date.</p>
@@ -1220,12 +1225,12 @@ code, and roughly when it happened, and we&#39;ll look at the actual logs.</p>
 <ul>
 <li><a href="/docs/concepts">Concepts</a> — sessions, quotas, stable sessions, the viewer</li>
 <li><a href="/docs/api-reference">API reference</a> — every endpoint</li>
-<li><a href="/docs/quickstart">Quickstart</a> — connect in one line</li>
+<li><a href="/docs/quickstart">Quickstart</a> — your first check, suite run and CI step</li>
 </ul>
 
     <nav class="pager">
       <a class="prev" href="/docs/api-reference"><span>Previous</span>API reference</a>
-      <a class="next" href="/docs/guide-sdk"><span>Next</span>SDKs</a>
+      <a class="next" href="/docs/mcp"><span>Next</span>MCP server</a>
     </nav>
     <hr>
     <p class="foot">
@@ -1251,7 +1256,6 @@ code, and roughly when it happened, and we&#39;ll look at the actual logs.</p>
     <a class="toc-2" href="#mcp-server">MCP server</a>
     <a class="toc-2" href="#live-viewer">Live viewer</a>
     <a class="toc-2" href="#blocked-not-broken">Blocked, not broken</a>
-    <a class="toc-2" href="#proxies">Proxies</a>
     <a class="toc-2" href="#quotas-and-limits">Quotas and limits</a>
     <a class="toc-2" href="#a-retry-policy-that-works">A retry policy that works</a>
     <a class="toc-2" href="#reporting-abuse">Reporting abuse</a>

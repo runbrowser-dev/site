@@ -73,6 +73,10 @@ to storage for the retention window and the €0 and €19 plans do not fund tha
 Everything else — stealth, stable sessions, the live viewer, autopilot — is on
 every plan including the free one.
 
+> **Unlisted.** `/fetch`, `/search` and `/extract`, and their columns in the
+> table above, apply only where the deployment runs with
+> `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 `/search` returns up to 3 results per query on Free, 10 on Hobby, and 20 on
 Pro and Scale. Search is the one primitive we buy rather than run — every
 query is a purchase from an upstream provider — which is why its allowances
@@ -117,6 +121,8 @@ our side (`agentbrowser_fleet_rejections_total`) rather than left for you
 to report.
 
 ## Stable sessions
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Normally the browser dies when you disconnect. A stable session doesn't:
 
@@ -167,6 +173,8 @@ then returns "not found", and that's the case worth writing a retry for.
 
 ## Live viewer
 
+> **Unlisted.** Minting a viewer link answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Watch a session in real time, or hand someone a link:
 
 ```ts
@@ -188,6 +196,8 @@ Read-only in v1. Mouse and keyboard back through CDP is a v1.5 feature
 waiting on someone asking for it.
 
 ## Session recording
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 The live viewer answers "what is it doing"; a recording answers "what did it
 do" — for the run that failed at 3am with nobody watching.
@@ -237,78 +247,8 @@ bot-protected sites so we notice if that stops holding before a customer does.
 
 The full picture — what's covered, and honestly what a coherent profile can't
 do — is in [Device profiles](/docs/guide-device-profile). If a target still
-blocks you, the lever is almost always a residential IP, not more JavaScript.
-
-## Proxies
-
-Bring your own, per session:
-
-```ts
-await chromium.connectOverCDP(`https://connect.${domain}?token=${key}&proxy=${encodeURIComponent(proxyUrl)}`);
-```
-
-Or keep the credentials out of the URL entirely by POSTing them to
-`/v1/sessions` and connecting with the opaque token you get back. Proxy
-URLs are validated against SSRF (RFC1918, loopback and link-local are
-refused; http/https/socks5 only) and never logged.
-
-### Managed pools
-
-Where the operator has configured them, select one by name instead of
-supplying a URL:
-
-```ts
-await chromium.connectOverCDP(
-  `https://connect.${domain}?token=${key}&proxy=residential&country=de`);
-```
-
-Credentials stay on our side. Each session gets its own sticky exit IP, so a
-multi-step flow doesn't change address halfway through — which, to the site
-you're visiting, looks like account sharing.
-
-**Asking for a country also sets the browser's timezone and
-`Accept-Language`.** That coupling is the point rather than a convenience: an
-IP in Tokyo paired with a New York clock is a contradiction any site can check
-for free, and geo-targeting that only changes the address hands over a better
-signal than it removes.
-
-A country the pool doesn't carry is refused, and the error lists what is
-available. Silently serving you from somewhere else would mean discovering the
-substitution only once your data was already wrong.
-
-Bring-your-own stays free of any markup, and remains the right choice if you
-already have wholesale pricing.
-
-## CAPTCHAs
-
-**You hold the solving account; we do the orchestration.**
-[`/unblock`](/docs/guide-unblocking) handles the wall end to end — but where a
-challenge poses an actual question, the provider credential is yours:
-
-```json
-{ "url": "…", "solver": { "provider": "capsolver", "apiKey": "…" } }
-```
-
-`provider` is `capsolver` or `2captcha` — both work for every challenge type
-we solve, and [neither is a default](/docs/guide-unblocking#choosing-a-provider).
-
-The key is used for that one call, never stored and never logged. Prefer to
-drive the solver yourself? Talk to CapSolver or 2Captcha directly from your own
-process and pass the resulting token into the page — nothing here requires our
-involvement.
-
-We do the hard part — detecting the widget, picking the right task type,
-delivering the token, and checking whether the page actually moved — without
-becoming the party that holds an account for answering other people's access
-controls. That split is deliberate, and it means you pay wholesale (~\$0.001
-per solve) rather than a bundled allowance marked up to \$0.02–0.05.
-
-**Most walls need no solver at all.** A passive interstitial clears itself in a
-real browser given a few seconds; `/unblock` waits it out for you. And
-invisible systems — reCAPTCHA v3, DataDome, PerimeterX — aren't solvable by
-anyone, because they score your session rather than posing a question. A
-residential proxy is the answer there, and you're told so in milliseconds
-instead of timing out.
+blocks you, more JavaScript won't help: the site has to allowlist our egress
+IP. A check that meets a bot wall names it in its failure.
 
 ## Regions
 

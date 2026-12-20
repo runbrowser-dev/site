@@ -9,31 +9,34 @@
 
 ## Getting started
 
-- [Quickstart](https://runbrowser.dev/docs/quickstart.md): Connect an existing Playwright or Puppeteer script in one line, in TypeScript or Python.
-- [Concepts](https://runbrowser.dev/docs/concepts.md): Sessions, the session lifecycle, billing granularity, stable sessions, recording, stealth, proxies and the live viewer.
-- [Recipes](https://runbrowser.dev/docs/recipes.md): Recipes
-- [Autopilot](https://runbrowser.dev/docs/guide-autopilot.md): Describe a task in plain language: what comes back, how to turn it into a pass/fail check, and where it struggles.
+- [Quickstart](https://runbrowser.dev/docs/quickstart.md): From an API key to a check, a suite run and a build step that fails when the check does.
 - [Checks](https://runbrowser.dev/docs/guide-checks.md): Scheduled browser journeys that heal themselves when a site is rebuilt and report when it actually breaks.
+- [GitHub Actions](https://runbrowser.dev/docs/guide-github-actions.md): Run a suite from a GitHub workflow after every deploy, and fail the job when a check does not hold.
 - [Azure DevOps](https://runbrowser.dev/docs/guide-azure-devops.md): Run checks from an Azure pipeline, and turn existing Test Plans into checks — including what cannot be automated and why.
-- [Sessions & stable sessions](https://runbrowser.dev/docs/guide-sessions.md): Sessions & stable sessions
-- [The live viewer](https://runbrowser.dev/docs/guide-viewer.md): The live viewer
-- [Structured extraction](https://runbrowser.dev/docs/guide-extract.md): Structured extraction
-- [Crawling a site](https://runbrowser.dev/docs/guide-crawling.md): Crawling a site
-- [Screenshots & PDFs](https://runbrowser.dev/docs/guide-capture.md): Screenshots & PDFs
-- [Proxies & geo-targeting](https://runbrowser.dev/docs/guide-proxies.md): Proxies & geo-targeting
+- [Autopilot](https://runbrowser.dev/docs/guide-autopilot.md): Describe a task in plain language: what comes back, how to turn it into a pass/fail check, and where it struggles.
+- [Concepts](https://runbrowser.dev/docs/concepts.md): Sessions, the session lifecycle, billing granularity, stable sessions, recording, stealth and the live viewer.
+- [Screenshots](https://runbrowser.dev/docs/guide-capture.md): Screenshots
 - [Device profiles](https://runbrowser.dev/docs/guide-device-profile.md): Device profiles
-- [Getting through walls](https://runbrowser.dev/docs/guide-unblocking.md): Getting through walls
 
 ## Reference
 
 - [API reference](https://runbrowser.dev/docs/api-reference.md): Every endpoint: the CDP WebSocket, sessions, autopilot runs, browser contexts, fetch, search and extract, with request and response shapes.
 - [Errors](https://runbrowser.dev/docs/errors.md): Every status code and error code the API returns, with cause, fix, and whether it is worth retrying.
-- [SDKs](https://runbrowser.dev/docs/guide-sdk.md): SDKs
-- [Integrations](https://runbrowser.dev/docs/guide-integrations.md): Integrations
 
 ## Integrations
 
 - [MCP server](https://runbrowser.dev/docs/mcp.md): The hosted MCP server: browser tools for Claude, Cursor and other MCP clients.
+
+## Unlisted: answers 404 on runbrowser.dev, kept for self-hosting
+
+- [Unlisted endpoints](https://runbrowser.dev/docs/unlisted.md): Routes a RunBrowser account does not get (they answer 404), kept for self-hosted deployments with RUNBROWSER_SURFACE=full.
+- [Sessions & stable sessions](https://runbrowser.dev/docs/guide-sessions.md): Sessions & stable sessions
+- [The live viewer](https://runbrowser.dev/docs/guide-viewer.md): The live viewer
+- [Structured extraction](https://runbrowser.dev/docs/guide-extract.md): Structured extraction
+- [Crawling a site](https://runbrowser.dev/docs/guide-crawling.md): Crawling a site
+- [Recipes](https://runbrowser.dev/docs/recipes.md): Recipes
+- [SDKs](https://runbrowser.dev/docs/guide-sdk.md): SDKs
+- [Integrations](https://runbrowser.dev/docs/guide-integrations.md): Integrations
 
 ## Optional
 

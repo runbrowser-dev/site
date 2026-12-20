@@ -3,7 +3,7 @@
 Every status we return, what actually causes it, and what to do about it.
 
 Browser automation fails constantly and mostly not because of your code —
-pages hang, sites block you, proxies die, capacity runs out. This page
+pages hang, sites block you, capacity runs out. This page
 exists so that when something breaks at 3am you can look up the exact
 status you got instead of guessing.
 
@@ -11,9 +11,10 @@ status you got instead of guessing.
 
 **Two services answer you, and their error bodies are not the same shape.**
 
-`connect.runbrowser.dev` (browsers, sessions, the REST shortcuts, MCP)
-answers with **plain text**. `api.runbrowser.dev` (`/v1/fetch`,
-`/v1/search`, `/v1/extract`) answers with **JSON**.
+`connect.runbrowser.dev` (`/screenshot`, MCP, and the unlisted browsers,
+sessions and other REST shortcuts) answers with **plain text**.
+`api.runbrowser.dev` (checks, suites, autopilot, contexts, and the unlisted
+`/v1/fetch`, `/v1/search` and `/v1/extract`) answers with **JSON**.
 
 If you write one error handler that assumes JSON everywhere, it will throw
 a parse error on the exact request that was already failing, and you'll
@@ -83,6 +84,8 @@ headers we don't send — use exponential backoff with jitter.
 
 ## Connecting a browser
 
+> **Unlisted.** Connecting over CDP answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Failures at `wss://connect.runbrowser.dev` split cleanly in two, and the
 split matters more than any individual code.
 
@@ -95,7 +98,7 @@ status and a plain-text body. Playwright and Puppeteer surface this as
 | 401 | `invalid or missing token` | No key, unknown key, or one you revoked | Fix the key. Revocation normally takes effect fleet-wide in ~100–150ms; if that signal is missed it clears within 5 minutes |
 | 401 | `stable session reattach requires bearer auth` | Reattaching to a stable session without auth | Send `Authorization: Bearer` or `?token=` |
 | 401 | `session token invalid, expired, or already used` | One-use tokens live **60 seconds** and work once | Call `POST /v1/sessions` again and connect promptly |
-| 400 | `invalid proxy parameter: …` | Your proxy URL didn't validate | See [Proxies](#proxies) below |
+| 400 | `proxies are no longer offered: remove the proxy and country parameters` | The URL still carries `proxy` or `country`. We no longer route browsers through proxies | Drop both parameters |
 | 400 | `session was not created with keepAlive=true and cannot be reattached` | Only stable sessions can be reattached | Recreate with `keepAlive: true` |
 | 403 | `session belongs to a different org` | That session isn't yours | Check which key you're using |
 | 404 | `session not found, expired, or already destroyed` | It idled out, hit its ceiling, or was closed | Create a new one |
@@ -140,6 +143,8 @@ The lower of your plan's ceiling and the platform ceiling always wins.
 
 ## Sessions API
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 `POST /v1/sessions` and its subresources, on `connect.runbrowser.dev`.
 Plain-text bodies.
 
@@ -150,8 +155,7 @@ Plain-text bodies.
 | 415 | `Content-Type must be application/json` | Wrong content type. Omitting the header entirely is fine |
 | 413 | `request body too large (16 KB limit)` | Body over 16 KB |
 | 400 | `invalid JSON: …` | Malformed body — **or an unknown field**. We reject fields we don't recognise rather than ignoring them, so a typo'd option is an error instead of a silent no-op |
-| 400 | `proxy.url is required for type=external` | Missing proxy URL |
-| 400 | `unsupported proxy.type … (only "external" in v1)` | Only external proxies for now |
+| 400 | `proxies are no longer offered: remove proxy from the request` | The body still has a `proxy` object. We no longer route browsers through proxies, and we say so rather than quietly start one without it |
 | 404 | `session not found` | Already gone |
 | 403 | `session belongs to a different org` | Wrong key |
 | 403 | `session recording is a paid feature; upgrade to Pro or contact sales` | `record: true` on a Free or Hobby key. Refused at create rather than silently not recording |
@@ -161,13 +165,16 @@ Plain-text bodies.
 
 ## REST shortcuts
 
+> **Unlisted.** All of these but `/screenshot` answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 `/screenshot`, `/pdf`, `/content`, `/scrape`, `/function`, `/export`,
-`/smart-scrape`, `/map`, `/crawl`, `/download` and `/unblock` on
+`/smart-scrape`, `/map`, `/crawl` and `/download` on
 `connect.runbrowser.dev`. Plain-text bodies.
 
 | Status | Body | Cause | What to do |
 |---|---|---|---|
 | 401 | `invalid or missing token` | Bad key. We check auth **before** reading your body | Fix the key |
+| 400 | `proxies are no longer offered: remove the proxy and country parameters` | The query string still carries `proxy` or `country` | Drop both parameters |
 | 400 | `url must be http(s)://...` | Bad scheme, **or** a URL pointing at a private/internal address, which we refuse | Use a public http(s) URL |
 | 400 | `invalid json: …` | Malformed body. Limit is 1 MiB | Fix the body |
 | 400 | `invalid cookies: …` | e.g. `cookies[0].name is required` | Fix the cookie |
@@ -175,8 +182,14 @@ Plain-text bodies.
 | 400 | `selector "…" matched no element` | `/screenshot`. Note `/scrape` returns an **empty result set**, not an error, for the same situation | Fix the selector |
 | 400 | `elements must be a non-empty array` | `/scrape` without `elements` | Supply them |
 | **504** | `page never reached document.readyState=complete: …` | **The page never finished loading.** Default 30s, max 60s | Raise `waitForTimeout` (in ms, ≤60000), or target a page that settles |
-| 502 | `navigate failed: …`, `attach failed: …`, `printToPDF failed: …` | The browser failed mid-operation | Retry with backoff |
+| **504** | `navigate failed: the server did not answer within …` | **The site never started to answer.** Same limit as above, and shared with it | Raise `waitForTimeout`, or retry: a server waking from sleep is often quick the second time |
+| 502 | `navigate failed: the page could not be opened: …` | **There is no page at that address**: no such host, connection refused, a bad certificate, or a download. The browser's own reason is in brackets | Check the URL. Retry if the site may be restarting |
+| 502 | any other `navigate failed: …`, `attach failed: …`, `printToPDF failed: …` | The browser failed mid-operation | Retry with backoff |
 | 429 / 503 | as [Connecting a browser](#connecting-a-browser) | Quota, concurrency, or fleet capacity | Same handling |
+
+**A page that answers 404 is not an error here.** You asked for a picture of it
+and you get one, with a 200. The page's own status is in the
+`X-Runbrowser-Page-Status` header.
 
 ## Autopilot and contexts
 
@@ -197,6 +210,8 @@ to read the run succeeded; the run is what failed. Poll for `status` and do
 not treat `200` as "it worked".
 
 ## /v1/fetch
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 JSON bodies. Note that most of these have **no `message` field** — the
 code is the whole answer.
@@ -221,6 +236,8 @@ It is not an error.
 
 ## /v1/search
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 | Status | `error` | Cause | What to do |
 |---|---|---|---|
 | 400 | `validation_failed` | Bad `includeHosts`/`excludeHosts`. Max 50 entries, 200 chars each | See `message` for which |
@@ -234,6 +251,8 @@ It is not an error.
 **Zero results is a 200 with an empty array**, not a 404 and not an error.
 
 ## /v1/extract
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Extract is the one endpoint where two different things both return `429`,
 so this is the clearest case for branching on `error` rather than status.
@@ -282,6 +301,8 @@ Tools time out at 120 seconds, and returned content is truncated at
 
 ## Live viewer
 
+> **Unlisted.** Minting a viewer link answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Viewer URLs are signed and short-lived on purpose — anyone with the link
 can watch the session.
 
@@ -293,6 +314,8 @@ can watch the session.
 | 404 | `session not found` | The session has ended |
 
 ## Blocked, not broken
+
+> **Unlisted.** `/v1/fetch` answers `404`, and the MCP `fetch` tool is an unknown tool, unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). A check that meets a wall fails and names it.
 
 The most confusing failure in this whole product is not an error at all.
 
@@ -331,34 +354,13 @@ when `blocked` is true**, because not every blocker identifies itself.
 
 When you hit this, `/v1/fetch` is the wrong tool: it's plain HTTP and runs
 no JavaScript. Use a real browser session, optionally with
-[a coherent device profile and a residential proxy](concepts.md#device-profile).
+[a coherent device profile](concepts.md#device-profile). If the wall stops a
+real browser too, the site has to allowlist our egress IP: we don't solve walls
+or route around them.
 
 The MCP `fetch` tool prepends `[anti-bot block detected: …]` to the text
 for the same reason — so a model doesn't summarise a block page as
 content.
-
-## Proxies
-
-We validate the **syntax and safety** of your proxy URL, not whether it
-works. A proxy that is unreachable, or whose credentials are wrong, will
-pass validation and then fail inside the browser as ordinary navigation
-failures. That's deliberate — we can't reach your proxy to test it — but
-it does mean a broken proxy looks like a broken site.
-
-Proxy problems that *are* immediate 400s:
-
-| Message | Cause |
-|---|---|
-| `scheme "…" not supported; use http, https, or socks5` | SOCKS4 isn't supported — it has no authentication |
-| `proxy port is required` | No port |
-| `proxy host is empty` | No host |
-| `proxy URL exceeds 2048 bytes` | Too long |
-| `proxy points to disallowed address …` | Points at a private or loopback address |
-| `proxy hostname "…" is disallowed` | `localhost`, `*.local`, `*.internal`, `*.localdomain` |
-| `proxy hostname "…" resolves to disallowed address …` | Resolves to something internal |
-
-If pages fail only when a proxy is set, and you get no proxy error from
-us, the proxy itself is the first thing to check.
 
 ## Quotas and limits
 
@@ -467,4 +469,4 @@ code, and roughly when it happened, and we'll look at the actual logs.
 
 - [Concepts](concepts.md) — sessions, quotas, stable sessions, the viewer
 - [API reference](api-reference.md) — every endpoint
-- [Quickstart](quickstart.md) — connect in one line
+- [Quickstart](quickstart.md) — your first check, suite run and CI step

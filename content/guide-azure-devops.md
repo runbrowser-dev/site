@@ -21,6 +21,18 @@ Every check runs even after one fails. Stopping at the first would report one
 problem when there were four, and how bad it is is what you decide a rollback
 on.
 
+A page that changed and that nobody has approved fails the build too. The log
+says so, with a link to where somebody answers
+["real bug, or fine?"](guide-checks.md#real-bug-or-fine):
+
+```
+? Checkout reaches payment — the page changed and a new way through was found …
+  answer here: https://app.runbrowser.dev/dashboard/heals/…
+```
+
+Say it is fine and re-run the step: it passes. Say it is a bug and it stays red
+until the site is fixed.
+
 ## Import test plans
 
 Connect a project under **Settings → Azure DevOps** with a personal access
@@ -61,6 +73,8 @@ A skipped case is reported as skipped. It is never imported and quietly passed.
 A case we ran but could not carry out comes back to Azure as **NotApplicable**,
 not Failed. It did not find a bug, and one red case for something your software
 did correctly is enough for a team to stop believing the rest of the run.
+
+A case waiting for somebody to approve a changed page comes back as **Blocked**.
 
 ### Things worth knowing
 

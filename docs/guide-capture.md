@@ -29,6 +29,13 @@ const buffer = Buffer.from(await res.arrayBuffer())
 await fs.writeFile('page.png', buffer)
 ```
 
+**A full-page shot scrolls through the page first.** Most long pages only fetch a
+picture when it is about to be seen, so a capture of the whole page used to show
+empty boxes below the first screen or two. Now the page is scrolled through the
+way a reader would, and the capture waits for the pictures that set off. That
+takes up to 6 seconds, and covers the first 40 screens, so a feed that keeps
+growing as it is scrolled still ends. A PDF gets the same.
+
 **Clip to one element** with a selector — it captures the match even below the
 fold, and takes precedence over `fullPage`. A selector that matches nothing is a
 `400`, not a silent full-page shot.
@@ -38,6 +45,8 @@ fold, and takes precedence over `fullPage`. A selector that matches nothing is a
 ```
 
 ## A PDF
+
+> **Unlisted.** `/pdf` answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 ```bash tab=cURL
 curl -X POST https://connect.runbrowser.dev/pdf \

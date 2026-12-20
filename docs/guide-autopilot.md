@@ -98,7 +98,7 @@ Worth knowing before you point it at something important.
   in the task and it will try, but a flow behind MFA is not something to
   automate this way.
 - **Anything with a CAPTCHA.** The run flags the wall rather than pretending
-  it isn't there. See [getting through walls](guide-unblocking.md).
+  it isn't there. We don't solve walls; the site has to allowlist our egress IP.
 - **Very long flows.** Runs are capped at a fixed number of moves. A
   twelve-step checkout is near the edge; break it into two tasks.
 - **Ambiguity.** "The best option" is not a fact that exists on a page. Ask

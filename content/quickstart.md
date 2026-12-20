@@ -1,244 +1,170 @@
 # Quickstart
 
-Change one line in a Playwright or Puppeteer script and it runs on our
-browsers instead of yours.
+Describe a flow in one sentence, and it fails your build when it breaks.
+
+A model works the flow out once, on real Chrome. Every run after that replays
+the steps with no model in the loop, which is why a check is cheap enough to run
+every hour and after every deploy. When the page changes under it, the check
+works the steps out again and asks a person "real bug, or fine?", with the page
+before and after. Until somebody answers, a build that runs it fails.
 
 ## 1. Get a key
 
 Sign in at `https://app.runbrowser.dev` (magic link, no password), then
 **API keys → Create**. The key is shown once and looks like `ab_…`.
 
-Keep it in an environment variable. A key pasted into source is a key that
-ends up in git history, and ours grant browser-time that costs real money.
+Keep it in an environment variable. A key pasted into source ends up in git
+history, and anyone who reads it there can spend your plan.
 
-## 2. Point your script at us
-
-```ts tab=TypeScript
-import { chromium } from 'playwright';
-
-const browser = await chromium.connectOverCDP(
-  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
-);
-const page = await browser.newPage();
-await page.goto('https://example.com');
-await page.screenshot({ path: 'out.png' });
-await browser.close();
+```bash
+export RUNBROWSER_API_KEY=ab_…
 ```
 
-```python tab=Python
-import os
-from playwright.sync_api import sync_playwright
+## 2. Create a check
 
-with sync_playwright() as p:
-    browser = p.chromium.connect_over_cdp(
-        f"wss://connect.runbrowser.dev?token={os.environ['RUNBROWSER_TOKEN']}"
-    )
-    page = browser.new_page()
-    page.goto("https://example.com")
-    page.screenshot(path="out.png")
-    browser.close()
-```
+One sentence that says what to do and what must be true afterwards:
 
-Puppeteer is the same idea:
-
-```ts
-import puppeteer from 'puppeteer-core';
-
-const browser = await puppeteer.connect({
-  browserWSEndpoint: `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
-});
-```
-
-That's the whole migration. No SDK, no wrapper, no rewrite — your
-existing selectors, waits and assertions are unchanged.
-
-If the connection is refused, the reason is in the close code — see
-[Errors](errors.md).
-
-Driving a **stable session** instead? Its connect URL carries the session id
-rather than a credential, so it needs your key appended — the
-[SDK](guide-sdk.md) hands you one that already works, and
-[Sessions](guide-sessions.md) explains the two shapes.
-
-## 3. Or skip the browser entirely
-
-Half of what agents do with a browser doesn't need one. These cost no
-browser-time.
-
-The quickest way in is the [SDK](guide-sdk.md) — one install, no HTTP
-plumbing, and it keeps `proxy`/`country` in the query string where the server
-expects them (send those in a JSON body by hand and they are silently
-ignored):
-
-```bash tab=npm
-npm install runbrowser
-```
-
-```bash tab=pip
-pip install runbrowser
-```
-
-```ts tab=TypeScript
-import { RunBrowser } from 'runbrowser'
-
-const rb = new RunBrowser()                       // reads RUNBROWSER_API_KEY
-
-const page = await rb.fetch({ url: 'https://example.com', format: 'markdown' })
-const { data } = await rb.extract({
-  url: 'https://example.com',
-  schema: { type: 'object', properties: { title: { type: 'string' } } },
-})
-const png = await rb.screenshot({ url: 'https://example.com' })
-```
-
-```python tab=Python
-from runbrowser import RunBrowser
-
-rb = RunBrowser()                                 # reads RUNBROWSER_API_KEY
-
-page = rb.fetch(url="https://example.com", format="markdown")
-data = rb.extract(
-    url="https://example.com",
-    schema={"type": "object", "properties": {"title": {"type": "string"}}},
-)
-png = rb.screenshot(url="https://example.com")
-```
-
-Neither client has runtime dependencies, and neither wraps Playwright — see
-[SDKs](guide-sdk.md). Prefer plain HTTP? Every call above is one request:
-
-```bash tab=cURL
-# Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-curl -X POST https://api.runbrowser.dev/v1/fetch \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"url": "https://example.com", "format": "markdown"}'
-
-# Search the web
-curl -X POST https://api.runbrowser.dev/v1/search \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"q": "browser automation", "count": 5}'
-
-# Pull structured data out of a page (renders it in a real browser first)
-curl -X POST https://api.runbrowser.dev/v1/extract \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
+```bash
+curl -X POST https://api.runbrowser.dev/v1/checks \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
-    "url": "https://example.com",
-    "schema": {
-      "type": "object",
-      "properties": { "title": {"type": "string"} },
-      "required": ["title"]
-    }
-  }'
+        "name": "Checkout still reaches payment",
+        "task": "Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option.",
+        "intervalMinutes": 60
+      }'
 ```
-
-```python tab=Python
-import os, requests
-
-API = "https://api.runbrowser.dev"
-auth = {"Authorization": f"Bearer {os.environ['RUNBROWSER_TOKEN']}"}
-
-# Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-page = requests.post(
-    f"{API}/v1/fetch", headers=auth,
-    json={"url": "https://example.com", "format": "markdown"},
-).json()
-
-# Search the web
-hits = requests.post(
-    f"{API}/v1/search", headers=auth,
-    json={"q": "browser automation", "count": 5},
-).json()
-
-# Pull structured data out of a page (renders it in a real browser first)
-data = requests.post(
-    f"{API}/v1/extract", headers=auth,
-    json={
-        "url": "https://example.com",
-        "schema": {
-            "type": "object",
-            "properties": {"title": {"type": "string"}},
-            "required": ["title"],
-        },
-    },
-).json()
-```
-
-```ts tab=TypeScript
-const API = 'https://api.runbrowser.dev';
-const auth = {
-  Authorization: `Bearer ${process.env.RUNBROWSER_TOKEN}`,
-  'Content-Type': 'application/json',
-};
-
-const call = async (path: string, body: unknown) => {
-  const res = await fetch(`${API}${path}`, {
-    method: 'POST',
-    headers: auth,
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`${path} failed: ${res.status} ${await res.text()}`);
-  return res.json();
-};
-
-// Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-const page = await call('/v1/fetch', { url: 'https://example.com', format: 'markdown' });
-
-// Search the web
-const hits = await call('/v1/search', { q: 'browser automation', count: 5 });
-
-// Pull structured data out of a page (renders it in a real browser first)
-const data = await call('/v1/extract', {
-  url: 'https://example.com',
-  schema: {
-    type: 'object',
-    properties: { title: { type: 'string' } },
-    required: ['title'],
-  },
-});
-```
-
-## 4. Or give your agent the browser as a tool
-
-If you're building with an MCP-aware agent, skip the code entirely:
 
 ```json
 {
-  "mcpServers": {
-    "runbrowser": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://connect.runbrowser.dev/mcp",
-               "--header", "Authorization: Bearer ab_yourkey"]
-    }
-  }
+  "checkId": "…", "name": "Checkout still reaches payment",
+  "task": "…", "intervalMinutes": 60, "enabled": true, "learned": false,
+  "lastStatus": null, "lastRunAt": null, "nextRunAt": "2026-08-23T12:00:00Z",
+  "consecutiveFailures": 0, "createdAt": "2026-08-23T12:00:00Z"
 }
 ```
 
-Thirteen tools appear: `fetch`, `search`, `extract`, and a `browser_*` family
-that drives one persistent browser across calls. See [mcp.md](mcp.md).
+The part after "confirm" is what the check watches. Name something that has to
+be true, such as a total, a status or a heading. A task that only says what to
+do gives the check nothing that can fail. More in
+[writing a good task](guide-checks.md#writing-a-good-task).
+
+`intervalMinutes` is how often it runs on its own, 5 at the lowest. Keep the
+`checkId` as `CHECK_ID` for the next step.
+
+## 3. Read its first run
+
+The first run starts within a minute. It is the one that uses a model to work
+out the steps, so it takes longer than the runs after it. It then repeats the
+steps straight away and keeps only what read the same both times.
+
+```bash
+curl https://api.runbrowser.dev/v1/checks/$CHECK_ID/runs \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY"
+```
+
+```json
+[
+  {
+    "runId": "…", "checkId": "…", "status": "passed",
+    "detail": "learned in 4 step(s), watching 2 — confirmed by an immediate replay",
+    "results": "[…]", "costMicros": 4500,
+    "startedAt": "2026-08-23T12:00:00Z", "durationMs": 52000
+  }
+]
+```
+
+From here on every run is a replay with no model, and its `costMicros` is 0.
+`POST /v1/checks/$CHECK_ID/run` runs it now and answers with the run.
+
+A run is `passed`, `failed`, `healed`, `drifted` or `error`. Two of them catch
+people out:
+
+- **`failed` is the finding.** Every step ran and the page now says something
+  else, or the page answered with an error such as 404 or 500. A bot wall is
+  named, and the run fails with "allowlist our egress IP".
+- **`healed` is not a pass.** The page changed and another way through was
+  found. The run carries a `reviewUrl` where a person answers
+  ["real bug, or fine?"](guide-checks.md#real-bug-or-fine).
+
+The full table is in [what can happen](guide-checks.md#what-can-happen).
+
+## 4. Put it in a suite and run the suite
+
+A suite is a group of checks that run together on one schedule. It is what a
+build runs.
+
+In the dashboard, open **Checks**, type a name for the suite and press
+**+ Suite**. Then choose the suite in your check's row. The check now runs on
+the suite's schedule.
+
+Copy the suite's id from its header (the `id …` button), or ask the API:
+
+```bash
+curl https://api.runbrowser.dev/v1/suites \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY"
+```
+
+```json
+[ { "suiteId": "…", "name": "Checkout", "intervalMinutes": 60, "checkCount": 1,
+    "createdAt": "2026-08-23T12:05:00Z" } ]
+```
+
+Then run it:
+
+```bash
+curl -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID/run \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY"
+```
+
+```json
+{
+  "run": { "suiteRunId": "…", "passed": 1, "failed": 0, "total": 1, "passRate": 100,
+           "startedAt": "2026-08-23T12:06:00Z", "durationMs": 8400 },
+  "cases": [
+    { "runId": "…", "checkId": "…", "name": "Checkout still reaches payment",
+      "status": "passed", "detail": "…", "durationMs": 8400 }
+  ]
+}
+```
+
+The call is synchronous: it answers when every check in the suite has run, so
+there is nothing to poll. Every check runs even after one fails. Only `passed`
+counts as passed, so a changed page that nobody has approved fails the suite.
+
+It answers `200` even when a check failed, because the run itself worked. Read
+`run.failed`.
+
+## 5. Add it to CI
+
+- [GitHub Actions](guide-github-actions.md): one step with your suite id and
+  key.
+- [Azure DevOps](guide-azure-devops.md): a pipeline task, and an import for the
+  test plans you already have.
+
+Any other CI can make the call itself and fail on the answer:
+
+```bash
+curl -sS --fail-with-body -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID/run \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
+  | jq -e '.run.total > 0 and .run.failed == 0'
+```
 
 ## What you're billed for
 
-**Browser-time, by the second** — from the moment a browser is provisioned
-to the moment it's released. Not per session, so a script that opens one
-browser and drives it for an hour costs the same as sixty scripts that
-each take a minute.
-
-`/v1/fetch` and `/v1/search` are billed per call against a separate
-monthly allowance and consume no browser-time at all. `/v1/extract` uses a
-browser, so it does.
-
-The meter stops when your CDP connection closes — unless you asked for a
-[stable session](concepts.md#stable-sessions), which keeps the browser
-parked and *keeps billing* until it's closed or idles out. That trade is
-the point of the feature, but know that you're making it.
+Checks, check runs and re-derivations. A run replays steps that are already
+known, so it is cheap. A re-derivation runs a model, so it has its own, smaller
+allowance. On a paid plan, going past the allowance is billed up to a ceiling
+rather than stopping your checks. See [limits](guide-checks.md#limits) and
+[going over](guide-checks.md#going-over).
 
 ## Next
 
-- [Concepts](concepts.md) — sessions, quotas, stable sessions, the viewer
-- [Autopilot](guide-autopilot.md) — describe a task instead of scripting it
-- [Checks](guide-checks.md) — and have us repeat it on a schedule
+- [Checks](guide-checks.md) — what a check watches, heals, schedules and alerts
+- [Autopilot](guide-autopilot.md) — run a task once and see the facts behind the answer
+- [MCP server](mcp.md) — browser tools for any MCP-aware agent
 - [API reference](api-reference.md) — every endpoint
 - [Errors](errors.md) — every status code, what causes it, what to do
+
+Driving a browser yourself over CDP, sessions and the scraping endpoints are
+[unlisted](unlisted.md).

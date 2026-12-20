@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quickstart — runbrowser docs</title>
-<meta name="description" content="Change one line in a Playwright or Puppeteer script and it runs on our browsers instead of yours.">
+<meta name="description" content="Describe a flow in one sentence, and it fails your build when it breaks.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -36,22 +36,16 @@
     <div class="nav-links">
         <a class="nav-link active" href="/docs/quickstart">Quickstart</a>
         <a class="nav-link " href="/docs/concepts">Concepts</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
     </div>
 
     <span class="nav-title nav-title-spaced">Guides</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-checks">Checks</a>
+        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots &amp; PDFs</a>
-        <a class="nav-link " href="/docs/guide-proxies">Proxies &amp; geo-targeting</a>
+        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
+        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-        <a class="nav-link " href="/docs/guide-unblocking">Getting through walls</a>
     </div>
 
     <details class="nav-group" >
@@ -84,7 +78,6 @@
             <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
             <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
             <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-unblock-json"><span class="m m-post">POST</span><span class="ep-path">/unblock</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -100,6 +93,8 @@
             <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
             <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
             <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -133,10 +128,22 @@
 
     <span class="nav-title nav-title-spaced">Integrations</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
         <a class="nav-link " href="/docs/mcp">MCP server</a>
     </div>
+
+    <details class="nav-group" >
+      <summary class="nav-title nav-title-spaced">Unlisted</summary>
+      <div class="nav-links">
+        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
+        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
+        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
+        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
+        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
+        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
+        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
+        <a class="nav-link " href="/docs/recipes">Recipes</a>
+      </div>
+    </details>
 
     <span class="nav-title nav-title-spaced">Migrating</span>
     <div class="nav-links">
@@ -152,349 +159,147 @@
   <main class="prose">
     <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Quickstart</span></div>
 <h1 id="quickstart">Quickstart</h1>
-<p>Change one line in a Playwright or Puppeteer script and it runs on our
-browsers instead of yours.</p>
+<p>Describe a flow in one sentence, and it fails your build when it breaks.</p>
+<p>A model works the flow out once, on real Chrome. Every run after that replays
+the steps with no model in the loop, which is why a check is cheap enough to run
+every hour and after every deploy. When the page changes under it, the check
+works the steps out again and asks a person &quot;real bug, or fine?&quot;, with the page
+before and after. Until somebody answers, a build that runs it fails.</p>
 <h2 id="1-get-a-key">1. Get a key<a class="anchor" href="#1-get-a-key" aria-label="Link to this section">#</a></h2>
 <p>Sign in at <code>https://app.runbrowser.dev</code> (magic link, no password), then
 <strong>API keys → Create</strong>. The key is shown once and looks like <code>ab_…</code>.</p>
-<p>Keep it in an environment variable. A key pasted into source is a key that
-ends up in git history, and ours grant browser-time that costs real money.</p>
-<h2 id="2-point-your-script-at-us">2. Point your script at us<a class="anchor" href="#2-point-your-script-at-us" aria-label="Link to this section">#</a></h2>
-<div class="tabs"><div class="tab-bar" role="tablist"><div class="tab-btns"><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="TypeScript">TypeScript</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="Python">Python</button></div><button class="copy tabs-copy" type="button" data-code="import { chromium } from 'playwright';
-
-const browser = await chromium.connectOverCDP(
-  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
-);
-const page = await browser.newPage();
-await page.goto('https://example.com');
-await page.screenshot({ path: 'out.png' });
-await browser.close();">Copy</button></div><div class="tab-panel" role="tabpanel" data-lang="TypeScript" data-code="import { chromium } from 'playwright';
-
-const browser = await chromium.connectOverCDP(
-  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
-);
-const page = await browser.newPage();
-await page.goto('https://example.com');
-await page.screenshot({ path: 'out.png' });
-await browser.close();"><span class="code-lang panel-lang">TypeScript</span><pre class="language-typescript"><code><span class="token keyword">import</span> <span class="token punctuation">{</span> chromium <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'playwright'</span><span class="token punctuation">;</span>
-
-<span class="token keyword">const</span> browser <span class="token operator">=</span> <span class="token keyword">await</span> chromium<span class="token punctuation">.</span><span class="token function">connectOverCDP</span><span class="token punctuation">(</span>
-  <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">wss://connect.runbrowser.dev?token=</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">RUNBROWSER_TOKEN</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
-<span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token keyword">const</span> page <span class="token operator">=</span> <span class="token keyword">await</span> browser<span class="token punctuation">.</span><span class="token function">newPage</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">goto</span><span class="token punctuation">(</span><span class="token string">'https://example.com'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">screenshot</span><span class="token punctuation">(</span><span class="token punctuation">{</span> path<span class="token operator">:</span> <span class="token string">'out.png'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token keyword">await</span> browser<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></div><div class="tab-panel" role="tabpanel" data-lang="Python" data-code="import os
-from playwright.sync_api import sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.connect_over_cdp(
-        f&quot;wss://connect.runbrowser.dev?token={os.environ['RUNBROWSER_TOKEN']}&quot;
-    )
-    page = browser.new_page()
-    page.goto(&quot;https://example.com&quot;)
-    page.screenshot(path=&quot;out.png&quot;)
-    browser.close()"><span class="code-lang panel-lang">Python</span><pre class="language-python"><code><span class="token keyword">import</span> os
-<span class="token keyword">from</span> playwright<span class="token punctuation">.</span>sync_api <span class="token keyword">import</span> sync_playwright
-
-<span class="token keyword">with</span> sync_playwright<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">as</span> p<span class="token punctuation">:</span>
-    browser <span class="token operator">=</span> p<span class="token punctuation">.</span>chromium<span class="token punctuation">.</span>connect_over_cdp<span class="token punctuation">(</span>
-        <span class="token string-interpolation"><span class="token string">f"wss://connect.runbrowser.dev?token=</span><span class="token interpolation"><span class="token punctuation">{</span>os<span class="token punctuation">.</span>environ<span class="token punctuation">[</span><span class="token string">'RUNBROWSER_TOKEN'</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">"</span></span>
-    <span class="token punctuation">)</span>
-    page <span class="token operator">=</span> browser<span class="token punctuation">.</span>new_page<span class="token punctuation">(</span><span class="token punctuation">)</span>
-    page<span class="token punctuation">.</span>goto<span class="token punctuation">(</span><span class="token string">"https://example.com"</span><span class="token punctuation">)</span>
-    page<span class="token punctuation">.</span>screenshot<span class="token punctuation">(</span>path<span class="token operator">=</span><span class="token string">"out.png"</span><span class="token punctuation">)</span>
-    browser<span class="token punctuation">.</span>close<span class="token punctuation">(</span><span class="token punctuation">)</span></code></pre></div></div><p>Puppeteer is the same idea:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">TypeScript</span><button class="copy" type="button" data-code="import puppeteer from 'puppeteer-core';
-
-const browser = await puppeteer.connect({
-  browserWSEndpoint: `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
-});">Copy</button></div><pre class="language-typescript"><code><span class="token keyword">import</span> puppeteer <span class="token keyword">from</span> <span class="token string">'puppeteer-core'</span><span class="token punctuation">;</span>
-
-<span class="token keyword">const</span> browser <span class="token operator">=</span> <span class="token keyword">await</span> puppeteer<span class="token punctuation">.</span><span class="token function">connect</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
-  browserWSEndpoint<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">wss://connect.runbrowser.dev?token=</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">RUNBROWSER_TOKEN</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></div><p>That&#39;s the whole migration. No SDK, no wrapper, no rewrite — your
-existing selectors, waits and assertions are unchanged.</p>
-<p>If the connection is refused, the reason is in the close code — see
-<a href="/docs/errors">Errors</a>.</p>
-<p>Driving a <strong>stable session</strong> instead? Its connect URL carries the session id
-rather than a credential, so it needs your key appended — the
-<a href="/docs/guide-sdk">SDK</a> hands you one that already works, and
-<a href="/docs/guide-sessions">Sessions</a> explains the two shapes.</p>
-<h2 id="3-or-skip-the-browser-entirely">3. Or skip the browser entirely<a class="anchor" href="#3-or-skip-the-browser-entirely" aria-label="Link to this section">#</a></h2>
-<p>Half of what agents do with a browser doesn&#39;t need one. These cost no
-browser-time.</p>
-<p>The quickest way in is the <a href="/docs/guide-sdk">SDK</a> — one install, no HTTP
-plumbing, and it keeps <code>proxy</code>/<code>country</code> in the query string where the server
-expects them (send those in a JSON body by hand and they are silently
-ignored):</p>
-<div class="tabs"><div class="tab-bar" role="tablist"><div class="tab-btns"><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="npm">npm</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="pip">pip</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="TypeScript">TypeScript</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="Python">Python</button></div><button class="copy tabs-copy" type="button" data-code="npm install runbrowser">Copy</button></div><div class="tab-panel" role="tabpanel" data-lang="npm" data-code="npm install runbrowser"><span class="code-lang panel-lang">npm</span><pre class="language-bash"><code><span class="token function">npm</span> <span class="token function">install</span> runbrowser</code></pre></div><div class="tab-panel" role="tabpanel" data-lang="pip" data-code="pip install runbrowser"><span class="code-lang panel-lang">pip</span><pre class="language-bash"><code>pip <span class="token function">install</span> runbrowser</code></pre></div><div class="tab-panel" role="tabpanel" data-lang="TypeScript" data-code="import { RunBrowser } from 'runbrowser'
-
-const rb = new RunBrowser()                       // reads RUNBROWSER_API_KEY
-
-const page = await rb.fetch({ url: 'https://example.com', format: 'markdown' })
-const { data } = await rb.extract({
-  url: 'https://example.com',
-  schema: { type: 'object', properties: { title: { type: 'string' } } },
-})
-const png = await rb.screenshot({ url: 'https://example.com' })"><span class="code-lang panel-lang">TypeScript</span><pre class="language-typescript"><code><span class="token keyword">import</span> <span class="token punctuation">{</span> RunBrowser <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'runbrowser'</span>
-
-<span class="token keyword">const</span> rb <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RunBrowser</span><span class="token punctuation">(</span><span class="token punctuation">)</span>                       <span class="token comment">// reads RUNBROWSER_API_KEY</span>
-
-<span class="token keyword">const</span> page <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span><span class="token function">fetch</span><span class="token punctuation">(</span><span class="token punctuation">{</span> url<span class="token operator">:</span> <span class="token string">'https://example.com'</span><span class="token punctuation">,</span> format<span class="token operator">:</span> <span class="token string">'markdown'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
-<span class="token keyword">const</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span><span class="token function">extract</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
-  url<span class="token operator">:</span> <span class="token string">'https://example.com'</span><span class="token punctuation">,</span>
-  schema<span class="token operator">:</span> <span class="token punctuation">{</span> type<span class="token operator">:</span> <span class="token string">'object'</span><span class="token punctuation">,</span> properties<span class="token operator">:</span> <span class="token punctuation">{</span> title<span class="token operator">:</span> <span class="token punctuation">{</span> type<span class="token operator">:</span> <span class="token string">'string'</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">)</span>
-<span class="token keyword">const</span> png <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span><span class="token function">screenshot</span><span class="token punctuation">(</span><span class="token punctuation">{</span> url<span class="token operator">:</span> <span class="token string">'https://example.com'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span></code></pre></div><div class="tab-panel" role="tabpanel" data-lang="Python" data-code="from runbrowser import RunBrowser
-
-rb = RunBrowser()                                 # reads RUNBROWSER_API_KEY
-
-page = rb.fetch(url=&quot;https://example.com&quot;, format=&quot;markdown&quot;)
-data = rb.extract(
-    url=&quot;https://example.com&quot;,
-    schema={&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;title&quot;: {&quot;type&quot;: &quot;string&quot;}}},
-)
-png = rb.screenshot(url=&quot;https://example.com&quot;)"><span class="code-lang panel-lang">Python</span><pre class="language-python"><code><span class="token keyword">from</span> runbrowser <span class="token keyword">import</span> RunBrowser
-
-rb <span class="token operator">=</span> RunBrowser<span class="token punctuation">(</span><span class="token punctuation">)</span>                                 <span class="token comment"># reads RUNBROWSER_API_KEY</span>
-
-page <span class="token operator">=</span> rb<span class="token punctuation">.</span>fetch<span class="token punctuation">(</span>url<span class="token operator">=</span><span class="token string">"https://example.com"</span><span class="token punctuation">,</span> <span class="token builtin">format</span><span class="token operator">=</span><span class="token string">"markdown"</span><span class="token punctuation">)</span>
-data <span class="token operator">=</span> rb<span class="token punctuation">.</span>extract<span class="token punctuation">(</span>
-    url<span class="token operator">=</span><span class="token string">"https://example.com"</span><span class="token punctuation">,</span>
-    schema<span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"type"</span><span class="token punctuation">:</span> <span class="token string">"object"</span><span class="token punctuation">,</span> <span class="token string">"properties"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"title"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"type"</span><span class="token punctuation">:</span> <span class="token string">"string"</span><span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
-<span class="token punctuation">)</span>
-png <span class="token operator">=</span> rb<span class="token punctuation">.</span>screenshot<span class="token punctuation">(</span>url<span class="token operator">=</span><span class="token string">"https://example.com"</span><span class="token punctuation">)</span></code></pre></div></div><p>Neither client has runtime dependencies, and neither wraps Playwright — see
-<a href="/docs/guide-sdk">SDKs</a>. Prefer plain HTTP? Every call above is one request:</p>
-<div class="tabs"><div class="tab-bar" role="tablist"><div class="tab-btns"><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="cURL">cURL</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="Python">Python</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="TypeScript">TypeScript</button></div><button class="copy tabs-copy" type="button" data-code="# Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-curl -X POST https://api.runbrowser.dev/v1/fetch \
-  -H &quot;Authorization: Bearer $RUNBROWSER_TOKEN&quot; \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;url&quot;: &quot;https://example.com&quot;, &quot;format&quot;: &quot;markdown&quot;}'
-
-# Search the web
-curl -X POST https://api.runbrowser.dev/v1/search \
-  -H &quot;Authorization: Bearer $RUNBROWSER_TOKEN&quot; \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;q&quot;: &quot;browser automation&quot;, &quot;count&quot;: 5}'
-
-# Pull structured data out of a page (renders it in a real browser first)
-curl -X POST https://api.runbrowser.dev/v1/extract \
-  -H &quot;Authorization: Bearer $RUNBROWSER_TOKEN&quot; \
+<p>Keep it in an environment variable. A key pasted into source ends up in git
+history, and anyone who reads it there can spend your plan.</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="export RUNBROWSER_API_KEY=ab_…">Copy</button></div><pre class="language-bash"><code><span class="token builtin class-name">export</span> <span class="token assign-left variable">RUNBROWSER_API_KEY</span><span class="token operator">=</span>ab_…</code></pre></div><h2 id="2-create-a-check">2. Create a check<a class="anchor" href="#2-create-a-check" aria-label="Link to this section">#</a></h2>
+<p>One sentence that says what to do and what must be true afterwards:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://api.runbrowser.dev/v1/checks \
+  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; \
   -H 'Content-Type: application/json' \
   -d '{
-    &quot;url&quot;: &quot;https://example.com&quot;,
-    &quot;schema&quot;: {
-      &quot;type&quot;: &quot;object&quot;,
-      &quot;properties&quot;: { &quot;title&quot;: {&quot;type&quot;: &quot;string&quot;} },
-      &quot;required&quot;: [&quot;title&quot;]
-    }
-  }'">Copy</button></div><div class="tab-panel" role="tabpanel" data-lang="cURL" data-code="# Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-curl -X POST https://api.runbrowser.dev/v1/fetch \
-  -H &quot;Authorization: Bearer $RUNBROWSER_TOKEN&quot; \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;url&quot;: &quot;https://example.com&quot;, &quot;format&quot;: &quot;markdown&quot;}'
-
-# Search the web
-curl -X POST https://api.runbrowser.dev/v1/search \
-  -H &quot;Authorization: Bearer $RUNBROWSER_TOKEN&quot; \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;q&quot;: &quot;browser automation&quot;, &quot;count&quot;: 5}'
-
-# Pull structured data out of a page (renders it in a real browser first)
-curl -X POST https://api.runbrowser.dev/v1/extract \
-  -H &quot;Authorization: Bearer $RUNBROWSER_TOKEN&quot; \
-  -H 'Content-Type: application/json' \
-  -d '{
-    &quot;url&quot;: &quot;https://example.com&quot;,
-    &quot;schema&quot;: {
-      &quot;type&quot;: &quot;object&quot;,
-      &quot;properties&quot;: { &quot;title&quot;: {&quot;type&quot;: &quot;string&quot;} },
-      &quot;required&quot;: [&quot;title&quot;]
-    }
-  }'"><span class="code-lang panel-lang">cURL</span><pre class="language-bash"><code><span class="token comment"># Read a page as markdown (plain HTTP — fast, but no JavaScript runs)</span>
-<span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/fetch <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_TOKEN</span>"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">'Content-Type: application/json'</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-d</span> <span class="token string">'{"url": "https://example.com", "format": "markdown"}'</span>
-
-<span class="token comment"># Search the web</span>
-<span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/search <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_TOKEN</span>"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">'Content-Type: application/json'</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-d</span> <span class="token string">'{"q": "browser automation", "count": 5}'</span>
-
-<span class="token comment"># Pull structured data out of a page (renders it in a real browser first)</span>
-<span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/extract <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_TOKEN</span>"</span> <span class="token punctuation">\</span>
+        &quot;name&quot;: &quot;Checkout still reaches payment&quot;,
+        &quot;task&quot;: &quot;Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option.&quot;,
+        &quot;intervalMinutes&quot;: 60
+      }'">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/checks <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-H</span> <span class="token string">'Content-Type: application/json'</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-d</span> <span class="token string">'{
-    "url": "https://example.com",
-    "schema": {
-      "type": "object",
-      "properties": { "title": {"type": "string"} },
-      "required": ["title"]
-    }
-  }'</span></code></pre></div><div class="tab-panel" role="tabpanel" data-lang="Python" data-code="import os, requests
-
-API = &quot;https://api.runbrowser.dev&quot;
-auth = {&quot;Authorization&quot;: f&quot;Bearer {os.environ['RUNBROWSER_TOKEN']}&quot;}
-
-# Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-page = requests.post(
-    f&quot;{API}/v1/fetch&quot;, headers=auth,
-    json={&quot;url&quot;: &quot;https://example.com&quot;, &quot;format&quot;: &quot;markdown&quot;},
-).json()
-
-# Search the web
-hits = requests.post(
-    f&quot;{API}/v1/search&quot;, headers=auth,
-    json={&quot;q&quot;: &quot;browser automation&quot;, &quot;count&quot;: 5},
-).json()
-
-# Pull structured data out of a page (renders it in a real browser first)
-data = requests.post(
-    f&quot;{API}/v1/extract&quot;, headers=auth,
-    json={
-        &quot;url&quot;: &quot;https://example.com&quot;,
-        &quot;schema&quot;: {
-            &quot;type&quot;: &quot;object&quot;,
-            &quot;properties&quot;: {&quot;title&quot;: {&quot;type&quot;: &quot;string&quot;}},
-            &quot;required&quot;: [&quot;title&quot;],
-        },
-    },
-).json()"><span class="code-lang panel-lang">Python</span><pre class="language-python"><code><span class="token keyword">import</span> os<span class="token punctuation">,</span> requests
-
-API <span class="token operator">=</span> <span class="token string">"https://api.runbrowser.dev"</span>
-auth <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token string">"Authorization"</span><span class="token punctuation">:</span> <span class="token string-interpolation"><span class="token string">f"Bearer </span><span class="token interpolation"><span class="token punctuation">{</span>os<span class="token punctuation">.</span>environ<span class="token punctuation">[</span><span class="token string">'RUNBROWSER_TOKEN'</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">}</span>
-
-<span class="token comment"># Read a page as markdown (plain HTTP — fast, but no JavaScript runs)</span>
-page <span class="token operator">=</span> requests<span class="token punctuation">.</span>post<span class="token punctuation">(</span>
-    <span class="token string-interpolation"><span class="token string">f"</span><span class="token interpolation"><span class="token punctuation">{</span>API<span class="token punctuation">}</span></span><span class="token string">/v1/fetch"</span></span><span class="token punctuation">,</span> headers<span class="token operator">=</span>auth<span class="token punctuation">,</span>
-    json<span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"url"</span><span class="token punctuation">:</span> <span class="token string">"https://example.com"</span><span class="token punctuation">,</span> <span class="token string">"format"</span><span class="token punctuation">:</span> <span class="token string">"markdown"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
-<span class="token punctuation">)</span><span class="token punctuation">.</span>json<span class="token punctuation">(</span><span class="token punctuation">)</span>
-
-<span class="token comment"># Search the web</span>
-hits <span class="token operator">=</span> requests<span class="token punctuation">.</span>post<span class="token punctuation">(</span>
-    <span class="token string-interpolation"><span class="token string">f"</span><span class="token interpolation"><span class="token punctuation">{</span>API<span class="token punctuation">}</span></span><span class="token string">/v1/search"</span></span><span class="token punctuation">,</span> headers<span class="token operator">=</span>auth<span class="token punctuation">,</span>
-    json<span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"q"</span><span class="token punctuation">:</span> <span class="token string">"browser automation"</span><span class="token punctuation">,</span> <span class="token string">"count"</span><span class="token punctuation">:</span> <span class="token number">5</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
-<span class="token punctuation">)</span><span class="token punctuation">.</span>json<span class="token punctuation">(</span><span class="token punctuation">)</span>
-
-<span class="token comment"># Pull structured data out of a page (renders it in a real browser first)</span>
-data <span class="token operator">=</span> requests<span class="token punctuation">.</span>post<span class="token punctuation">(</span>
-    <span class="token string-interpolation"><span class="token string">f"</span><span class="token interpolation"><span class="token punctuation">{</span>API<span class="token punctuation">}</span></span><span class="token string">/v1/extract"</span></span><span class="token punctuation">,</span> headers<span class="token operator">=</span>auth<span class="token punctuation">,</span>
-    json<span class="token operator">=</span><span class="token punctuation">{</span>
-        <span class="token string">"url"</span><span class="token punctuation">:</span> <span class="token string">"https://example.com"</span><span class="token punctuation">,</span>
-        <span class="token string">"schema"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
-            <span class="token string">"type"</span><span class="token punctuation">:</span> <span class="token string">"object"</span><span class="token punctuation">,</span>
-            <span class="token string">"properties"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"title"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"type"</span><span class="token punctuation">:</span> <span class="token string">"string"</span><span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
-            <span class="token string">"required"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token string">"title"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
-        <span class="token punctuation">}</span><span class="token punctuation">,</span>
-    <span class="token punctuation">}</span><span class="token punctuation">,</span>
-<span class="token punctuation">)</span><span class="token punctuation">.</span>json<span class="token punctuation">(</span><span class="token punctuation">)</span></code></pre></div><div class="tab-panel" role="tabpanel" data-lang="TypeScript" data-code="const API = 'https://api.runbrowser.dev';
-const auth = {
-  Authorization: `Bearer ${process.env.RUNBROWSER_TOKEN}`,
-  'Content-Type': 'application/json',
-};
-
-const call = async (path: string, body: unknown) =&gt; {
-  const res = await fetch(`${API}${path}`, {
-    method: 'POST',
-    headers: auth,
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`${path} failed: ${res.status} ${await res.text()}`);
-  return res.json();
-};
-
-// Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-const page = await call('/v1/fetch', { url: 'https://example.com', format: 'markdown' });
-
-// Search the web
-const hits = await call('/v1/search', { q: 'browser automation', count: 5 });
-
-// Pull structured data out of a page (renders it in a real browser first)
-const data = await call('/v1/extract', {
-  url: 'https://example.com',
-  schema: {
-    type: 'object',
-    properties: { title: { type: 'string' } },
-    required: ['title'],
-  },
-});"><span class="code-lang panel-lang">TypeScript</span><pre class="language-typescript"><code><span class="token keyword">const</span> <span class="token constant">API</span> <span class="token operator">=</span> <span class="token string">'https://api.runbrowser.dev'</span><span class="token punctuation">;</span>
-<span class="token keyword">const</span> auth <span class="token operator">=</span> <span class="token punctuation">{</span>
-  Authorization<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bearer </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">RUNBROWSER_TOKEN</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
-  <span class="token string-property property">'Content-Type'</span><span class="token operator">:</span> <span class="token string">'application/json'</span><span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-<span class="token keyword">const</span> <span class="token function-variable function">call</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span>path<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">,</span> body<span class="token operator">:</span> <span class="token builtin">unknown</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token constant">API</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>path<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
-    method<span class="token operator">:</span> <span class="token string">'POST'</span><span class="token punctuation">,</span>
-    headers<span class="token operator">:</span> auth<span class="token punctuation">,</span>
-    body<span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span>body<span class="token punctuation">)</span><span class="token punctuation">,</span>
-  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>res<span class="token punctuation">.</span>ok<span class="token punctuation">)</span> <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>path<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> failed: </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>res<span class="token punctuation">.</span>status<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">await</span> res<span class="token punctuation">.</span><span class="token function">text</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token keyword">return</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-<span class="token comment">// Read a page as markdown (plain HTTP — fast, but no JavaScript runs)</span>
-<span class="token keyword">const</span> page <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">call</span><span class="token punctuation">(</span><span class="token string">'/v1/fetch'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> url<span class="token operator">:</span> <span class="token string">'https://example.com'</span><span class="token punctuation">,</span> format<span class="token operator">:</span> <span class="token string">'markdown'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-<span class="token comment">// Search the web</span>
-<span class="token keyword">const</span> hits <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">call</span><span class="token punctuation">(</span><span class="token string">'/v1/search'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> q<span class="token operator">:</span> <span class="token string">'browser automation'</span><span class="token punctuation">,</span> count<span class="token operator">:</span> <span class="token number">5</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-<span class="token comment">// Pull structured data out of a page (renders it in a real browser first)</span>
-<span class="token keyword">const</span> data <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">call</span><span class="token punctuation">(</span><span class="token string">'/v1/extract'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
-  url<span class="token operator">:</span> <span class="token string">'https://example.com'</span><span class="token punctuation">,</span>
-  schema<span class="token operator">:</span> <span class="token punctuation">{</span>
-    type<span class="token operator">:</span> <span class="token string">'object'</span><span class="token punctuation">,</span>
-    properties<span class="token operator">:</span> <span class="token punctuation">{</span> title<span class="token operator">:</span> <span class="token punctuation">{</span> type<span class="token operator">:</span> <span class="token string">'string'</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-    required<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'title'</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
-  <span class="token punctuation">}</span><span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></div></div><h2 id="4-or-give-your-agent-the-browser-as-a-tool">4. Or give your agent the browser as a tool<a class="anchor" href="#4-or-give-your-agent-the-browser-as-a-tool" aria-label="Link to this section">#</a></h2>
-<p>If you&#39;re building with an MCP-aware agent, skip the code entirely:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;mcpServers&quot;: {
-    &quot;runbrowser&quot;: {
-      &quot;command&quot;: &quot;npx&quot;,
-      &quot;args&quot;: [&quot;-y&quot;, &quot;mcp-remote&quot;, &quot;https://connect.runbrowser.dev/mcp&quot;,
-               &quot;--header&quot;, &quot;Authorization: Bearer ab_yourkey&quot;]
-    }
-  }
+        "name": "Checkout still reaches payment",
+        "task": "Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option.",
+        "intervalMinutes": 60
+      }'</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
+  &quot;checkId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout still reaches payment&quot;,
+  &quot;task&quot;: &quot;…&quot;, &quot;intervalMinutes&quot;: 60, &quot;enabled&quot;: true, &quot;learned&quot;: false,
+  &quot;lastStatus&quot;: null, &quot;lastRunAt&quot;: null, &quot;nextRunAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
+  &quot;consecutiveFailures&quot;: 0, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot;
 }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"mcpServers"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-    <span class="token property">"runbrowser"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-      <span class="token property">"command"</span><span class="token operator">:</span> <span class="token string">"npx"</span><span class="token punctuation">,</span>
-      <span class="token property">"args"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"-y"</span><span class="token punctuation">,</span> <span class="token string">"mcp-remote"</span><span class="token punctuation">,</span> <span class="token string">"https://connect.runbrowser.dev/mcp"</span><span class="token punctuation">,</span>
-               <span class="token string">"--header"</span><span class="token punctuation">,</span> <span class="token string">"Authorization: Bearer ab_yourkey"</span><span class="token punctuation">]</span>
-    <span class="token punctuation">}</span>
+  <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout still reaches payment"</span><span class="token punctuation">,</span>
+  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span> <span class="token property">"enabled"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"learned"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  <span class="token property">"lastStatus"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"lastRunAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"nextRunAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
+  <span class="token property">"consecutiveFailures"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span>
+<span class="token punctuation">}</span></code></pre></div><p>The part after &quot;confirm&quot; is what the check watches. Name something that has to
+be true, such as a total, a status or a heading. A task that only says what to
+do gives the check nothing that can fail. More in
+<a href="/docs/guide-checks#writing-a-good-task">writing a good task</a>.</p>
+<p><code>intervalMinutes</code> is how often it runs on its own, 5 at the lowest. Keep the
+<code>checkId</code> as <code>CHECK_ID</code> for the next step.</p>
+<h2 id="3-read-its-first-run">3. Read its first run<a class="anchor" href="#3-read-its-first-run" aria-label="Link to this section">#</a></h2>
+<p>The first run starts within a minute. It is the one that uses a model to work
+out the steps, so it takes longer than the runs after it. It then repeats the
+steps straight away and keeps only what read the same both times.</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl https://api.runbrowser.dev/v1/checks/$CHECK_ID/runs \
+  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot;">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> https://api.runbrowser.dev/v1/checks/<span class="token variable">$CHECK_ID</span>/runs <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[
+  {
+    &quot;runId&quot;: &quot;…&quot;, &quot;checkId&quot;: &quot;…&quot;, &quot;status&quot;: &quot;passed&quot;,
+    &quot;detail&quot;: &quot;learned in 4 step(s), watching 2 — confirmed by an immediate replay&quot;,
+    &quot;results&quot;: &quot;[…]&quot;, &quot;costMicros&quot;: 4500,
+    &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 52000
+  }
+]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>
+    <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"passed"</span><span class="token punctuation">,</span>
+    <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"learned in 4 step(s), watching 2 — confirmed by an immediate replay"</span><span class="token punctuation">,</span>
+    <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[…]"</span><span class="token punctuation">,</span> <span class="token property">"costMicros"</span><span class="token operator">:</span> <span class="token number">4500</span><span class="token punctuation">,</span>
+    <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">52000</span>
   <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre></div><p>Thirteen tools appear: <code>fetch</code>, <code>search</code>, <code>extract</code>, and a <code>browser_*</code> family
-that drives one persistent browser across calls. See <a href="/docs/mcp">mcp.md</a>.</p>
-<h2 id="what-youre-billed-for">What you&#39;re billed for<a class="anchor" href="#what-youre-billed-for" aria-label="Link to this section">#</a></h2>
-<p><strong>Browser-time, by the second</strong> — from the moment a browser is provisioned
-to the moment it&#39;s released. Not per session, so a script that opens one
-browser and drives it for an hour costs the same as sixty scripts that
-each take a minute.</p>
-<p><code>/v1/fetch</code> and <code>/v1/search</code> are billed per call against a separate
-monthly allowance and consume no browser-time at all. <code>/v1/extract</code> uses a
-browser, so it does.</p>
-<p>The meter stops when your CDP connection closes — unless you asked for a
-<a href="/docs/concepts#stable-sessions">stable session</a>, which keeps the browser
-parked and <em>keeps billing</em> until it&#39;s closed or idles out. That trade is
-the point of the feature, but know that you&#39;re making it.</p>
+<span class="token punctuation">]</span></code></pre></div><p>From here on every run is a replay with no model, and its <code>costMicros</code> is 0.
+<code>POST /v1/checks/$CHECK_ID/run</code> runs it now and answers with the run.</p>
+<p>A run is <code>passed</code>, <code>failed</code>, <code>healed</code>, <code>drifted</code> or <code>error</code>. Two of them catch
+people out:</p>
+<ul>
+<li><strong><code>failed</code> is the finding.</strong> Every step ran and the page now says something
+else, or the page answered with an error such as 404 or 500. A bot wall is
+named, and the run fails with &quot;allowlist our egress IP&quot;.</li>
+<li><strong><code>healed</code> is not a pass.</strong> The page changed and another way through was
+found. The run carries a <code>reviewUrl</code> where a person answers
+<a href="/docs/guide-checks#real-bug-or-fine">&quot;real bug, or fine?&quot;</a>.</li>
+</ul>
+<p>The full table is in <a href="/docs/guide-checks#what-can-happen">what can happen</a>.</p>
+<h2 id="4-put-it-in-a-suite-and-run-the-suite">4. Put it in a suite and run the suite<a class="anchor" href="#4-put-it-in-a-suite-and-run-the-suite" aria-label="Link to this section">#</a></h2>
+<p>A suite is a group of checks that run together on one schedule. It is what a
+build runs.</p>
+<p>In the dashboard, open <strong>Checks</strong>, type a name for the suite and press
+<strong>+ Suite</strong>. Then choose the suite in your check&#39;s row. The check now runs on
+the suite&#39;s schedule.</p>
+<p>Copy the suite&#39;s id from its header (the <code>id …</code> button), or ask the API:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl https://api.runbrowser.dev/v1/suites \
+  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot;">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> https://api.runbrowser.dev/v1/suites <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[ { &quot;suiteId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout&quot;, &quot;intervalMinutes&quot;: 60, &quot;checkCount&quot;: 1,
+    &quot;createdAt&quot;: &quot;2026-08-23T12:05:00Z&quot; } ]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span> <span class="token punctuation">{</span> <span class="token property">"suiteId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout"</span><span class="token punctuation">,</span> <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span> <span class="token property">"checkCount"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:05:00Z"</span> <span class="token punctuation">}</span> <span class="token punctuation">]</span></code></pre></div><p>Then run it:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID/run \
+  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot;">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/suites/<span class="token variable">$SUITE_ID</span>/run <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
+  &quot;run&quot;: { &quot;suiteRunId&quot;: &quot;…&quot;, &quot;passed&quot;: 1, &quot;failed&quot;: 0, &quot;total&quot;: 1, &quot;passRate&quot;: 100,
+           &quot;startedAt&quot;: &quot;2026-08-23T12:06:00Z&quot;, &quot;durationMs&quot;: 8400 },
+  &quot;cases&quot;: [
+    { &quot;runId&quot;: &quot;…&quot;, &quot;checkId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout still reaches payment&quot;,
+      &quot;status&quot;: &quot;passed&quot;, &quot;detail&quot;: &quot;…&quot;, &quot;durationMs&quot;: 8400 }
+  ]
+}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
+  <span class="token property">"run"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"suiteRunId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"passed"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"passRate"</span><span class="token operator">:</span> <span class="token number">100</span><span class="token punctuation">,</span>
+           <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:06:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">8400</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token property">"cases"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span> <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout still reaches payment"</span><span class="token punctuation">,</span>
+      <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"passed"</span><span class="token punctuation">,</span> <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">8400</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">}</span></code></pre></div><p>The call is synchronous: it answers when every check in the suite has run, so
+there is nothing to poll. Every check runs even after one fails. Only <code>passed</code>
+counts as passed, so a changed page that nobody has approved fails the suite.</p>
+<p>It answers <code>200</code> even when a check failed, because the run itself worked. Read
+<code>run.failed</code>.</p>
+<h2 id="5-add-it-to-ci">5. Add it to CI<a class="anchor" href="#5-add-it-to-ci" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="/docs/guide-github-actions">GitHub Actions</a>: one step with your suite id and
+key.</li>
+<li><a href="/docs/guide-azure-devops">Azure DevOps</a>: a pipeline task, and an import for the
+test plans you already have.</li>
+</ul>
+<p>Any other CI can make the call itself and fail on the answer:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -sS --fail-with-body -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID/run \
+  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; \
+  | jq -e '.run.total &gt; 0 and .run.failed == 0'">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-sS</span> --fail-with-body <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/suites/<span class="token variable">$SUITE_ID</span>/run <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
+  <span class="token operator">|</span> jq <span class="token parameter variable">-e</span> <span class="token string">'.run.total > 0 and .run.failed == 0'</span></code></pre></div><h2 id="what-youre-billed-for">What you&#39;re billed for<a class="anchor" href="#what-youre-billed-for" aria-label="Link to this section">#</a></h2>
+<p>Checks, check runs and re-derivations. A run replays steps that are already
+known, so it is cheap. A re-derivation runs a model, so it has its own, smaller
+allowance. On a paid plan, going past the allowance is billed up to a ceiling
+rather than stopping your checks. See <a href="/docs/guide-checks#limits">limits</a> and
+<a href="/docs/guide-checks#going-over">going over</a>.</p>
 <h2 id="next">Next<a class="anchor" href="#next" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><a href="/docs/concepts">Concepts</a> — sessions, quotas, stable sessions, the viewer</li>
-<li><a href="/docs/guide-autopilot">Autopilot</a> — describe a task instead of scripting it</li>
-<li><a href="/docs/guide-checks">Checks</a> — and have us repeat it on a schedule</li>
+<li><a href="/docs/guide-checks">Checks</a> — what a check watches, heals, schedules and alerts</li>
+<li><a href="/docs/guide-autopilot">Autopilot</a> — run a task once and see the facts behind the answer</li>
+<li><a href="/docs/mcp">MCP server</a> — browser tools for any MCP-aware agent</li>
 <li><a href="/docs/api-reference">API reference</a> — every endpoint</li>
 <li><a href="/docs/errors">Errors</a> — every status code, what causes it, what to do</li>
 </ul>
+<p>Driving a browser yourself over CDP, sessions and the scraping endpoints are
+<a href="/docs/unlisted">unlisted</a>.</p>
 
     <nav class="pager">
       <span></span>
-      <a class="next" href="/docs/concepts"><span>Next</span>Concepts</a>
+      <a class="next" href="/docs/guide-checks"><span>Next</span>Checks</a>
     </nav>
     <hr>
     <p class="foot">
@@ -507,9 +312,10 @@ the point of the feature, but know that you&#39;re making it.</p>
   <aside class="toc">
     <span class="toc-title">On this page</span>
     <a class="toc-2" href="#1-get-a-key">1. Get a key</a>
-    <a class="toc-2" href="#2-point-your-script-at-us">2. Point your script at us</a>
-    <a class="toc-2" href="#3-or-skip-the-browser-entirely">3. Or skip the browser entirely</a>
-    <a class="toc-2" href="#4-or-give-your-agent-the-browser-as-a-tool">4. Or give your agent the browser as a tool</a>
+    <a class="toc-2" href="#2-create-a-check">2. Create a check</a>
+    <a class="toc-2" href="#3-read-its-first-run">3. Read its first run</a>
+    <a class="toc-2" href="#4-put-it-in-a-suite-and-run-the-suite">4. Put it in a suite and run the suite</a>
+    <a class="toc-2" href="#5-add-it-to-ci">5. Add it to CI</a>
     <a class="toc-2" href="#what-youre-billed-for">What you're billed for</a>
     <a class="toc-2" href="#next">Next</a>
   </aside>

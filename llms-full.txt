@@ -4,17 +4,24 @@ Three surfaces, three hostnames:
 
 | Host | What lives there |
 |---|---|
-| `connect.runbrowser.dev` | CDP, REST shortcuts, sessions, viewer, MCP |
-| `api.runbrowser.dev` | `/v1` primitives (fetch, search, extract) |
+| `api.runbrowser.dev` | [Checks](#checks) and suites, [autopilot](#autopilot), [browser contexts](#browser-contexts) |
+| `connect.runbrowser.dev` | [`POST /screenshot`](#rest-shortcuts), [MCP](#mcp) |
 | `app.runbrowser.dev` | Dashboard, auth, keys, billing, usage |
 
-Auth everywhere is your API key, as `Authorization: Bearer ab_…` or
-`?token=ab_…` on connect URLs. The machine-readable spec for the `/v1`
-primitives is served at `GET https://api.runbrowser.dev/v1/openapi.yml`.
+Auth everywhere is your API key, as `Authorization: Bearer ab_…`. The
+machine-readable spec for the `/v1` API is served at
+`GET https://api.runbrowser.dev/v1/openapi.yml`.
+
+Sections marked **Unlisted** describe what the browser platform under the
+checks offers besides them: CDP, sessions, the other REST shortcuts and the
+`/v1` primitives. They answer `404` on a RunBrowser account. See
+[unlisted endpoints](unlisted.md).
 
 ---
 
 ## Connecting a browser
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 ```
 wss://connect.runbrowser.dev?token=ab_…
@@ -25,19 +32,22 @@ Works with `chromium.connectOverCDP()` and `puppeteer.connect({browserWSEndpoint
 | Query param | |
 |---|---|
 | `token` | your API key |
-| `proxy` | egress proxy URL with credentials embedded (validated against SSRF), **or** the name of an operator-configured pool such as `residential` |
-| `country` | ISO-3166 alpha-2, with a named pool. Also sets the browser's timezone and `Accept-Language` to match the exit country |
 | `session` | reattach to a stable session (`ssn_…`) or redeem a one-use token (`tk_…`) |
+
+Proxies are no longer offered. A URL that still carries `proxy` or `country`
+gets a `400` saying so, rather than a browser quietly started without one.
 
 ---
 
 ## Sessions
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 ### `POST /v1/sessions`
 
 Create a session up front instead of connecting directly. Two reasons to
-bother: it keeps proxy credentials out of the connect URL, and it's how
-you get a stable session.
+bother: it keeps your API key out of the connect URL, and it's how you get
+a stable session.
 
 ```json
 {
@@ -45,8 +55,7 @@ you get a stable session.
   "maxIdleSeconds": 600,
   "record": true,
   "contextId": "…",
-  "persistContext": false,
-  "proxy": { "type": "external", "url": "http://user:pass@host:port" }
+  "persistContext": false
 }
 ```
 
@@ -149,6 +158,8 @@ Default TTL 1 hour, max 24. HMAC-signed; no API key in the URL.
 
 ## REST shortcuts
 
+> **Unlisted.** All of these but `/screenshot` answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 One-shot HTTP endpoints on `connect.runbrowser.dev`, for when you want a
 result rather than a browser. Each one provisions a browser, does the work,
 and releases it. The body shapes follow the conventions common to this class
@@ -180,6 +191,11 @@ All four accept:
 `{name, value}` alone works for the common case — that's what gets you
 past consent walls and age gates in a single call.
 
+**Check `X-Runbrowser-Page-Status` before you trust the result.** Our own status
+says whether the work was done, and a screenshot of somebody's 404 page is work
+done. This response header carries what the page itself came with, after
+redirects. It is absent when you sent `html`.
+
 ### `POST /screenshot` → `image/png|jpeg|webp`
 
 Capture the rendered page — or one element of it — as an image. The response
@@ -191,7 +207,7 @@ envelope to unwrap.
 | Field | Type | Default | Notes |
 |---|---|---|---|
 | `format` | `png` \| `jpeg` \| `webp` | `png` | `Content-Type` follows this |
-| `fullPage` | boolean | `false` | The whole scrollable page, not just the viewport |
+| `fullPage` | boolean | `false` | The whole scrollable page, not just the viewport. Scrolled through first, so pictures that wait to be seen are in it |
 | `selector` | string | — | Clip to the first match, even below the fold. Takes precedence over `fullPage` |
 | `quality` | 1–100 | 80 | `jpeg` and `webp` only; ignored for `png` |
 | `viewport` | `{width,height}` | 1280×720 | The emulated screen size |
@@ -210,6 +226,8 @@ A `selector` that matches nothing returns `400` rather than quietly handing
 back the whole page.
 
 ### `POST /pdf` → `application/pdf`
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Render the page to a PDF. The response body is the PDF bytes.
 
@@ -241,6 +259,8 @@ silently wrong.
 
 ### `POST /content` → `text/html`
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 The page's HTML **after JavaScript has run** — `document.documentElement.outerHTML`,
 not the raw server response. Use it when you want the fully-hydrated DOM to
 parse yourself; use [`/v1/fetch`](#post-v1fetch) instead if you want it
@@ -258,6 +278,8 @@ curl -X POST https://connect.runbrowser.dev/content \
 The response is the raw HTML string with `Content-Type: text/html`.
 
 ### `POST /scrape` → JSON
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Pull specific values out of the page by CSS selector, in one call, without
 shipping your own extraction code.
@@ -290,6 +312,8 @@ error — a missing element is a normal result when you're scraping.
 
 ### `POST /function` → JSON
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Run your own JavaScript against the rendered page, in one call.
 
 ```json
@@ -312,6 +336,8 @@ node, a function — you get told so, rather than a `200` containing `{}`. Retur
 
 ### `POST /export` → the resource, as-is
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Pull a non-HTML resource out through the browser's session: a PDF behind a
 login, an image, a CSV an application only serves to an authenticated user.
 
@@ -328,6 +354,8 @@ no script context to read the bytes back from; from the origin the fetch is
 same-origin, carries the session, and works for any content type.
 
 ### `POST /smart-scrape` → JSON
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Get the page without deciding first whether it needs a browser.
 
@@ -351,6 +379,8 @@ when you already know.
 
 ### `POST /map` → JSON
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 What is on this site.
 
 ```json
@@ -372,6 +402,8 @@ outbound link is not a crawl of that site. Discovery runs inside the page, so
 a sitemap behind a login is readable for the same reason the page was.
 
 ### `POST /crawl` → JSON
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Walk a site and get every page back in one call.
 
@@ -395,9 +427,13 @@ you why it stopped:
 `stoppedBecause` is `exhausted`, `maxPages`, `maxDepth` or `deadline`. *"Did I
 get everything?"* is the first question worth asking of a crawl and the
 expensive one to get wrong, so it is never omitted. A page that fails to load
-is recorded with an `error` and stepped over rather than ending the run.
+is recorded with an `error` and stepped over rather than ending the run. Each
+page carries the `status` it came with, so a link to nowhere shows up as a `404`
+and not as a page with little to say.
 
 ### `POST /download` → the file, as-is
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Get a file a page links to, through that page's session.
 
@@ -418,66 +454,6 @@ redirect that origin performs — a link to `iana.org` that redirects to
 **One thing it cannot do:** a download built entirely in JavaScript, with no
 URL to point at — a blob assembled in the page — is out of reach, and you get
 a clear `404` saying so rather than an empty file.
-
-### `POST /unblock` → JSON
-
-Land on a page that puts up a wall, wait out the interstitial if there is one,
-and hand back the clearance cookies.
-
-```json
-{ "url": "https://example.com" }
-{ "url": "…", "waitMs": 30000, "content": true }
-{ "url": "…", "solver": { "provider": "capsolver", "apiKey": "…" } }
-```
-
-| Field | Default | Meaning |
-|---|---|---|
-| `waitMs` | `20000` | How long to wait for a passive interstitial to clear (max 60s) |
-| `content` | `false` | Include the page markup in the response |
-| `solve` | `true` | Set `false` for the wait only, never a solve |
-| `solver` | — | Your own solving credential; used for this call and never stored |
-| `solver.provider` | — | `capsolver` or `2captcha`. Required when `solver` is present — see [choosing a provider](/docs/guide-unblocking#choosing-a-provider) |
-
-**Response**
-
-```json
-{
-  "url": "https://example.com/",
-  "unblocked": true,
-  "challenge": { "type": "interstitial", "provider": "cloudflare",
-                 "interactive": false, "wall": true, "solved": false, "waitedMs": 4200 },
-  "cookies": [ { "name": "cf_clearance", "value": "…", "domain": "…" } ]
-}
-```
-
-The `cookies` are the point of the call: they come back in the same shape every
-other endpoint accepts as `cookies`, so the clearance carries straight into the
-session that does the real work.
-
-A cookie banner is declined on the way in — reject only, never accept — and
-reported when one was there:
-
-```json
-{ "consent": { "found": true, "dismissed": true, "method": "onetrust" } }
-```
-
-**It tells you which wall you hit,** because the walls need different answers:
-
-| `type` | What it is | What clears it |
-|---|---|---|
-| `interstitial` | A passive JS challenge — "Just a moment…" | Waiting. Handled for you |
-| `turnstile`, `recaptcha_v2`, `hcaptcha` | A question with a sitekey | A solver, if you supply a key |
-| `scoring` | reCAPTCHA v3, DataDome, PerimeterX | Nothing solvable — a residential exit IP |
-
-A `scoring` result comes back in milliseconds rather than after a two-minute
-timeout, with `advice` naming the exit IP as the actual lever. That honesty is
-the feature: the alternative is billing you for a wait that was never going to
-work.
-
-**`wall` tells you whether the widget was actually gating anything.** A login
-modal on a page you can already read matches every CAPTCHA selector, so a naive
-check would tell you to spend a solve on a page that was never blocked. When
-the content is accessible you get `unblocked: true` and no solve is spent.
 
 ---
 
@@ -579,7 +555,10 @@ lowest — below that a run has not finished before the next is due.
 
 `GET /v1/checks` lists them. `GET /v1/checks/{checkId}` reads one.
 `PATCH /v1/checks/{checkId}` takes `name`, `intervalMinutes` and `enabled`;
-re-enabling clears the failure count. `DELETE /v1/checks/{checkId}` removes it.
+re-enabling clears the failure count. A check you disable stays out of suite
+runs. One that paused itself after repeated failures also reads
+`"enabled": false`, but [stays in and fails](guide-checks.md#a-check-that-paused-itself-still-counts)
+until a run passes. `DELETE /v1/checks/{checkId}` removes it.
 
 ### `POST /v1/checks/{checkId}/run`
 
@@ -605,14 +584,66 @@ right now" is worthless as a promise to answer later.
 | Status | Meaning |
 |---|---|
 | `passed` | Every step ran and every assertion held |
-| `failed` | Every step ran; an assertion no longer holds. **This is a finding** |
+| `failed` | Every step ran and an assertion no longer holds; or the site [answered with an error, or not at all](guide-checks.md#an-error-page-is-a-failure); or the page changed and somebody said that was a bug. **This is a finding** |
 | `drifted` | A step could not be carried out and the journey could not be re-derived |
-| `healed` | A step could not be carried out; the journey was re-derived and stored |
+| `healed` | A step could not be carried out and another way through was found. **Not a pass**: it waits for a person to say whether the change was meant |
 | `error` | Something on our side, or the allowance is spent |
+
+`healId` and `reviewUrl` are set when a run was about a change like that. Open
+`reviewUrl` signed in to answer
+["real bug, or fine?"](guide-checks.md#real-bug-or-fine); there is no endpoint
+for answering with an API key. In a suite run a `healed` case counts as failed.
 
 `costMicros` is zero for the overwhelming majority of runs, because a replay
 uses no model. It is non-zero only where a heal happened — which is exactly the
 number worth being able to see.
+
+### `GET /v1/suites`
+
+This org's suites, oldest first. Suites are made, and checks moved into them,
+in the dashboard under **Checks**. This is where a pipeline gets the
+`suiteId` from.
+
+```json
+[
+  {
+    "suiteId": "…", "name": "Checkout", "intervalMinutes": 15, "checkCount": 7,
+    "lastRun": { "suiteRunId": "…", "passed": 6, "failed": 1, "total": 7, "passRate": 86,
+                 "startedAt": "2026-08-23T12:00:00Z", "durationMs": 41000 },
+    "createdAt": "2026-08-20T09:00:00Z"
+  }
+]
+```
+
+`checkCount` is what a run would execute: every check in it except those a
+person paused.
+
+### `POST /v1/suites/{suiteId}/run`
+
+Runs every check in the suite now and returns the result. This is the call a
+deploy pipeline makes. It is synchronous, and every check runs even after one
+fails; [suites](guide-checks.md#suites-and-running-them-after-a-deploy) says
+why.
+
+```json
+{
+  "run": { "suiteRunId": "…", "passed": 6, "failed": 1, "total": 7, "passRate": 86,
+           "startedAt": "2026-08-23T12:00:00Z", "durationMs": 41000 },
+  "cases": [
+    { "runId": "…", "checkId": "…", "name": "Checkout reaches the payment step",
+      "status": "failed", "detail": "…", "results": "[…]", "durationMs": 9100,
+      "healId": null, "reviewUrl": null }
+  ]
+}
+```
+
+`failed` counts everything that did not pass, including drift, errors and a
+`healed` case nobody has approved; each case says which. The answer is `200`
+when the run worked, whatever it found, so read `run.failed`. `400` means the
+suite has nothing to run, and `404` that there is no such suite in this org.
+
+`GET /v1/checks/usage` shows this month's runs and re-derivations against the
+plan; see [going over](guide-checks.md#going-over).
 
 ## Browser contexts
 
@@ -673,6 +704,8 @@ re-run the job that saves. One writer per context — two sessions both
 persisting to the same one will clobber each other.
 
 ## Primitives
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 On `api.runbrowser.dev`. These are the ones that make agent loops cheap.
 
@@ -784,22 +817,13 @@ Screenshot capture is off. If your use case genuinely needs it, get in
 touch — where it is enabled, retention is bounded by construction and there
 is no "keep forever".
 
-### CAPTCHAs
-
-[`/unblock`](#post-unblock-json) handles the wall for you, including the
-passive interstitials that need no solver at all. Where a challenge does pose a
-question, **you hold the solving account** — pass `solver.provider` and
-`solver.apiKey` and we orchestrate it, or talk to your provider directly from
-your own process. Either way the key is yours, used for that call, and never
-stored. See
-[Concepts](concepts.md#captchas) for why it works that way.
-
 ---
 
 ## MCP
 
 `POST https://connect.runbrowser.dev/mcp` — Model Context Protocol over
-Streamable HTTP. Thirteen tools. See [mcp.md](mcp.md).
+Streamable HTTP. Twelve `browser_*` tools. `fetch`, `search` and `extract` are
+[unlisted](unlisted.md). See [mcp.md](mcp.md).
 
 ---
 
@@ -919,6 +943,10 @@ to storage for the retention window and the €0 and €19 plans do not fund tha
 Everything else — stealth, stable sessions, the live viewer, autopilot — is on
 every plan including the free one.
 
+> **Unlisted.** `/fetch`, `/search` and `/extract`, and their columns in the
+> table above, apply only where the deployment runs with
+> `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 `/search` returns up to 3 results per query on Free, 10 on Hobby, and 20 on
 Pro and Scale. Search is the one primitive we buy rather than run — every
 query is a purchase from an upstream provider — which is why its allowances
@@ -963,6 +991,8 @@ our side (`agentbrowser_fleet_rejections_total`) rather than left for you
 to report.
 
 ## Stable sessions
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Normally the browser dies when you disconnect. A stable session doesn't:
 
@@ -1013,6 +1043,8 @@ then returns "not found", and that's the case worth writing a retry for.
 
 ## Live viewer
 
+> **Unlisted.** Minting a viewer link answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Watch a session in real time, or hand someone a link:
 
 ```ts
@@ -1034,6 +1066,8 @@ Read-only in v1. Mouse and keyboard back through CDP is a v1.5 feature
 waiting on someone asking for it.
 
 ## Session recording
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 The live viewer answers "what is it doing"; a recording answers "what did it
 do" — for the run that failed at 3am with nobody watching.
@@ -1083,78 +1117,8 @@ bot-protected sites so we notice if that stops holding before a customer does.
 
 The full picture — what's covered, and honestly what a coherent profile can't
 do — is in [Device profiles](/docs/guide-device-profile). If a target still
-blocks you, the lever is almost always a residential IP, not more JavaScript.
-
-## Proxies
-
-Bring your own, per session:
-
-```ts
-await chromium.connectOverCDP(`https://connect.${domain}?token=${key}&proxy=${encodeURIComponent(proxyUrl)}`);
-```
-
-Or keep the credentials out of the URL entirely by POSTing them to
-`/v1/sessions` and connecting with the opaque token you get back. Proxy
-URLs are validated against SSRF (RFC1918, loopback and link-local are
-refused; http/https/socks5 only) and never logged.
-
-### Managed pools
-
-Where the operator has configured them, select one by name instead of
-supplying a URL:
-
-```ts
-await chromium.connectOverCDP(
-  `https://connect.${domain}?token=${key}&proxy=residential&country=de`);
-```
-
-Credentials stay on our side. Each session gets its own sticky exit IP, so a
-multi-step flow doesn't change address halfway through — which, to the site
-you're visiting, looks like account sharing.
-
-**Asking for a country also sets the browser's timezone and
-`Accept-Language`.** That coupling is the point rather than a convenience: an
-IP in Tokyo paired with a New York clock is a contradiction any site can check
-for free, and geo-targeting that only changes the address hands over a better
-signal than it removes.
-
-A country the pool doesn't carry is refused, and the error lists what is
-available. Silently serving you from somewhere else would mean discovering the
-substitution only once your data was already wrong.
-
-Bring-your-own stays free of any markup, and remains the right choice if you
-already have wholesale pricing.
-
-## CAPTCHAs
-
-**You hold the solving account; we do the orchestration.**
-[`/unblock`](/docs/guide-unblocking) handles the wall end to end — but where a
-challenge poses an actual question, the provider credential is yours:
-
-```json
-{ "url": "…", "solver": { "provider": "capsolver", "apiKey": "…" } }
-```
-
-`provider` is `capsolver` or `2captcha` — both work for every challenge type
-we solve, and [neither is a default](/docs/guide-unblocking#choosing-a-provider).
-
-The key is used for that one call, never stored and never logged. Prefer to
-drive the solver yourself? Talk to CapSolver or 2Captcha directly from your own
-process and pass the resulting token into the page — nothing here requires our
-involvement.
-
-We do the hard part — detecting the widget, picking the right task type,
-delivering the token, and checking whether the page actually moved — without
-becoming the party that holds an account for answering other people's access
-controls. That split is deliberate, and it means you pay wholesale (~\$0.001
-per solve) rather than a bundled allowance marked up to \$0.02–0.05.
-
-**Most walls need no solver at all.** A passive interstitial clears itself in a
-real browser given a few seconds; `/unblock` waits it out for you. And
-invisible systems — reCAPTCHA v3, DataDome, PerimeterX — aren't solvable by
-anyone, because they score your session rather than posing a question. A
-residential proxy is the answer there, and you're told so in milliseconds
-instead of timing out.
+blocks you, more JavaScript won't help: the site has to allowlist our egress
+IP. A check that meets a bot wall names it in its failure.
 
 ## Regions
 
@@ -1178,7 +1142,7 @@ you should say so early.
 Every status we return, what actually causes it, and what to do about it.
 
 Browser automation fails constantly and mostly not because of your code —
-pages hang, sites block you, proxies die, capacity runs out. This page
+pages hang, sites block you, capacity runs out. This page
 exists so that when something breaks at 3am you can look up the exact
 status you got instead of guessing.
 
@@ -1186,9 +1150,10 @@ status you got instead of guessing.
 
 **Two services answer you, and their error bodies are not the same shape.**
 
-`connect.runbrowser.dev` (browsers, sessions, the REST shortcuts, MCP)
-answers with **plain text**. `api.runbrowser.dev` (`/v1/fetch`,
-`/v1/search`, `/v1/extract`) answers with **JSON**.
+`connect.runbrowser.dev` (`/screenshot`, MCP, and the unlisted browsers,
+sessions and other REST shortcuts) answers with **plain text**.
+`api.runbrowser.dev` (checks, suites, autopilot, contexts, and the unlisted
+`/v1/fetch`, `/v1/search` and `/v1/extract`) answers with **JSON**.
 
 If you write one error handler that assumes JSON everywhere, it will throw
 a parse error on the exact request that was already failing, and you'll
@@ -1258,6 +1223,8 @@ headers we don't send — use exponential backoff with jitter.
 
 ## Connecting a browser
 
+> **Unlisted.** Connecting over CDP answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Failures at `wss://connect.runbrowser.dev` split cleanly in two, and the
 split matters more than any individual code.
 
@@ -1270,7 +1237,7 @@ status and a plain-text body. Playwright and Puppeteer surface this as
 | 401 | `invalid or missing token` | No key, unknown key, or one you revoked | Fix the key. Revocation normally takes effect fleet-wide in ~100–150ms; if that signal is missed it clears within 5 minutes |
 | 401 | `stable session reattach requires bearer auth` | Reattaching to a stable session without auth | Send `Authorization: Bearer` or `?token=` |
 | 401 | `session token invalid, expired, or already used` | One-use tokens live **60 seconds** and work once | Call `POST /v1/sessions` again and connect promptly |
-| 400 | `invalid proxy parameter: …` | Your proxy URL didn't validate | See [Proxies](#proxies) below |
+| 400 | `proxies are no longer offered: remove the proxy and country parameters` | The URL still carries `proxy` or `country`. We no longer route browsers through proxies | Drop both parameters |
 | 400 | `session was not created with keepAlive=true and cannot be reattached` | Only stable sessions can be reattached | Recreate with `keepAlive: true` |
 | 403 | `session belongs to a different org` | That session isn't yours | Check which key you're using |
 | 404 | `session not found, expired, or already destroyed` | It idled out, hit its ceiling, or was closed | Create a new one |
@@ -1315,6 +1282,8 @@ The lower of your plan's ceiling and the platform ceiling always wins.
 
 ## Sessions API
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 `POST /v1/sessions` and its subresources, on `connect.runbrowser.dev`.
 Plain-text bodies.
 
@@ -1325,8 +1294,7 @@ Plain-text bodies.
 | 415 | `Content-Type must be application/json` | Wrong content type. Omitting the header entirely is fine |
 | 413 | `request body too large (16 KB limit)` | Body over 16 KB |
 | 400 | `invalid JSON: …` | Malformed body — **or an unknown field**. We reject fields we don't recognise rather than ignoring them, so a typo'd option is an error instead of a silent no-op |
-| 400 | `proxy.url is required for type=external` | Missing proxy URL |
-| 400 | `unsupported proxy.type … (only "external" in v1)` | Only external proxies for now |
+| 400 | `proxies are no longer offered: remove proxy from the request` | The body still has a `proxy` object. We no longer route browsers through proxies, and we say so rather than quietly start one without it |
 | 404 | `session not found` | Already gone |
 | 403 | `session belongs to a different org` | Wrong key |
 | 403 | `session recording is a paid feature; upgrade to Pro or contact sales` | `record: true` on a Free or Hobby key. Refused at create rather than silently not recording |
@@ -1336,13 +1304,16 @@ Plain-text bodies.
 
 ## REST shortcuts
 
+> **Unlisted.** All of these but `/screenshot` answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 `/screenshot`, `/pdf`, `/content`, `/scrape`, `/function`, `/export`,
-`/smart-scrape`, `/map`, `/crawl`, `/download` and `/unblock` on
+`/smart-scrape`, `/map`, `/crawl` and `/download` on
 `connect.runbrowser.dev`. Plain-text bodies.
 
 | Status | Body | Cause | What to do |
 |---|---|---|---|
 | 401 | `invalid or missing token` | Bad key. We check auth **before** reading your body | Fix the key |
+| 400 | `proxies are no longer offered: remove the proxy and country parameters` | The query string still carries `proxy` or `country` | Drop both parameters |
 | 400 | `url must be http(s)://...` | Bad scheme, **or** a URL pointing at a private/internal address, which we refuse | Use a public http(s) URL |
 | 400 | `invalid json: …` | Malformed body. Limit is 1 MiB | Fix the body |
 | 400 | `invalid cookies: …` | e.g. `cookies[0].name is required` | Fix the cookie |
@@ -1350,8 +1321,14 @@ Plain-text bodies.
 | 400 | `selector "…" matched no element` | `/screenshot`. Note `/scrape` returns an **empty result set**, not an error, for the same situation | Fix the selector |
 | 400 | `elements must be a non-empty array` | `/scrape` without `elements` | Supply them |
 | **504** | `page never reached document.readyState=complete: …` | **The page never finished loading.** Default 30s, max 60s | Raise `waitForTimeout` (in ms, ≤60000), or target a page that settles |
-| 502 | `navigate failed: …`, `attach failed: …`, `printToPDF failed: …` | The browser failed mid-operation | Retry with backoff |
+| **504** | `navigate failed: the server did not answer within …` | **The site never started to answer.** Same limit as above, and shared with it | Raise `waitForTimeout`, or retry: a server waking from sleep is often quick the second time |
+| 502 | `navigate failed: the page could not be opened: …` | **There is no page at that address**: no such host, connection refused, a bad certificate, or a download. The browser's own reason is in brackets | Check the URL. Retry if the site may be restarting |
+| 502 | any other `navigate failed: …`, `attach failed: …`, `printToPDF failed: …` | The browser failed mid-operation | Retry with backoff |
 | 429 / 503 | as [Connecting a browser](#connecting-a-browser) | Quota, concurrency, or fleet capacity | Same handling |
+
+**A page that answers 404 is not an error here.** You asked for a picture of it
+and you get one, with a 200. The page's own status is in the
+`X-Runbrowser-Page-Status` header.
 
 ## Autopilot and contexts
 
@@ -1372,6 +1349,8 @@ to read the run succeeded; the run is what failed. Poll for `status` and do
 not treat `200` as "it worked".
 
 ## /v1/fetch
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 JSON bodies. Note that most of these have **no `message` field** — the
 code is the whole answer.
@@ -1396,6 +1375,8 @@ It is not an error.
 
 ## /v1/search
 
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 | Status | `error` | Cause | What to do |
 |---|---|---|---|
 | 400 | `validation_failed` | Bad `includeHosts`/`excludeHosts`. Max 50 entries, 200 chars each | See `message` for which |
@@ -1409,6 +1390,8 @@ It is not an error.
 **Zero results is a 200 with an empty array**, not a 404 and not an error.
 
 ## /v1/extract
+
+> **Unlisted.** Answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Extract is the one endpoint where two different things both return `429`,
 so this is the clearest case for branching on `error` rather than status.
@@ -1457,6 +1440,8 @@ Tools time out at 120 seconds, and returned content is truncated at
 
 ## Live viewer
 
+> **Unlisted.** Minting a viewer link answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Viewer URLs are signed and short-lived on purpose — anyone with the link
 can watch the session.
 
@@ -1468,6 +1453,8 @@ can watch the session.
 | 404 | `session not found` | The session has ended |
 
 ## Blocked, not broken
+
+> **Unlisted.** `/v1/fetch` answers `404`, and the MCP `fetch` tool is an unknown tool, unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). A check that meets a wall fails and names it.
 
 The most confusing failure in this whole product is not an error at all.
 
@@ -1506,34 +1493,13 @@ when `blocked` is true**, because not every blocker identifies itself.
 
 When you hit this, `/v1/fetch` is the wrong tool: it's plain HTTP and runs
 no JavaScript. Use a real browser session, optionally with
-[a coherent device profile and a residential proxy](concepts.md#device-profile).
+[a coherent device profile](concepts.md#device-profile). If the wall stops a
+real browser too, the site has to allowlist our egress IP: we don't solve walls
+or route around them.
 
 The MCP `fetch` tool prepends `[anti-bot block detected: …]` to the text
 for the same reason — so a model doesn't summarise a block page as
 content.
-
-## Proxies
-
-We validate the **syntax and safety** of your proxy URL, not whether it
-works. A proxy that is unreachable, or whose credentials are wrong, will
-pass validation and then fail inside the browser as ordinary navigation
-failures. That's deliberate — we can't reach your proxy to test it — but
-it does mean a broken proxy looks like a broken site.
-
-Proxy problems that *are* immediate 400s:
-
-| Message | Cause |
-|---|---|
-| `scheme "…" not supported; use http, https, or socks5` | SOCKS4 isn't supported — it has no authentication |
-| `proxy port is required` | No port |
-| `proxy host is empty` | No host |
-| `proxy URL exceeds 2048 bytes` | Too long |
-| `proxy points to disallowed address …` | Points at a private or loopback address |
-| `proxy hostname "…" is disallowed` | `localhost`, `*.local`, `*.internal`, `*.localdomain` |
-| `proxy hostname "…" resolves to disallowed address …` | Resolves to something internal |
-
-If pages fail only when a proxy is set, and you get no proxy error from
-us, the proxy itself is the first thing to check.
 
 ## Quotas and limits
 
@@ -1642,7 +1608,7 @@ code, and roughly when it happened, and we'll look at the actual logs.
 
 - [Concepts](concepts.md) — sessions, quotas, stable sessions, the viewer
 - [API reference](api-reference.md) — every endpoint
-- [Quickstart](quickstart.md) — connect in one line
+- [Quickstart](quickstart.md) — your first check, suite run and CI step
 
 ---
 
@@ -1746,7 +1712,7 @@ Worth knowing before you point it at something important.
   in the task and it will try, but a flow behind MFA is not something to
   automate this way.
 - **Anything with a CAPTCHA.** The run flags the wall rather than pretending
-  it isn't there. See [getting through walls](guide-unblocking.md).
+  it isn't there. We don't solve walls; the site has to allowlist our egress IP.
 - **Very long flows.** Runs are capped at a fixed number of moves. A
   twelve-step checkout is near the edge; break it into two tasks.
 - **Ambiguity.** "The best option" is not a fact that exists on a page. Ask
@@ -1793,6 +1759,18 @@ Every check runs even after one fails. Stopping at the first would report one
 problem when there were four, and how bad it is is what you decide a rollback
 on.
 
+A page that changed and that nobody has approved fails the build too. The log
+says so, with a link to where somebody answers
+["real bug, or fine?"](guide-checks.md#real-bug-or-fine):
+
+```
+? Checkout reaches payment — the page changed and a new way through was found …
+  answer here: https://app.runbrowser.dev/dashboard/heals/…
+```
+
+Say it is fine and re-run the step: it passes. Say it is a bug and it stays red
+until the site is fixed.
+
 ## Import test plans
 
 Connect a project under **Settings → Azure DevOps** with a personal access
@@ -1833,6 +1811,8 @@ A skipped case is reported as skipped. It is never imported and quietly passed.
 A case we ran but could not carry out comes back to Azure as **NotApplicable**,
 not Failed. It did not find a bug, and one red case for something your software
 did correctly is enough for a team to stop believing the rest of the run.
+
+A case waiting for somebody to approve a changed page comes back as **Blocked**.
 
 ### Things worth knowing
 
@@ -1884,6 +1864,13 @@ const buffer = Buffer.from(await res.arrayBuffer())
 await fs.writeFile('page.png', buffer)
 ```
 
+**A full-page shot scrolls through the page first.** Most long pages only fetch a
+picture when it is about to be seen, so a capture of the whole page used to show
+empty boxes below the first screen or two. Now the page is scrolled through the
+way a reader would, and the capture waits for the pictures that set off. That
+takes up to 6 seconds, and covers the first 40 screens, so a feed that keeps
+growing as it is scrolled still ends. A PDF gets the same.
+
 **Clip to one element** with a selector — it captures the match even below the
 fold, and takes precedence over `fullPage`. A selector that matches nothing is a
 `400`, not a silent full-page shot.
@@ -1893,6 +1880,8 @@ fold, and takes precedence over `fullPage`. A selector that matches nothing is a
 ```
 
 ## A PDF
+
+> **Unlisted.** `/pdf` answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 ```bash tab=cURL
 curl -X POST https://connect.runbrowser.dev/pdf \
@@ -1960,29 +1949,123 @@ along the way. Every run after that replays them with no model involved. That
 is why check runs are measured in tens of thousands per month while autopilot
 runs are measured in tens — a replay costs browser-seconds, not tokens.
 
-## The three outcomes
+## What can happen
 
 | Status | What happened | What we do |
 |---|---|---|
 | `passed` | Every step ran, every assertion held | Nothing |
-| `failed` | Every step ran, and an assertion no longer holds | **Tell you.** The check is left exactly as it is |
-| `drifted` → `healed` | A step could not be carried out | Re-derive the journey and carry on |
+| `failed` | Every step ran, and an assertion no longer holds. Or the site [answered with an error](#an-error-page-is-a-failure) | **Tell you.** The check is left exactly as it is |
+| `healed` | A step could not be carried out, and we found another way through | **Ask you: real bug, or fine?** Not a pass until you answer |
+| `drifted` | A step could not be carried out, and we found no other way | **Tell you.** The check keeps its steps |
 
-**The distinction between the last two is the whole design.** A check that
+**Nothing on this list lets a check quietly accept a broken page.** A check that
 re-derived itself on every failure would be worse than useless: it would adapt
 around the regression it exists to catch, go green, and report that your site
 is fine — and you would believe it, because it is a check.
 
 So the two failures are treated as the different things they are. A step that
-cannot be carried out means the markup moved under us; your site probably works
-and our stored journey is stale, so re-deriving it is exactly right. An
+cannot be carried out means the markup moved under us; your site may well be
+fine, so we work the journey out again and ask you about it. An
 assertion that no longer holds means every step ran, the page rendered, and it
 now says something else. That *is* the finding. Healing there would teach the
 check to accept the new value, which is the one thing it must never do.
 
-A check that fails to heal three times running pauses itself, so a check
-pointed at a site that has genuinely gone away stops spending your allowance on
-it. Re-enable it and the counter resets.
+A check that fails, drifts or errors three times running pauses itself: it comes
+off its schedule, so a check pointed at a site that has genuinely gone away
+stops spending your allowance on it. Resume it and the counter resets. A run
+that passes resumes it too. [It still counts in its suite](#a-check-that-paused-itself-still-counts).
+
+## A slow page is not a broken one
+
+A button that has not appeared yet looks like a button that was removed, and a
+total that says "Loading…" looks like a wrong total. So nothing is judged on
+the first look:
+
+- **A step waits for its element** to appear, be enabled, and have nothing on
+  top of it, such as a loading overlay.
+- **Then it waits for what it set off**: the next page, or the answer to a
+  request. In a wizard whose steps share one "Next" button, the second press
+  comes after the first has been saved.
+- **A value is read again until it is right.** If it never is, you are told what
+  the page said at the end, not what it said while loading.
+
+Each of those gets 10 seconds, and a page that is still opening gets 45. A quick
+page costs nothing extra. A broken one is reported about 10 seconds later than
+it would have been.
+
+So a page that takes 12 seconds to show its total **fails**, and that is
+deliberate: past some point slow is the finding. If you run the platform
+yourself, `CHECKS_WAIT_SECONDS` moves that point (see the operator guide,
+`docs/deploy.md`).
+
+## An error page is a failure
+
+A site's 404 page usually has the same name, menu and footer as every other page
+on it, so a check that only read the page could go on passing while the product
+it was about had gone. So after every step the check also looks at what the
+server answered. A status of 400 or above fails the run, whatever the page says:
+
+> step 2 (click #lamp): the server answered HTTP 404 Not Found
+
+So does a server that does not answer. Neither is ever treated as a redesign:
+there is no other way through a page that is not being served, so nothing is
+worked out again and nobody is asked about it.
+
+- **403, 429 and 503 get ten seconds to clear**, because some sites answer with
+  them while they look a visitor over, and then let them in. Every other error is
+  reported at once.
+- **A bot wall still there after the wait is named**, and the run fails with
+  *"a bot wall (Cloudflare) blocked the check: allowlist our egress IP"*. We
+  don't solve walls or route around them, so the way past is for the site to let
+  us in.
+- **It is the page that counts**, not what the page loads. A missing image or a
+  failed request from a script does not fail a check by itself.
+- **The first run is held to the same rule.** If the address in the task answers
+  with an error, the check fails and says so, and nothing is learned from that
+  page.
+
+**If a page is meant to answer with an error, say so in the task**, with the
+number: *"Open shop.example.com/nothing-here and confirm it answers 404 and shows
+a search box."* The same goes for an app whose host serves its inner pages with a
+404. Only the status you name is accepted, and the number does not count as part
+of an address or a price.
+
+## Real bug, or fine?
+
+When a step stops working, the cause is either a redesign or a bug. A checkout
+button that moved into a menu and a checkout button that vanished while some
+other route still works look the same to software: one step failed, and there is
+a way round it. Only you know which was meant.
+
+So a heal is a question. You get a link to a page showing:
+
+- the page **before**, while the check still worked, and **after**, where it
+  stopped;
+- the old steps beside the new ones;
+- anything the check would **stop looking for** if you say yes. A new route that
+  works because it no longer checks the thing that broke is the easiest way to
+  approve a bug by accident.
+
+| Your answer | What happens |
+|---|---|
+| **It's fine** | The new steps become the check's steps, and the next run passes |
+| **It's a real bug** | The check fails, and keeps failing, until the original steps work again. We do not look for a way round it |
+| *No answer yet* | Every run re-checks the page with the new steps and reports `healed`. No language model is involved, so waiting costs nothing extra |
+
+Until you say it is fine, the check's own steps do not change. If the page goes
+back to how it was, the question withdraws itself. If a confirmed bug gets fixed
+in a way that looks different from the original, press **It's fixed, but looks
+different now** and the next run works the journey out afresh and asks again.
+
+Answering takes a signed-in person. There is no API for it on purpose: a
+pipeline that could approve its own heals would be one that heals silently.
+
+**The pictures need artifact storage.** It is off unless
+`EXTRACT_ARTIFACTS_RETENTION_DAYS` is set (see the operator guide,
+`docs/deploy.md`). Without
+it you are still asked, with the steps but no pictures. A passing check is
+photographed once a day so there is a "before" to show, and pictures are deleted
+after the same number of days as every other artifact.
 
 ## Writing a good task
 
@@ -2068,15 +2151,13 @@ expectation always wins over a pinned one.
 
 ## Logging in
 
-A check starts signed out, like any session. Point it at a
-[browser context](api-reference.md#browser-contexts) that already holds the
-sign-in:
+A check starts signed out. Starting it from a saved sign-in is not built yet:
+a check cannot take a [browser context](api-reference.md#browser-contexts).
 
-1. Run one session with `persistContext` that does the login by hand.
-2. Reference that context from the check.
-
-Refresh it when runs start failing at the login wall — you are restoring the
-client half of a session and the server can still expire it.
+Until it is, the task can sign in itself: *"Sign in as qa@shop.example with
+password …, then open the basket and check the total is shown."* Use an account
+made for testing. The task is stored as written, and it is sent to the model
+when the steps are worked out.
 
 ## Scheduling
 
@@ -2131,7 +2212,8 @@ already known, a re-derivation runs a language model.
 **There is a ceiling, and it defaults to your own plan price.** Overage cannot
 more than double your bill unless you deliberately raise it. Set it to zero and
 overage is refused entirely — your checks pause at the allowance and the bill
-is fixed to the cent, which is the right answer if you need to predict it.
+is fixed to the cent, which is the right answer if you need to predict it. A
+suite run fails while they are paused, because nothing was checked.
 
 `GET /v1/checks/usage` shows where you are:
 
@@ -2159,7 +2241,9 @@ on the group is the version somebody can read — "Checkout, every 15 minutes,
 seven checks" answers what runs when in one line. A check outside any suite
 keeps its own, because it has no group to inherit from.
 
-Then you can run the whole group at once and get a single result:
+Then you can run the whole group at once and get a single result. Only `passed`
+counts as passed: a page that changed and that nobody has approved fails the run,
+and so does a check that left no result.
 
 ```
 Checkout · 6 passed · 1 failed of 7 · 86%
@@ -2188,6 +2272,30 @@ deciding a rollback on.
 Deleting a suite leaves its checks alone. Tidying up a grouping is not the same
 as asking to stop watching checkout.
 
+### A check that paused itself still counts
+
+After three failures in a row a check comes off its schedule. If it came out of
+its suite as well, the third build would be red and the fourth one green, with
+the bug still there. So a suite run goes on running it, and the build stays red:
+
+```
+✗ Checkout shows the total — 1 assertion(s) no longer hold: …; the check paused
+  itself after 3 failures in a row. A run that passes resumes it, or resume it now …
+```
+
+**Fix the site and the next suite run goes green**, and puts the check back on
+its schedule. You do not have to resume anything.
+
+Resume it yourself when the page was fixed in a way that needs new steps. A
+check that paused itself repeats the steps it has and does not work out new
+ones, because a suite runs on every push and each attempt costs a language
+model. Resuming gives it three fresh attempts.
+
+A check **you** paused is different: you said to leave it out, so it stays out of
+suite runs until you resume it. To take a check that paused itself out of the
+build, pause it yourself: resume it and press **Pause**, or send
+`{"enabled": false}` to [`PATCH /v1/checks/{checkId}`](api-reference.md#checks).
+
 ## Getting told
 
 Add a destination under **Alerts** in the dashboard — an email address, a Slack
@@ -2200,9 +2308,8 @@ fifteen minutes against a site that is down would otherwise send ninety-six
 identical messages a day, and the second one has already taught you to filter
 the rest.
 
-**A check that repairs itself stays quiet.** That is the point of it — a
-redesign is not your problem, and telling you about it would hand back exactly
-the interruption the feature removes. Every heal is in the run history.
+**A check that found a way round a changed page asks once**, with a link to
+answer, however many runs go by before you do.
 
 A destination that fails delivery keeps its last error where you can see it: a
 webhook that stopped working when someone rotated it is otherwise
@@ -2212,12 +2319,14 @@ indistinguishable from having no alerts at all.
 
 - **No branching.** A check is one linear journey. Something with a decision in
   it wants two checks.
-- **No CAPTCHAs.** Same as everywhere else — we flag the wall rather than
-  pretending it isn't there.
+- **No CAPTCHAs.** Same as everywhere else — we name the wall rather than
+  pretending it isn't there, and the site has to allowlist our egress IP.
 
 ---
 
 # Crawling a site
+
+> **Unlisted.** Everything on this page answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Three endpoints that build on each other: `/smart-scrape` reads one page the
 cheapest way that works, `/map` discovers what's on a site, and `/crawl` walks
@@ -2363,24 +2472,18 @@ as much as anything: your sessions aren't clustered with a stranger's, and one
 account behaving badly can't get an identity *you* depend on flagged. It's the
 fingerprint equivalent of not sharing an IP.
 
-## Locale that matches the exit
-
-When you select a [proxy country](/docs/guide-proxies), the browser's timezone
-and `Accept-Language` follow the exit IP. A connection leaving Germany while the
-clock says New York is exactly the kind of internal contradiction the rest of
-the profile works to avoid, so the locale moves with the address automatically.
-
 ## Where the honesty lives
 
 A coherent profile makes a real browser look like a real browser. It is not,
 and we don't market it as, a way around the things that are meant to stop you:
 
-- **A CAPTCHA still needs solving.** A challenge you're explicitly asked to
-  complete is a different problem from looking like a genuine browser. Solving
-  is bring-your-own solver key — see [CAPTCHAs](/docs/concepts#captchas).
+- **A CAPTCHA is not ours to answer.** A challenge you're explicitly asked to
+  complete is a different problem from looking like a genuine browser, and we
+  don't answer it for you.
 - **IP reputation is separate.** Many sites decide at the edge, on the address,
-  before any page script runs. That's a [proxy](/docs/guide-proxies) question,
-  not a profile one.
+  before any page script runs. No profile changes that: the site has to
+  allowlist our egress IP. A check that meets a bot wall fails and names it, so
+  you know which one to ask about.
 - **A site's terms still apply.** We provide per-session attribution and an
   operator kill switch precisely so the platform stays a good citizen; respect
   `robots.txt` and the terms of the sites you visit.
@@ -2394,15 +2497,16 @@ real:
 { "status": 403, "blocked": true, "blockProvider": "cloudflare", "body": "…" }
 ```
 
+> **Unlisted.** `/v1/fetch` and `/smart-scrape` answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). A check reports the same thing by failing and naming the wall.
+
 That's the point of the whole thing: a browser that behaves like a real one, and
 tells you the truth when a site pushes back.
-
-See also: [Proxies & geo-targeting](/docs/guide-proxies) for the address half of
-the problem, which is usually the half that actually decides access.
 
 ---
 
 # Structured extraction
+
+> **Unlisted.** `/v1/extract` answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Give `/v1/extract` a URL and a JSON Schema; get back JSON that matches the
 schema. It renders the page in a real browser first, so it works on JavaScript
@@ -2517,12 +2621,105 @@ whole site.
 
 ---
 
+# GitHub Actions
+
+Run your checks after every deploy, and fail the job when one does not hold.
+
+```yaml
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # … the steps that deploy your site …
+      - name: Run browser checks
+        uses: runbrowser/run-checks@v0
+        with:
+          suite-id: 00000000-0000-0000-0000-000000000000
+          api-key: ${{ secrets.RUNBROWSER_API_KEY }}   # a secret, never inline
+```
+
+Copy the suite id from the suite's header on the **Checks** page. Create the key under
+**API keys** and store it as a repository secret.
+
+The step runs every check in the suite against the deployed site. It is
+synchronous, so it takes as long as the slowest few checks and there is nothing
+to poll: a step that returned at once and passed would be a step that can never
+fail.
+
+Every check runs even after one fails. Stopping at the first would report one
+problem when there were four, and how bad it is is what you decide a rollback
+on.
+
+## What you see
+
+A check that failed is an annotation on the run's summary page, with the step
+that broke and why:
+
+```
+✗ Checkout reaches payment — step 3 (click #pay): the server answered HTTP 500
+```
+
+The job summary has a table of every check in the suite and the tally.
+
+A page that changed and that nobody has approved fails the job too, and its
+annotation links to where somebody answers
+["real bug, or fine?"](guide-checks.md#real-bug-or-fine). The fix is a click,
+not a commit:
+
+```
+? Checkout reaches payment — the page changed and a new way through was found …
+  answer here: https://app.runbrowser.dev/dashboard/heals/…
+```
+
+A suite that checked nothing fails as well. Nothing failing is not the same as
+everything holding.
+
+## Inputs and outputs
+
+| Input | Default | |
+|---|---|---|
+| `suite-id` | | The suite to run |
+| `api-key` | | A RunBrowser API key, from a secret |
+| `api-url` | `https://api.runbrowser.dev` | Only for a self-hosted deployment |
+| `fail-on-check-failure` | `true` | `false` reports failures as warnings and lets the job pass |
+
+| Output | |
+|---|---|
+| `passed`, `failed`, `total` | How many checks did what; a changed page nobody has approved counts as failed |
+| `pass-rate` | Whole percent |
+| `needs-review` | Changed pages waiting for an answer |
+
+## Which site it checks
+
+A check visits the address in its task, and the step does not change it. So a
+suite checks one environment: point it at a stable address such as staging. A
+preview deploy at a new address each time is not covered yet.
+
+## Without the action
+
+It is one call, so any CI can make it. A suite with a failed check still
+answers `200`, because the run worked, so look at the answer:
+
+```bash
+curl -sS --fail-with-body -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID/run \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
+  | jq -e '.run.total > 0 and .run.failed == 0'
+```
+
+The answer has a `run` with the tally and a `cases` list with each check's
+`status` and `detail`. See [suites](guide-checks.md#suites-and-running-them-after-a-deploy)
+for the rest.
+
+---
+
 # Integrations
 
 RunBrowser inside the tools you already use — agent frameworks, workflow
 automation, and MCP clients.
 
 ## LangChain
+
+> **Unlisted.** These tools call endpoints that answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 The tools ship inside the [SDKs](/docs/guide-sdk) rather than as separate
 packages, so there's one thing to install and one version to track. LangChain
@@ -2559,7 +2756,6 @@ const tools = getRunBrowserTools()      // reads RUNBROWSER_API_KEY
 |---|---|
 | `browse_page` | Read a page as markdown, JavaScript rendered |
 | `extract_structured` | Get named fields as JSON matching a schema |
-| `unblock_page` | Get past a bot wall that refused a previous call |
 | `crawl_site` | Read several linked pages in one step |
 
 Pass `include=[...]` to narrow the set. Fewer, more distinct tools reliably
@@ -2572,9 +2768,9 @@ Two things make the difference between an agent that works and one that loops,
 and both are in the tool text rather than the API:
 
 **Each description says when to use a *different* tool.** `browse_page` tells
-the model to prefer `extract_structured` when it knows which fields it wants,
-and to reach for `unblock_page` if the page reports a wall. Tool descriptions
-are prompt text; vague ones are the main reason agents pick wrong.
+the model to prefer `extract_structured` when it knows which fields it wants.
+Tool descriptions are prompt text; vague ones are the main reason agents pick
+wrong.
 
 **Failures say what would fix them.** A model can't act on `HTTP 429`. It can
 act on this:
@@ -2583,24 +2779,15 @@ act on this:
 FAILED: the account is out of browser quota this month. Do not retry.
 ```
 
-```
-BLOCKED by datadome: this page returned a bot wall rather than its content.
-Try the unblock_page tool on this URL.
-```
-
-```
-Still blocked (scoring, datadome). This site scores the session rather than
-posing a challenge, so no solver clears it; retry through a residential exit
-IP. This is an infrastructure limit, not something to retry — move on.
-```
-
-That last one matters most. Told the truth, an agent moves on; told "Error:
-403", it retries the same call until it runs out of steps.
+Told the truth, an agent moves on; told "Error: 403", it retries the same call
+until it runs out of steps.
 
 Page content is trimmed to 12,000 characters with the truncation stated, so one
 long page can't eat the context the model needs to reason.
 
 ## n8n
+
+> **Unlisted.** Every operation but Screenshot calls an endpoint that answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 ```
 Settings → Community Nodes → Install → n8n-nodes-runbrowser
@@ -2615,17 +2802,15 @@ it, so a wrong key surfaces then rather than mid-workflow.
 | Content | HTML after JavaScript runs |
 | Extract | Typed JSON matching your schema |
 | Scrape | Named elements by selector |
-| Unblock | Whether a wall cleared, plus clearance cookies |
 | Crawl / Map | Linked pages, or every URL a site links to |
 
 Screenshots and PDFs arrive as binary attachments, not base64 inside JSON, so
 **Write File**, **Send Email** and S3 uploads work directly with no Convert
 step.
 
-Two things worth knowing: **Proxy** and **Country** live under Options (setting
-a country also moves the timezone and language), and turning on **Continue On
-Fail** lets a workflow branch on a blocked page rather than dying on one bad
-URL — which matters once you're feeding it a list.
+One thing worth knowing: turning on **Continue On Fail** lets a workflow branch
+on a blocked page rather than dying on one bad URL — which matters once you're
+feeding it a list.
 
 ## MCP
 
@@ -2643,83 +2828,9 @@ See also: [SDKs](/docs/guide-sdk).
 
 ---
 
-# Proxies & geo-targeting
-
-Route a session's traffic through a proxy — bring your own, or select a managed
-pool by name and country. When you pick a country, the browser's timezone and
-`Accept-Language` follow the exit IP, so you don't hand a site a New York clock
-on a Frankfurt address.
-
-## Bring your own
-
-Pass a full proxy URL, credentials embedded. It's validated against SSRF and
-never logged.
-
-```ts tab=TypeScript
-const proxy = encodeURIComponent('http://user:pass@proxy.example.com:8080')
-const browser = await chromium.connectOverCDP(
-  `wss://connect.runbrowser.dev?token=${TOKEN}&proxy=${proxy}`,
-)
-```
-
-Prefer to keep the credentials off the connect URL entirely? Put them in a
-[session](/docs/guide-sessions) instead and connect with the opaque id it
-returns. BYO proxies carry **no markup** — you pay your provider's wholesale
-price and nothing to us.
-
-## Managed pools
-
-Where your operator has configured them, select a pool by name and, for
-geo-targeting, a country. Credentials stay on our side; you never see them.
-
-```ts tab=TypeScript
-const browser = await chromium.connectOverCDP(
-  `wss://connect.runbrowser.dev?token=${TOKEN}&proxy=residential&country=de`,
-)
-```
-
-```bash tab=cURL
-# The same selection works on the REST endpoints, as query params.
-curl -X POST "https://connect.runbrowser.dev/screenshot?proxy=residential&country=de" \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{ "url": "https://example.com" }' --output shot.png
-```
-
-Each session gets its own **sticky exit IP**, so a multi-step flow doesn't
-change address halfway through — which, to the site you're visiting, looks like
-account sharing.
-
-### Geo sets more than the IP
-
-Asking for `country=de` also sets the browser's timezone to `Europe/Berlin` and
-its `Accept-Language` to `de-DE`. That coupling is the point: an IP in one place
-paired with a clock from another is a contradiction any site can check for free,
-and geo-targeting that only changes the address gives a site a *better* signal
-than it removes.
-
-A country a pool doesn't carry is **refused, with the list of what's
-available** — you find out immediately, not after your data comes back from the
-wrong region.
-
-```json
-// GET a pool that doesn't offer that country →
-{ "error": "pool \"residential\" does not offer country \"br\"; available: de, gb, jp" }
-```
-
-## Which to use
-
-- **BYO** — you already have a proxy provider and want wholesale pricing.
-- **Managed pool** — you want geo-targeting without sourcing IPs, and you want
-  the locale kept coherent automatically.
-
-See also: [Device profiles](/docs/guide-device-profile) for what the browser
-presents beyond the IP, and the
-[proxy query params](/docs/api-reference#connecting-a-browser).
-
----
-
 # SDKs
+
+> **Unlisted.** Every endpoint these clients call, apart from `/screenshot`, answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Typed clients for TypeScript and Python. Both are thin, both are optional, and
 neither hides the browser from you.
@@ -2753,7 +2864,7 @@ plainly:
 
 | | Does what | Which library |
 |---|---|---|
-| **Control** | Sessions, quotas, proxies, and the one-shot calls — screenshot, extract, unblock, crawl | **RunBrowser SDK** |
+| **Control** | Sessions, quotas, and the one-shot calls — screenshot, extract, crawl | **RunBrowser SDK** |
 | **Driving** | Clicking, typing, waiting, evaluating — everything inside a page | **Playwright** (or Puppeteer) |
 
 The SDK does **not** have `click()` or `type()`, and that is deliberate rather
@@ -2830,19 +2941,6 @@ honest test of whether a client is thin.
 
 ## What they're worth using for
 
-**Routing that lands in the right place.** `proxy`, `country` and `session` are
-query parameters server-side. Put them in a JSON body by hand and they are
-silently ignored — the request succeeds and simply doesn't use your proxy. The
-clients lift them into the query string for you.
-
-```ts tab=TypeScript
-await rb.screenshot({ url, proxy: 'residential', country: 'de' })
-```
-
-```python tab=Python
-rb.screenshot(url=url, proxy="residential", country="de")
-```
-
 **Sessions that stop billing.** A parked stable session keeps charging until it
 idles out. Both clients bind that to a scope:
 
@@ -2900,7 +2998,6 @@ reference too:
 | Client | Endpoint |
 |---|---|
 | `screenshot` `pdf` `content` `scrape` `function` | [REST shortcuts](/docs/api-reference#rest-shortcuts) |
-| `unblock` | [`POST /unblock`](/docs/api-reference#post-unblock-json) |
 | `map` `crawl` `download` | [Crawling](/docs/guide-crawling) |
 | `fetch` `extract` | [Primitives](/docs/api-reference#primitives) |
 | `sessions.*` | [Sessions](/docs/api-reference#sessions) |
@@ -2931,13 +3028,14 @@ RunBrowser("test-key", connect_url="http://127.0.0.1:8931", api_url="http://127.
 The TypeScript client needs Node 18+ and has no runtime dependencies. The
 Python client needs 3.9+ and uses only the standard library.
 
-See also: [Sessions](/docs/guide-sessions), [Getting through
-walls](/docs/guide-unblocking), and the
+See also: [Sessions](/docs/guide-sessions) and the
 [MCP server](/docs/mcp) if you're wiring an agent rather than writing code.
 
 ---
 
 # Sessions & stable sessions
+
+> **Unlisted.** Everything on this page answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 A **session** is one browser, yours for as long as you're connected. Connect,
 drive it with Playwright or Puppeteer, disconnect — and by default the browser
@@ -3073,190 +3171,9 @@ See also: [the live viewer](/docs/guide-viewer) to watch a session run, and the
 
 ---
 
-# Getting through walls
-
-Some sites answer an automated request with a wall instead of the page: a
-"just a moment" interstitial, a challenge widget, or a silent block. `/unblock`
-lands on the page, waits out what waiting fixes, and hands you back the
-clearance cookies so the session that does the real work starts already
-through.
-
-```bash tab=cURL
-curl -X POST https://connect.runbrowser.dev/unblock \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{ "url": "https://example.com" }'
-```
-
-```ts tab=TypeScript
-const res = await fetch('https://connect.runbrowser.dev/unblock', {
-  method: 'POST',
-  headers: {
-    Authorization: `Bearer ${process.env.RUNBROWSER_TOKEN}`,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({ url: 'https://example.com' }),
-})
-const { unblocked, cookies, challenge } = await res.json()
-```
-
-## The part that isn't solving anything
-
-Most walls pose no question. A passive interstitial runs a proof-of-work in the
-page and redirects itself; a real browser passes it by waiting a few seconds.
-No solver is involved, and none would help.
-
-The reason hand-written code fails here is subtle and almost universal: people
-poll `document.readyState`, which is *already* `"complete"` on the wall they're
-looking at. The check passes instantly, the script grabs the interstitial's
-markup, and it gets parsed as though it were the content. `/unblock` waits on
-the wall actually going away instead — and that single distinction is most of
-what this endpoint is for.
-
-## Cookie banners go first
-
-Before anything else, a consent banner is declined — it is far more common than
-a CAPTCHA and it covers the content just as effectively. Only reject/decline is
-ever clicked; accepting would agree to data processing on your behalf, which is
-not ours to do. A banner with no way to say no is reported and left alone.
-
-## It names which wall you hit
-
-The three kinds need completely different answers, so you're told which one is
-in front of you rather than being left to guess.
-
-| `type` | What it is | What actually clears it |
-|---|---|---|
-| `interstitial` | Passive JS challenge | Waiting — handled for you |
-| `turnstile`, `recaptcha_v2`, `hcaptcha` | A question, with a sitekey | A solver, if you supply a key |
-| `scoring` | reCAPTCHA v3, DataDome, PerimeterX | Nothing solvable — the exit IP |
-
-That last row is the one worth dwelling on. Invisible systems score your
-session rather than posing a challenge; there is no widget and no answer to
-submit. A solver pointed at one burns two minutes and returns nothing. We check
-for them first and come back in milliseconds:
-
-```json
-{
-  "unblocked": false,
-  "challenge": { "type": "scoring", "provider": "datadome", "interactive": false },
-  "advice": "this site scores the session rather than posing a challenge, so no solver clears it; retry through a residential exit IP"
-}
-```
-
-Being told "this won't work, here's what would" immediately beats a timeout
-that bills you for the wait.
-
-## Carrying the clearance forward
-
-The cookies come back in the same shape every other endpoint takes as
-`cookies`, because passing them on is the normal next step:
-
-```ts tab=TypeScript
-const { cookies } = await (await fetch('https://connect.runbrowser.dev/unblock', {
-  method: 'POST', headers: auth,
-  body: JSON.stringify({ url: 'https://shop.example.com' }),
-})).json()
-
-// The scrape starts already through the wall.
-const data = await fetch('https://connect.runbrowser.dev/scrape', {
-  method: 'POST', headers: auth,
-  body: JSON.stringify({
-    url: 'https://shop.example.com/products',
-    cookies,
-    elements: [{ selector: '.product' }],
-  }),
-})
-```
-
-## When a challenge does pose a question
-
-Where a widget carries a sitekey, it can be answered by a solving service — and
-**you hold that account.** Pass the credential and we do the orchestration:
-detect the widget, submit it with the right task type, wait for the token,
-deliver it to the page, and watch whether the page actually moves.
-
-```json
-{
-  "url": "https://example.com/login",
-  "solver": { "provider": "capsolver", "apiKey": "CAP-…" }
-}
-```
-
-The key is used for that one call. It is never stored, never logged, and never
-comes back in the response — only `solvedBy: "request"`, naming the source.
-
-### Choosing a provider
-
-`provider` accepts `capsolver` or `2captcha`. There is no default — a missing
-`provider` is an error rather than a guess, because the two bill separately
-and picking one for you would spend your money.
-
-Both solve all three of the challenge types we submit, and only those three:
-
-| Challenge type | CapSolver | 2Captcha |
-|---|---|---|
-| `recaptcha_v2` | yes | yes |
-| `hcaptcha` | yes | yes |
-| `turnstile` | yes | yes |
-
-Nothing else on this page is solvable by either of them. `interstitial` needs
-waiting, not solving, and we do it for you. `scoring` — reCAPTCHA v3, DataDome,
-PerimeterX — has no answer to submit at any price; see the table above.
-
-Because the capability is identical, the choice is about price and success
-rate on *your* targets. Both publish per-type pricing that lands in the
-region of $0.001–0.003 per solve and changes often enough that we would rather
-send you to the source than quote a figure that goes stale here:
-[CapSolver pricing](https://docs.capsolver.com/en/pricing/),
-[2Captcha pricing](https://2captcha.com/pricing). Note they quote in
-different currencies.
-
-On success rate we publish nothing, because we have measured nothing. Both
-vendors benchmark themselves against the other and both come out ahead in
-their own numbers. If one site matters to you, run a few hundred solves
-through each against *that* site and believe your own results.
-
-This split is deliberate. We supply the engineering; the provider account, and
-the decision to use it on a given site, stay with you. It also means you pay
-your provider's wholesale rate — roughly $0.001–0.003 per solve depending on
-the challenge type — rather than a bundled allowance marked up to $0.02–0.05.
-
-## A widget isn't always a wall
-
-A login modal, a comment box and a newsletter signup all match the same
-selectors as a challenge. Treating them as blocks would tell you to spend a
-solve on a page that was never blocked, so we check whether the content is
-actually gated:
-
-```json
-{
-  "unblocked": true,
-  "challenge": { "type": "recaptcha_v2", "interactive": true, "wall": false },
-  "advice": "a solvable widget is present but the page content is already accessible, so no solve was spent"
-}
-```
-
-`wall: false` means read on — the widget is there, but nothing is stopping you.
-
-## What it won't do
-
-- **Nothing here defeats an access control that's meant to hold.** A wall that
-  doesn't clear is reported as unclear, with the reason. We don't retry
-  forever, and we don't hand you an interstitial dressed up as content.
-- **The exit IP is usually the real lever.** Many sites decide at the edge,
-  before any page script runs. When that's what happened, the advice says so —
-  see [Proxies & geo-targeting](/docs/guide-proxies).
-- **Respect the site's terms.** Every session carries attribution, and
-  operators keep a kill switch, precisely so this stays infrastructure rather
-  than a way around someone's rules.
-
-See also: [Device profiles](/docs/guide-device-profile) for why a coherent
-browser hits fewer walls in the first place.
-
----
-
 # The live viewer
+
+> **Unlisted.** Minting a viewer link answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Watch a session as it runs. Not a recording played back later, not a log —
 the actual browser, streamed live, that you can open in a tab or hand to a
@@ -3394,14 +3311,16 @@ same header.
 
 ## Tools
 
+> **Unlisted.** `fetch`, `search` and `extract` are left out of `tools/list`, and calling one returns "unknown tool", unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). The twelve `browser_*` tools are on every account.
+
 | Tool | Browser? | What it's for |
 |---|---|---|
-| `fetch` | no | Read one URL over plain HTTP. Fast, but no JavaScript runs. |
-| `search` | no | Web search: titles, URLs, snippets. |
-| `extract` | no | URL + JSON Schema → structured JSON. Renders the page first, so it handles JS-heavy sites. |
+| `fetch` | no | **Unlisted.** Read one URL over plain HTTP. Fast, but no JavaScript runs. |
+| `search` | no | **Unlisted.** Web search: titles, URLs, snippets. |
+| `extract` | no | **Unlisted.** URL + JSON Schema → structured JSON. Renders the page first, so it handles JS-heavy sites. |
 | `browser_navigate` | yes | Open a URL in this session's persistent browser. |
 | `browser_click` | yes | Click the first element matching a CSS selector. |
-| `browser_type` | yes | Type into an element, optionally pressing Enter. Reports whether the page actually navigated. |
+| `browser_type` | yes | Type into an element, optionally pressing Enter. Reports whether the page navigated, changed in place, or neither. |
 | `browser_press_key` | yes | Send a single key — Enter, Escape, Tab, an arrow — to the page or a focused element. |
 | `browser_select_option` | yes | Choose an option in a `<select>`, by value or by visible label. |
 | `browser_wait_for` | yes | Wait for a selector — or, with no selector, for the page to stop changing. |
@@ -3412,10 +3331,10 @@ same header.
 | `browser_screenshot` | yes | PNG of the current page. |
 | `browser_close` | yes | Release the browser and stop the meter. |
 
-The tool descriptions deliberately steer a model toward `fetch` /
-`search` / `extract` first. Those are stateless, fast, and don't hold a
-container; the `browser_*` family exists for the cases they can't
-handle — logging in, clicking through a flow, filling a form.
+With the full surface on, the tool descriptions deliberately steer a model
+toward `fetch` / `search` / `extract` first. Those are stateless, fast, and
+don't hold a container; the `browser_*` family exists for the cases they
+can't handle — logging in, clicking through a flow, filling a form.
 
 Note the split inside that group: `fetch` is plain HTTP and runs no
 JavaScript, while `extract` renders the page in a real browser before
@@ -3488,14 +3407,73 @@ The same applies when refusal is hidden behind a settings page: that path
 leaves the page you asked for, so it is named rather than followed. Call
 `browser_dismiss_consent` directly if a banner appears later in a flow.
 
+### Error pages
+
+An error page looks like any other page to a reader, so the tools that can land
+on one say when they have:
+
+```
+Loaded https://shop.example.com/gone
+Title: The Lamp Shop
+[HTTP 404 — the server says this is an error page]
+```
+
+Where the answer is 403, 429 or 503 and a bot wall is in the way, the line names
+the wall instead:
+
+```
+[HTTP 403 — a bot wall (Cloudflare) is in the way, not the page]
+```
+
+What is on screen is then the wall, and the page behind it was never seen. We
+don't get past walls: the site has to allowlist our egress IP.
+
+That holds for a click or a form that led there, not only for
+`browser_navigate`. It is not a failed call: the page is open and can be read.
+An address that opens no page at all is one, with the reason:
+
+```
+the page could not be opened: the server refused the connection (net::ERR_CONNECTION_REFUSED)
+```
+
+For code, every tool that looked at a page returns its status in the result's
+`_meta`:
+
+```json
+{ "_meta": { "page": { "httpStatus": 404, "failed": false } } }
+```
+
+`httpStatus` is the document's own, after redirects. `failed` means nothing
+answered, and `httpStatus` is then 0. `wall` names the bot wall in the way,
+such as `Cloudflare` or `DataDome`, and is absent when there is none.
+
 ### Multi-step flows
 
 Anything that loads content asynchronously needs `browser_wait_for` between
 the action and the read — otherwise you are reading whatever happened to be
 on screen when the call landed. `browser_type` with `submit: true` tells you
-whether the page actually navigated and names the URL it reached; if it
-reports that nothing moved, the form most likely needs its submit button
-clicked instead.
+whether the page navigated, and names the URL it reached. A search that a
+script answers without leaving the page is reported as having changed in
+place, and the call returns once its requests have been answered. Only if
+neither happened does it suggest clicking the submit button instead. A form
+with more than one field and no submit button is one of those: browsers do not
+send it on Enter.
+
+When you already know the steps, let the action do the waiting. `browser_click`,
+`browser_type`, `browser_press_key` and `browser_select_option` take a
+`timeoutMs`:
+
+```json
+{ "name": "browser_click", "arguments": { "selector": "#next", "timeoutMs": 10000 } }
+```
+
+It waits up to that long for the element to appear, be enabled and be uncovered,
+and acts as soon as it is. Afterwards it waits up to that long again for the
+requests the action set off, so the next call sees the result rather than the
+page as it was. Without `timeoutMs` the action happens at once, or fails at once.
+
+A click that opens another page is always waited for, up to 45 seconds: the
+browser cannot be asked anything until that page arrives.
 
 ## How sessions work
 
@@ -3530,7 +3508,8 @@ them to handle.
 Two kinds, deliberately distinguished:
 
 - **Protocol errors** (JSON-RPC `error`) for unknown tools and malformed
-  arguments — the call itself was invalid.
+  arguments — the call itself was invalid. `fetch`, `search` and `extract` are
+  unknown tools unless the deployment runs with `RUNBROWSER_SURFACE=full`.
 - **Execution failures** (a result with `isError: true`) for everything
   else: no element matched the selector, quota exhausted, page wouldn't
   load. The model sees the message and can adapt, where a protocol error
@@ -3565,252 +3544,180 @@ teardown.
 
 # Quickstart
 
-Change one line in a Playwright or Puppeteer script and it runs on our
-browsers instead of yours.
+Describe a flow in one sentence, and it fails your build when it breaks.
+
+A model works the flow out once, on real Chrome. Every run after that replays
+the steps with no model in the loop, which is why a check is cheap enough to run
+every hour and after every deploy. When the page changes under it, the check
+works the steps out again and asks a person "real bug, or fine?", with the page
+before and after. Until somebody answers, a build that runs it fails.
 
 ## 1. Get a key
 
 Sign in at `https://app.runbrowser.dev` (magic link, no password), then
 **API keys → Create**. The key is shown once and looks like `ab_…`.
 
-Keep it in an environment variable. A key pasted into source is a key that
-ends up in git history, and ours grant browser-time that costs real money.
+Keep it in an environment variable. A key pasted into source ends up in git
+history, and anyone who reads it there can spend your plan.
 
-## 2. Point your script at us
-
-```ts tab=TypeScript
-import { chromium } from 'playwright';
-
-const browser = await chromium.connectOverCDP(
-  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
-);
-const page = await browser.newPage();
-await page.goto('https://example.com');
-await page.screenshot({ path: 'out.png' });
-await browser.close();
+```bash
+export RUNBROWSER_API_KEY=ab_…
 ```
 
-```python tab=Python
-import os
-from playwright.sync_api import sync_playwright
+## 2. Create a check
 
-with sync_playwright() as p:
-    browser = p.chromium.connect_over_cdp(
-        f"wss://connect.runbrowser.dev?token={os.environ['RUNBROWSER_TOKEN']}"
-    )
-    page = browser.new_page()
-    page.goto("https://example.com")
-    page.screenshot(path="out.png")
-    browser.close()
-```
+One sentence that says what to do and what must be true afterwards:
 
-Puppeteer is the same idea:
-
-```ts
-import puppeteer from 'puppeteer-core';
-
-const browser = await puppeteer.connect({
-  browserWSEndpoint: `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
-});
-```
-
-That's the whole migration. No SDK, no wrapper, no rewrite — your
-existing selectors, waits and assertions are unchanged.
-
-If the connection is refused, the reason is in the close code — see
-[Errors](errors.md).
-
-Driving a **stable session** instead? Its connect URL carries the session id
-rather than a credential, so it needs your key appended — the
-[SDK](guide-sdk.md) hands you one that already works, and
-[Sessions](guide-sessions.md) explains the two shapes.
-
-## 3. Or skip the browser entirely
-
-Half of what agents do with a browser doesn't need one. These cost no
-browser-time.
-
-The quickest way in is the [SDK](guide-sdk.md) — one install, no HTTP
-plumbing, and it keeps `proxy`/`country` in the query string where the server
-expects them (send those in a JSON body by hand and they are silently
-ignored):
-
-```bash tab=npm
-npm install runbrowser
-```
-
-```bash tab=pip
-pip install runbrowser
-```
-
-```ts tab=TypeScript
-import { RunBrowser } from 'runbrowser'
-
-const rb = new RunBrowser()                       // reads RUNBROWSER_API_KEY
-
-const page = await rb.fetch({ url: 'https://example.com', format: 'markdown' })
-const { data } = await rb.extract({
-  url: 'https://example.com',
-  schema: { type: 'object', properties: { title: { type: 'string' } } },
-})
-const png = await rb.screenshot({ url: 'https://example.com' })
-```
-
-```python tab=Python
-from runbrowser import RunBrowser
-
-rb = RunBrowser()                                 # reads RUNBROWSER_API_KEY
-
-page = rb.fetch(url="https://example.com", format="markdown")
-data = rb.extract(
-    url="https://example.com",
-    schema={"type": "object", "properties": {"title": {"type": "string"}}},
-)
-png = rb.screenshot(url="https://example.com")
-```
-
-Neither client has runtime dependencies, and neither wraps Playwright — see
-[SDKs](guide-sdk.md). Prefer plain HTTP? Every call above is one request:
-
-```bash tab=cURL
-# Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-curl -X POST https://api.runbrowser.dev/v1/fetch \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"url": "https://example.com", "format": "markdown"}'
-
-# Search the web
-curl -X POST https://api.runbrowser.dev/v1/search \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"q": "browser automation", "count": 5}'
-
-# Pull structured data out of a page (renders it in a real browser first)
-curl -X POST https://api.runbrowser.dev/v1/extract \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
+```bash
+curl -X POST https://api.runbrowser.dev/v1/checks \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
-    "url": "https://example.com",
-    "schema": {
-      "type": "object",
-      "properties": { "title": {"type": "string"} },
-      "required": ["title"]
-    }
-  }'
+        "name": "Checkout still reaches payment",
+        "task": "Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option.",
+        "intervalMinutes": 60
+      }'
 ```
-
-```python tab=Python
-import os, requests
-
-API = "https://api.runbrowser.dev"
-auth = {"Authorization": f"Bearer {os.environ['RUNBROWSER_TOKEN']}"}
-
-# Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-page = requests.post(
-    f"{API}/v1/fetch", headers=auth,
-    json={"url": "https://example.com", "format": "markdown"},
-).json()
-
-# Search the web
-hits = requests.post(
-    f"{API}/v1/search", headers=auth,
-    json={"q": "browser automation", "count": 5},
-).json()
-
-# Pull structured data out of a page (renders it in a real browser first)
-data = requests.post(
-    f"{API}/v1/extract", headers=auth,
-    json={
-        "url": "https://example.com",
-        "schema": {
-            "type": "object",
-            "properties": {"title": {"type": "string"}},
-            "required": ["title"],
-        },
-    },
-).json()
-```
-
-```ts tab=TypeScript
-const API = 'https://api.runbrowser.dev';
-const auth = {
-  Authorization: `Bearer ${process.env.RUNBROWSER_TOKEN}`,
-  'Content-Type': 'application/json',
-};
-
-const call = async (path: string, body: unknown) => {
-  const res = await fetch(`${API}${path}`, {
-    method: 'POST',
-    headers: auth,
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`${path} failed: ${res.status} ${await res.text()}`);
-  return res.json();
-};
-
-// Read a page as markdown (plain HTTP — fast, but no JavaScript runs)
-const page = await call('/v1/fetch', { url: 'https://example.com', format: 'markdown' });
-
-// Search the web
-const hits = await call('/v1/search', { q: 'browser automation', count: 5 });
-
-// Pull structured data out of a page (renders it in a real browser first)
-const data = await call('/v1/extract', {
-  url: 'https://example.com',
-  schema: {
-    type: 'object',
-    properties: { title: { type: 'string' } },
-    required: ['title'],
-  },
-});
-```
-
-## 4. Or give your agent the browser as a tool
-
-If you're building with an MCP-aware agent, skip the code entirely:
 
 ```json
 {
-  "mcpServers": {
-    "runbrowser": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://connect.runbrowser.dev/mcp",
-               "--header", "Authorization: Bearer ab_yourkey"]
-    }
-  }
+  "checkId": "…", "name": "Checkout still reaches payment",
+  "task": "…", "intervalMinutes": 60, "enabled": true, "learned": false,
+  "lastStatus": null, "lastRunAt": null, "nextRunAt": "2026-08-23T12:00:00Z",
+  "consecutiveFailures": 0, "createdAt": "2026-08-23T12:00:00Z"
 }
 ```
 
-Thirteen tools appear: `fetch`, `search`, `extract`, and a `browser_*` family
-that drives one persistent browser across calls. See [mcp.md](mcp.md).
+The part after "confirm" is what the check watches. Name something that has to
+be true, such as a total, a status or a heading. A task that only says what to
+do gives the check nothing that can fail. More in
+[writing a good task](guide-checks.md#writing-a-good-task).
+
+`intervalMinutes` is how often it runs on its own, 5 at the lowest. Keep the
+`checkId` as `CHECK_ID` for the next step.
+
+## 3. Read its first run
+
+The first run starts within a minute. It is the one that uses a model to work
+out the steps, so it takes longer than the runs after it. It then repeats the
+steps straight away and keeps only what read the same both times.
+
+```bash
+curl https://api.runbrowser.dev/v1/checks/$CHECK_ID/runs \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY"
+```
+
+```json
+[
+  {
+    "runId": "…", "checkId": "…", "status": "passed",
+    "detail": "learned in 4 step(s), watching 2 — confirmed by an immediate replay",
+    "results": "[…]", "costMicros": 4500,
+    "startedAt": "2026-08-23T12:00:00Z", "durationMs": 52000
+  }
+]
+```
+
+From here on every run is a replay with no model, and its `costMicros` is 0.
+`POST /v1/checks/$CHECK_ID/run` runs it now and answers with the run.
+
+A run is `passed`, `failed`, `healed`, `drifted` or `error`. Two of them catch
+people out:
+
+- **`failed` is the finding.** Every step ran and the page now says something
+  else, or the page answered with an error such as 404 or 500. A bot wall is
+  named, and the run fails with "allowlist our egress IP".
+- **`healed` is not a pass.** The page changed and another way through was
+  found. The run carries a `reviewUrl` where a person answers
+  ["real bug, or fine?"](guide-checks.md#real-bug-or-fine).
+
+The full table is in [what can happen](guide-checks.md#what-can-happen).
+
+## 4. Put it in a suite and run the suite
+
+A suite is a group of checks that run together on one schedule. It is what a
+build runs.
+
+In the dashboard, open **Checks**, type a name for the suite and press
+**+ Suite**. Then choose the suite in your check's row. The check now runs on
+the suite's schedule.
+
+Copy the suite's id from its header (the `id …` button), or ask the API:
+
+```bash
+curl https://api.runbrowser.dev/v1/suites \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY"
+```
+
+```json
+[ { "suiteId": "…", "name": "Checkout", "intervalMinutes": 60, "checkCount": 1,
+    "createdAt": "2026-08-23T12:05:00Z" } ]
+```
+
+Then run it:
+
+```bash
+curl -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID/run \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY"
+```
+
+```json
+{
+  "run": { "suiteRunId": "…", "passed": 1, "failed": 0, "total": 1, "passRate": 100,
+           "startedAt": "2026-08-23T12:06:00Z", "durationMs": 8400 },
+  "cases": [
+    { "runId": "…", "checkId": "…", "name": "Checkout still reaches payment",
+      "status": "passed", "detail": "…", "durationMs": 8400 }
+  ]
+}
+```
+
+The call is synchronous: it answers when every check in the suite has run, so
+there is nothing to poll. Every check runs even after one fails. Only `passed`
+counts as passed, so a changed page that nobody has approved fails the suite.
+
+It answers `200` even when a check failed, because the run itself worked. Read
+`run.failed`.
+
+## 5. Add it to CI
+
+- [GitHub Actions](guide-github-actions.md): one step with your suite id and
+  key.
+- [Azure DevOps](guide-azure-devops.md): a pipeline task, and an import for the
+  test plans you already have.
+
+Any other CI can make the call itself and fail on the answer:
+
+```bash
+curl -sS --fail-with-body -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID/run \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
+  | jq -e '.run.total > 0 and .run.failed == 0'
+```
 
 ## What you're billed for
 
-**Browser-time, by the second** — from the moment a browser is provisioned
-to the moment it's released. Not per session, so a script that opens one
-browser and drives it for an hour costs the same as sixty scripts that
-each take a minute.
-
-`/v1/fetch` and `/v1/search` are billed per call against a separate
-monthly allowance and consume no browser-time at all. `/v1/extract` uses a
-browser, so it does.
-
-The meter stops when your CDP connection closes — unless you asked for a
-[stable session](concepts.md#stable-sessions), which keeps the browser
-parked and *keeps billing* until it's closed or idles out. That trade is
-the point of the feature, but know that you're making it.
+Checks, check runs and re-derivations. A run replays steps that are already
+known, so it is cheap. A re-derivation runs a model, so it has its own, smaller
+allowance. On a paid plan, going past the allowance is billed up to a ceiling
+rather than stopping your checks. See [limits](guide-checks.md#limits) and
+[going over](guide-checks.md#going-over).
 
 ## Next
 
-- [Concepts](concepts.md) — sessions, quotas, stable sessions, the viewer
-- [Autopilot](guide-autopilot.md) — describe a task instead of scripting it
-- [Checks](guide-checks.md) — and have us repeat it on a schedule
+- [Checks](guide-checks.md) — what a check watches, heals, schedules and alerts
+- [Autopilot](guide-autopilot.md) — run a task once and see the facts behind the answer
+- [MCP server](mcp.md) — browser tools for any MCP-aware agent
 - [API reference](api-reference.md) — every endpoint
 - [Errors](errors.md) — every status code, what causes it, what to do
+
+Driving a browser yourself over CDP, sessions and the scraping endpoints are
+[unlisted](unlisted.md).
 
 ---
 
 # Recipes
+
+> **Unlisted.** Most of these call endpoints that answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
 Complete, runnable answers to the jobs people actually bring here. Each one
 says what it costs and where it usually goes wrong.
@@ -4093,49 +4000,11 @@ If the link needs computing rather than reading, pass `code` instead of
 
 ---
 
-## Get past a wall, then keep the clearance
-
-When a site puts up an interstitial, don't fight it in a loop — clear it once
-and carry the cookies into the calls that do the real work.
-
-```ts tab=TypeScript
-const rb = new RunBrowser()
-
-const wall = await rb.unblock({ url: 'https://shop.example.com' })
-
-if (!wall.unblocked) {
-  // It tells you which kind of wall, because they need different answers.
-  console.error(wall.challenge?.type, '→', wall.advice)
-  //   interstitial  → waiting; already done for you
-  //   turnstile     → pass solver.provider + solver.apiKey
-  //   scoring       → nothing solvable; you need a residential exit IP
-  process.exit(1)
-}
-
-// The clearance carries into anything else you call.
-const data = await rb.scrape({
-  url: 'https://shop.example.com/products',
-  cookies: wall.cookies,
-  elements: [{ selector: '.product-title' }, { selector: '.price' }],
-})
-```
-
-> **A `scoring` result is not a retry.** reCAPTCHA v3, DataDome and PerimeterX
-> score your session rather than posing a question, so no solver clears them
-> and no amount of waiting helps. It comes back in milliseconds naming the exit
-> IP as the actual lever — see [Proxies](/docs/guide-proxies). Retrying that
-> call just spends money to be told the same thing.
-
-**Most walls need no solver.** A passive interstitial resolves itself in a real
-browser and `/unblock` waits it out for you at no extra cost. Solving only
-enters the picture for a challenge that literally asks a question, and then
-[the provider account is yours](/docs/guide-unblocking).
-
----
-
 ## Give an agent the browser as a tool
 
-No glue code: point an MCP-aware agent at the server and it gets thirteen tools.
+No glue code: point an MCP-aware agent at the server and it gets twelve
+`browser_*` tools. This part works on any account; the LangChain tools below do
+not.
 
 ```json
 {
@@ -4165,14 +4034,13 @@ const tools = getRunBrowserTools()
 ```
 
 > **Give the model fewer tools than you have.** `include=["browse_page"]`
-> reliably beats handing it all four — a model choosing between two clearly
+> reliably beats handing it all of them — a model choosing between two clearly
 > different tools picks correctly far more often than one choosing between
-> four similar ones.
+> several similar ones.
 
-The tools report failures in terms a model can act on: *"the account is out of
-quota, do not retry"*, or *"this site scores the session, no solver clears it —
-move on"*. An agent told the truth changes plan; one told `403` retries until
-it runs out of steps. See [Integrations](/docs/guide-integrations).
+The tools report failures in terms a model can act on, such as *"the account
+is out of quota, do not retry"*. An agent told the truth changes plan; one told
+`403` retries until it runs out of steps. See [Integrations](/docs/guide-integrations).
 
 ---
 
@@ -4191,4 +4059,133 @@ not your API key. See [the live viewer](/docs/guide-viewer).
 ---
 
 See also: [Sessions](/docs/guide-sessions) · [Crawling](/docs/guide-crawling) ·
-[Getting through walls](/docs/guide-unblocking) · [Errors](/docs/errors)
+[Errors](/docs/errors)
+
+---
+
+# Unlisted endpoints
+
+Checks run on a browser platform, and that platform can do more than checks
+need: hand you a browser over CDP, keep it alive between connects, render PDFs,
+scrape and crawl, and read the web for an agent. Those parts are unlisted.
+
+**A RunBrowser account does not get them.** On runbrowser.dev the routes on this
+page answer `404`, the same as a path that never existed. RunBrowser sells
+checks, and these are not what a check needs from you. They are hidden rather
+than removed, because checks still use some of them on the inside.
+
+**They come back on a deployment you run yourself** with
+`RUNBROWSER_SURFACE=full`. The gateway, the controlplane and the dashboard build
+all read it, so set it for all three. The default is `testing`. Any other value
+stops the gateway and the controlplane at startup, rather than have them guess
+which you meant.
+
+The guides linked below still describe how each one works, for that case.
+
+## Driving a browser over CDP
+
+| Route | Documented in |
+|---|---|
+| `wss://connect.runbrowser.dev?token=…` and `/devtools/*`, the CDP connect | [Connecting a browser](api-reference.md#connecting-a-browser), [Sessions](guide-sessions.md) |
+| `/json`, `/json/*`, CDP discovery such as `/json/version` | Part of CDP; see [connecting a browser](api-reference.md#connecting-a-browser) |
+
+## Sessions
+
+| Route | Documented in |
+|---|---|
+| `POST /v1/sessions`, `GET /v1/sessions` | [Sessions](api-reference.md#sessions), [the sessions guide](guide-sessions.md), [stable sessions](concepts.md#stable-sessions) |
+| `GET /v1/sessions/{id}/recording` | [Recording](api-reference.md#get-v1sessionsidrecording), [session recording](concepts.md#session-recording) |
+| `POST /v1/sessions/{id}/close` | [Close](api-reference.md#post-v1sessionsidclose) |
+| `POST /v1/sessions/{id}/viewer-token` | [Viewer token](api-reference.md#post-v1sessionsidviewer-token), [the live viewer](guide-viewer.md), [live viewer](concepts.md#live-viewer) |
+
+A live viewer link is minted from a session, so watching a browser you drive
+yourself goes with them.
+
+## REST shortcuts
+
+All on `connect.runbrowser.dev`. `POST /screenshot` is still served.
+
+| Route | Documented in |
+|---|---|
+| `POST /pdf` | [REST shortcuts](api-reference.md#rest-shortcuts), [a PDF](guide-capture.md#a-pdf) |
+| `POST /content`, `POST /scrape`, `POST /function`, `POST /export` | [REST shortcuts](api-reference.md#rest-shortcuts) |
+| `POST /smart-scrape`, `POST /map`, `POST /crawl` | [REST shortcuts](api-reference.md#rest-shortcuts), [crawling a site](guide-crawling.md) |
+| `POST /download` | [REST shortcuts](api-reference.md#rest-shortcuts), [recipes](recipes.md#fill-in-a-form-and-grab-the-file-it-generates) |
+
+## Reading the web
+
+| Route | Documented in |
+|---|---|
+| `POST /v1/fetch` | [`/v1/fetch`](api-reference.md#post-v1fetch) |
+| `POST /v1/search` | [`/v1/search`](api-reference.md#post-v1search) |
+| `POST /v1/extract` | [`/v1/extract`](api-reference.md#post-v1extract), [structured extraction](guide-extract.md) |
+| MCP tools `fetch`, `search`, `extract` | [MCP tools](mcp.md#tools). Left out of `tools/list`, and calling one returns "unknown tool". The `browser_*` tools stay |
+| The dashboard's **Fetch** page | Not documented; the dashboard leaves it out |
+
+## Built on the above
+
+These describe clients and examples that call the routes above, so they are
+unlisted with them:
+
+- [SDKs](guide-sdk.md), apart from `screenshot`
+- [Integrations](guide-integrations.md): the LangChain tools, and the n8n
+  operations other than Screenshot
+- [Recipes](recipes.md), apart from the MCP part of giving an agent the browser
+  as a tool
+
+## Connecting over CDP
+
+What the quickstart used to show. With the full surface on, one line changes in
+a Playwright or Puppeteer script and it runs on these browsers instead of
+yours:
+
+```ts tab=TypeScript
+import { chromium } from 'playwright';
+
+const browser = await chromium.connectOverCDP(
+  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
+);
+const page = await browser.newPage();
+await page.goto('https://example.com');
+await page.screenshot({ path: 'out.png' });
+await browser.close();
+```
+
+```python tab=Python
+import os
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.connect_over_cdp(
+        f"wss://connect.runbrowser.dev?token={os.environ['RUNBROWSER_TOKEN']}"
+    )
+    page = browser.new_page()
+    page.goto("https://example.com")
+    page.screenshot(path="out.png")
+    browser.close()
+```
+
+Puppeteer is the same idea:
+
+```ts
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.connect({
+  browserWSEndpoint: `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
+});
+```
+
+Selectors, waits and assertions stay as they are. If the connection is
+refused, the reason is in the status: see
+[connecting a browser](errors.md#connecting-a-browser).
+
+A **stable session** is driven the same way, but its connect URL carries the
+session id rather than a credential, so it needs your key appended.
+[Sessions](guide-sessions.md) explains the two shapes.
+
+**Browser time is billed by the second**, from the moment a browser is
+provisioned to the moment it is released, so one browser driven for an hour
+costs the same as sixty one-minute scripts. The meter stops when your CDP
+connection closes, unless you asked for a
+[stable session](concepts.md#stable-sessions): that keeps the browser parked and
+keeps billing until it is closed or idles out.

@@ -1,5 +1,7 @@
 # Sessions & stable sessions
 
+> **Unlisted.** Everything on this page answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 A **session** is one browser, yours for as long as you're connected. Connect,
 drive it with Playwright or Puppeteer, disconnect — and by default the browser
 is destroyed and its state goes with it. A **stable session** keeps that

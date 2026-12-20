@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sessions &amp; stable sessions — runbrowser docs</title>
-<meta name="description" content="A **session** is one browser, yours for as long as you're connected. Connect, drive it with Playwright or Puppeteer, disconnect — and by default the browse">
+<meta name="description" content="&gt; **Unlisted.** Everything on this page answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -36,22 +36,16 @@
     <div class="nav-links">
         <a class="nav-link " href="/docs/quickstart">Quickstart</a>
         <a class="nav-link " href="/docs/concepts">Concepts</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
     </div>
 
     <span class="nav-title nav-title-spaced">Guides</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-checks">Checks</a>
+        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link active" href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots &amp; PDFs</a>
-        <a class="nav-link " href="/docs/guide-proxies">Proxies &amp; geo-targeting</a>
+        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
+        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-        <a class="nav-link " href="/docs/guide-unblocking">Getting through walls</a>
     </div>
 
     <details class="nav-group" >
@@ -84,7 +78,6 @@
             <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
             <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
             <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-unblock-json"><span class="m m-post">POST</span><span class="ep-path">/unblock</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -100,6 +93,8 @@
             <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
             <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
             <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -133,10 +128,22 @@
 
     <span class="nav-title nav-title-spaced">Integrations</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
         <a class="nav-link " href="/docs/mcp">MCP server</a>
     </div>
+
+    <details class="nav-group" open>
+      <summary class="nav-title nav-title-spaced">Unlisted</summary>
+      <div class="nav-links">
+        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
+        <a class="nav-link active" href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
+        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
+        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
+        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
+        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
+        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
+        <a class="nav-link " href="/docs/recipes">Recipes</a>
+      </div>
+    </details>
 
     <span class="nav-title nav-title-spaced">Migrating</span>
     <div class="nav-links">
@@ -152,6 +159,9 @@
   <main class="prose">
     <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Sessions &amp; stable sessions</span></div>
 <h1 id="sessions-stable-sessions">Sessions &amp; stable sessions</h1>
+<blockquote>
+<p><strong>Unlisted.</strong> Everything on this page answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <p>A <strong>session</strong> is one browser, yours for as long as you&#39;re connected. Connect,
 drive it with Playwright or Puppeteer, disconnect — and by default the browser
 is destroyed and its state goes with it. A <strong>stable session</strong> keeps that
@@ -324,7 +334,7 @@ every time.</li>
 <a href="/docs/api-reference#sessions">API reference</a> for every session field.</p>
 
     <nav class="pager">
-      <a class="prev" href="/docs/guide-azure-devops"><span>Previous</span>Azure DevOps</a>
+      <a class="prev" href="/docs/unlisted"><span>Previous</span>Unlisted endpoints</a>
       <a class="next" href="/docs/guide-viewer"><span>Next</span>The live viewer</a>
     </nav>
     <hr>

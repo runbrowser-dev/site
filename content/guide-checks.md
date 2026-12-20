@@ -28,29 +28,123 @@ along the way. Every run after that replays them with no model involved. That
 is why check runs are measured in tens of thousands per month while autopilot
 runs are measured in tens — a replay costs browser-seconds, not tokens.
 
-## The three outcomes
+## What can happen
 
 | Status | What happened | What we do |
 |---|---|---|
 | `passed` | Every step ran, every assertion held | Nothing |
-| `failed` | Every step ran, and an assertion no longer holds | **Tell you.** The check is left exactly as it is |
-| `drifted` → `healed` | A step could not be carried out | Re-derive the journey and carry on |
+| `failed` | Every step ran, and an assertion no longer holds. Or the site [answered with an error](#an-error-page-is-a-failure) | **Tell you.** The check is left exactly as it is |
+| `healed` | A step could not be carried out, and we found another way through | **Ask you: real bug, or fine?** Not a pass until you answer |
+| `drifted` | A step could not be carried out, and we found no other way | **Tell you.** The check keeps its steps |
 
-**The distinction between the last two is the whole design.** A check that
+**Nothing on this list lets a check quietly accept a broken page.** A check that
 re-derived itself on every failure would be worse than useless: it would adapt
 around the regression it exists to catch, go green, and report that your site
 is fine — and you would believe it, because it is a check.
 
 So the two failures are treated as the different things they are. A step that
-cannot be carried out means the markup moved under us; your site probably works
-and our stored journey is stale, so re-deriving it is exactly right. An
+cannot be carried out means the markup moved under us; your site may well be
+fine, so we work the journey out again and ask you about it. An
 assertion that no longer holds means every step ran, the page rendered, and it
 now says something else. That *is* the finding. Healing there would teach the
 check to accept the new value, which is the one thing it must never do.
 
-A check that fails to heal three times running pauses itself, so a check
-pointed at a site that has genuinely gone away stops spending your allowance on
-it. Re-enable it and the counter resets.
+A check that fails, drifts or errors three times running pauses itself: it comes
+off its schedule, so a check pointed at a site that has genuinely gone away
+stops spending your allowance on it. Resume it and the counter resets. A run
+that passes resumes it too. [It still counts in its suite](#a-check-that-paused-itself-still-counts).
+
+## A slow page is not a broken one
+
+A button that has not appeared yet looks like a button that was removed, and a
+total that says "Loading…" looks like a wrong total. So nothing is judged on
+the first look:
+
+- **A step waits for its element** to appear, be enabled, and have nothing on
+  top of it, such as a loading overlay.
+- **Then it waits for what it set off**: the next page, or the answer to a
+  request. In a wizard whose steps share one "Next" button, the second press
+  comes after the first has been saved.
+- **A value is read again until it is right.** If it never is, you are told what
+  the page said at the end, not what it said while loading.
+
+Each of those gets 10 seconds, and a page that is still opening gets 45. A quick
+page costs nothing extra. A broken one is reported about 10 seconds later than
+it would have been.
+
+So a page that takes 12 seconds to show its total **fails**, and that is
+deliberate: past some point slow is the finding. If you run the platform
+yourself, `CHECKS_WAIT_SECONDS` moves that point (see the operator guide,
+`docs/deploy.md`).
+
+## An error page is a failure
+
+A site's 404 page usually has the same name, menu and footer as every other page
+on it, so a check that only read the page could go on passing while the product
+it was about had gone. So after every step the check also looks at what the
+server answered. A status of 400 or above fails the run, whatever the page says:
+
+> step 2 (click #lamp): the server answered HTTP 404 Not Found
+
+So does a server that does not answer. Neither is ever treated as a redesign:
+there is no other way through a page that is not being served, so nothing is
+worked out again and nobody is asked about it.
+
+- **403, 429 and 503 get ten seconds to clear**, because some sites answer with
+  them while they look a visitor over, and then let them in. Every other error is
+  reported at once.
+- **A bot wall still there after the wait is named**, and the run fails with
+  *"a bot wall (Cloudflare) blocked the check: allowlist our egress IP"*. We
+  don't solve walls or route around them, so the way past is for the site to let
+  us in.
+- **It is the page that counts**, not what the page loads. A missing image or a
+  failed request from a script does not fail a check by itself.
+- **The first run is held to the same rule.** If the address in the task answers
+  with an error, the check fails and says so, and nothing is learned from that
+  page.
+
+**If a page is meant to answer with an error, say so in the task**, with the
+number: *"Open shop.example.com/nothing-here and confirm it answers 404 and shows
+a search box."* The same goes for an app whose host serves its inner pages with a
+404. Only the status you name is accepted, and the number does not count as part
+of an address or a price.
+
+## Real bug, or fine?
+
+When a step stops working, the cause is either a redesign or a bug. A checkout
+button that moved into a menu and a checkout button that vanished while some
+other route still works look the same to software: one step failed, and there is
+a way round it. Only you know which was meant.
+
+So a heal is a question. You get a link to a page showing:
+
+- the page **before**, while the check still worked, and **after**, where it
+  stopped;
+- the old steps beside the new ones;
+- anything the check would **stop looking for** if you say yes. A new route that
+  works because it no longer checks the thing that broke is the easiest way to
+  approve a bug by accident.
+
+| Your answer | What happens |
+|---|---|
+| **It's fine** | The new steps become the check's steps, and the next run passes |
+| **It's a real bug** | The check fails, and keeps failing, until the original steps work again. We do not look for a way round it |
+| *No answer yet* | Every run re-checks the page with the new steps and reports `healed`. No language model is involved, so waiting costs nothing extra |
+
+Until you say it is fine, the check's own steps do not change. If the page goes
+back to how it was, the question withdraws itself. If a confirmed bug gets fixed
+in a way that looks different from the original, press **It's fixed, but looks
+different now** and the next run works the journey out afresh and asks again.
+
+Answering takes a signed-in person. There is no API for it on purpose: a
+pipeline that could approve its own heals would be one that heals silently.
+
+**The pictures need artifact storage.** It is off unless
+`EXTRACT_ARTIFACTS_RETENTION_DAYS` is set (see the operator guide,
+`docs/deploy.md`). Without
+it you are still asked, with the steps but no pictures. A passing check is
+photographed once a day so there is a "before" to show, and pictures are deleted
+after the same number of days as every other artifact.
 
 ## Writing a good task
 
@@ -136,15 +230,13 @@ expectation always wins over a pinned one.
 
 ## Logging in
 
-A check starts signed out, like any session. Point it at a
-[browser context](api-reference.md#browser-contexts) that already holds the
-sign-in:
+A check starts signed out. Starting it from a saved sign-in is not built yet:
+a check cannot take a [browser context](api-reference.md#browser-contexts).
 
-1. Run one session with `persistContext` that does the login by hand.
-2. Reference that context from the check.
-
-Refresh it when runs start failing at the login wall — you are restoring the
-client half of a session and the server can still expire it.
+Until it is, the task can sign in itself: *"Sign in as qa@shop.example with
+password …, then open the basket and check the total is shown."* Use an account
+made for testing. The task is stored as written, and it is sent to the model
+when the steps are worked out.
 
 ## Scheduling
 
@@ -199,7 +291,8 @@ already known, a re-derivation runs a language model.
 **There is a ceiling, and it defaults to your own plan price.** Overage cannot
 more than double your bill unless you deliberately raise it. Set it to zero and
 overage is refused entirely — your checks pause at the allowance and the bill
-is fixed to the cent, which is the right answer if you need to predict it.
+is fixed to the cent, which is the right answer if you need to predict it. A
+suite run fails while they are paused, because nothing was checked.
 
 `GET /v1/checks/usage` shows where you are:
 
@@ -227,7 +320,9 @@ on the group is the version somebody can read — "Checkout, every 15 minutes,
 seven checks" answers what runs when in one line. A check outside any suite
 keeps its own, because it has no group to inherit from.
 
-Then you can run the whole group at once and get a single result:
+Then you can run the whole group at once and get a single result. Only `passed`
+counts as passed: a page that changed and that nobody has approved fails the run,
+and so does a check that left no result.
 
 ```
 Checkout · 6 passed · 1 failed of 7 · 86%
@@ -256,6 +351,30 @@ deciding a rollback on.
 Deleting a suite leaves its checks alone. Tidying up a grouping is not the same
 as asking to stop watching checkout.
 
+### A check that paused itself still counts
+
+After three failures in a row a check comes off its schedule. If it came out of
+its suite as well, the third build would be red and the fourth one green, with
+the bug still there. So a suite run goes on running it, and the build stays red:
+
+```
+✗ Checkout shows the total — 1 assertion(s) no longer hold: …; the check paused
+  itself after 3 failures in a row. A run that passes resumes it, or resume it now …
+```
+
+**Fix the site and the next suite run goes green**, and puts the check back on
+its schedule. You do not have to resume anything.
+
+Resume it yourself when the page was fixed in a way that needs new steps. A
+check that paused itself repeats the steps it has and does not work out new
+ones, because a suite runs on every push and each attempt costs a language
+model. Resuming gives it three fresh attempts.
+
+A check **you** paused is different: you said to leave it out, so it stays out of
+suite runs until you resume it. To take a check that paused itself out of the
+build, pause it yourself: resume it and press **Pause**, or send
+`{"enabled": false}` to [`PATCH /v1/checks/{checkId}`](api-reference.md#checks).
+
 ## Getting told
 
 Add a destination under **Alerts** in the dashboard — an email address, a Slack
@@ -268,9 +387,8 @@ fifteen minutes against a site that is down would otherwise send ninety-six
 identical messages a day, and the second one has already taught you to filter
 the rest.
 
-**A check that repairs itself stays quiet.** That is the point of it — a
-redesign is not your problem, and telling you about it would hand back exactly
-the interruption the feature removes. Every heal is in the run history.
+**A check that found a way round a changed page asks once**, with a link to
+answer, however many runs go by before you do.
 
 A destination that fails delivery keeps its last error where you can see it: a
 webhook that stopped working when someone rotated it is otherwise
@@ -280,5 +398,5 @@ indistinguishable from having no alerts at all.
 
 - **No branching.** A check is one linear journey. Something with a decision in
   it wants two checks.
-- **No CAPTCHAs.** Same as everywhere else — we flag the wall rather than
-  pretending it isn't there.
+- **No CAPTCHAs.** Same as everywhere else — we name the wall rather than
+  pretending it isn't there, and the site has to allowlist our egress IP.

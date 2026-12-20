@@ -1,5 +1,7 @@
 # Structured extraction
 
+> **Unlisted.** `/v1/extract` answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Give `/v1/extract` a URL and a JSON Schema; get back JSON that matches the
 schema. It renders the page in a real browser first, so it works on JavaScript
 sites, then asks a model to fill your shape and validates the result before

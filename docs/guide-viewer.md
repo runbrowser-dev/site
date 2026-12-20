@@ -1,5 +1,7 @@
 # The live viewer
 
+> **Unlisted.** Minting a viewer link answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Watch a session as it runs. Not a recording played back later, not a log —
 the actual browser, streamed live, that you can open in a tab or hand to a
 teammate. It's the fastest way to answer "what is my agent actually doing?",

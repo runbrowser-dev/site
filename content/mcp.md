@@ -38,14 +38,16 @@ same header.
 
 ## Tools
 
+> **Unlisted.** `fetch`, `search` and `extract` are left out of `tools/list`, and calling one returns "unknown tool", unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). The twelve `browser_*` tools are on every account.
+
 | Tool | Browser? | What it's for |
 |---|---|---|
-| `fetch` | no | Read one URL over plain HTTP. Fast, but no JavaScript runs. |
-| `search` | no | Web search: titles, URLs, snippets. |
-| `extract` | no | URL + JSON Schema → structured JSON. Renders the page first, so it handles JS-heavy sites. |
+| `fetch` | no | **Unlisted.** Read one URL over plain HTTP. Fast, but no JavaScript runs. |
+| `search` | no | **Unlisted.** Web search: titles, URLs, snippets. |
+| `extract` | no | **Unlisted.** URL + JSON Schema → structured JSON. Renders the page first, so it handles JS-heavy sites. |
 | `browser_navigate` | yes | Open a URL in this session's persistent browser. |
 | `browser_click` | yes | Click the first element matching a CSS selector. |
-| `browser_type` | yes | Type into an element, optionally pressing Enter. Reports whether the page actually navigated. |
+| `browser_type` | yes | Type into an element, optionally pressing Enter. Reports whether the page navigated, changed in place, or neither. |
 | `browser_press_key` | yes | Send a single key — Enter, Escape, Tab, an arrow — to the page or a focused element. |
 | `browser_select_option` | yes | Choose an option in a `<select>`, by value or by visible label. |
 | `browser_wait_for` | yes | Wait for a selector — or, with no selector, for the page to stop changing. |
@@ -56,10 +58,10 @@ same header.
 | `browser_screenshot` | yes | PNG of the current page. |
 | `browser_close` | yes | Release the browser and stop the meter. |
 
-The tool descriptions deliberately steer a model toward `fetch` /
-`search` / `extract` first. Those are stateless, fast, and don't hold a
-container; the `browser_*` family exists for the cases they can't
-handle — logging in, clicking through a flow, filling a form.
+With the full surface on, the tool descriptions deliberately steer a model
+toward `fetch` / `search` / `extract` first. Those are stateless, fast, and
+don't hold a container; the `browser_*` family exists for the cases they
+can't handle — logging in, clicking through a flow, filling a form.
 
 Note the split inside that group: `fetch` is plain HTTP and runs no
 JavaScript, while `extract` renders the page in a real browser before
@@ -132,14 +134,73 @@ The same applies when refusal is hidden behind a settings page: that path
 leaves the page you asked for, so it is named rather than followed. Call
 `browser_dismiss_consent` directly if a banner appears later in a flow.
 
+### Error pages
+
+An error page looks like any other page to a reader, so the tools that can land
+on one say when they have:
+
+```
+Loaded https://shop.example.com/gone
+Title: The Lamp Shop
+[HTTP 404 — the server says this is an error page]
+```
+
+Where the answer is 403, 429 or 503 and a bot wall is in the way, the line names
+the wall instead:
+
+```
+[HTTP 403 — a bot wall (Cloudflare) is in the way, not the page]
+```
+
+What is on screen is then the wall, and the page behind it was never seen. We
+don't get past walls: the site has to allowlist our egress IP.
+
+That holds for a click or a form that led there, not only for
+`browser_navigate`. It is not a failed call: the page is open and can be read.
+An address that opens no page at all is one, with the reason:
+
+```
+the page could not be opened: the server refused the connection (net::ERR_CONNECTION_REFUSED)
+```
+
+For code, every tool that looked at a page returns its status in the result's
+`_meta`:
+
+```json
+{ "_meta": { "page": { "httpStatus": 404, "failed": false } } }
+```
+
+`httpStatus` is the document's own, after redirects. `failed` means nothing
+answered, and `httpStatus` is then 0. `wall` names the bot wall in the way,
+such as `Cloudflare` or `DataDome`, and is absent when there is none.
+
 ### Multi-step flows
 
 Anything that loads content asynchronously needs `browser_wait_for` between
 the action and the read — otherwise you are reading whatever happened to be
 on screen when the call landed. `browser_type` with `submit: true` tells you
-whether the page actually navigated and names the URL it reached; if it
-reports that nothing moved, the form most likely needs its submit button
-clicked instead.
+whether the page navigated, and names the URL it reached. A search that a
+script answers without leaving the page is reported as having changed in
+place, and the call returns once its requests have been answered. Only if
+neither happened does it suggest clicking the submit button instead. A form
+with more than one field and no submit button is one of those: browsers do not
+send it on Enter.
+
+When you already know the steps, let the action do the waiting. `browser_click`,
+`browser_type`, `browser_press_key` and `browser_select_option` take a
+`timeoutMs`:
+
+```json
+{ "name": "browser_click", "arguments": { "selector": "#next", "timeoutMs": 10000 } }
+```
+
+It waits up to that long for the element to appear, be enabled and be uncovered,
+and acts as soon as it is. Afterwards it waits up to that long again for the
+requests the action set off, so the next call sees the result rather than the
+page as it was. Without `timeoutMs` the action happens at once, or fails at once.
+
+A click that opens another page is always waited for, up to 45 seconds: the
+browser cannot be asked anything until that page arrives.
 
 ## How sessions work
 
@@ -174,7 +235,8 @@ them to handle.
 Two kinds, deliberately distinguished:
 
 - **Protocol errors** (JSON-RPC `error`) for unknown tools and malformed
-  arguments — the call itself was invalid.
+  arguments — the call itself was invalid. `fetch`, `search` and `extract` are
+  unknown tools unless the deployment runs with `RUNBROWSER_SURFACE=full`.
 - **Execution failures** (a result with `isError: true`) for everything
   else: no element matched the selector, quota exhausted, page wouldn't
   load. The model sees the message and can adapt, where a protocol error

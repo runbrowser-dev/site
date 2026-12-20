@@ -36,22 +36,16 @@
     <div class="nav-links">
         <a class="nav-link " href="/docs/quickstart">Quickstart</a>
         <a class="nav-link " href="/docs/concepts">Concepts</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
     </div>
 
     <span class="nav-title nav-title-spaced">Guides</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-checks">Checks</a>
+        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots &amp; PDFs</a>
-        <a class="nav-link " href="/docs/guide-proxies">Proxies &amp; geo-targeting</a>
+        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
+        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-        <a class="nav-link " href="/docs/guide-unblocking">Getting through walls</a>
     </div>
 
     <details class="nav-group" >
@@ -84,7 +78,6 @@
             <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
             <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
             <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-unblock-json"><span class="m m-post">POST</span><span class="ep-path">/unblock</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -100,6 +93,8 @@
             <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
             <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
             <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -133,10 +128,22 @@
 
     <span class="nav-title nav-title-spaced">Integrations</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link active" href="/docs/guide-integrations">LangChain &amp; n8n</a>
         <a class="nav-link " href="/docs/mcp">MCP server</a>
     </div>
+
+    <details class="nav-group" open>
+      <summary class="nav-title nav-title-spaced">Unlisted</summary>
+      <div class="nav-links">
+        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
+        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
+        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
+        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
+        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
+        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
+        <a class="nav-link active" href="/docs/guide-integrations">LangChain &amp; n8n</a>
+        <a class="nav-link " href="/docs/recipes">Recipes</a>
+      </div>
+    </details>
 
     <span class="nav-title nav-title-spaced">Migrating</span>
     <div class="nav-links">
@@ -155,6 +162,9 @@
 <p>RunBrowser inside the tools you already use — agent frameworks, workflow
 automation, and MCP clients.</p>
 <h2 id="langchain">LangChain<a class="anchor" href="#langchain" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> These tools call endpoints that answer <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <p>The tools ship inside the <a href="/docs/guide-sdk">SDKs</a> rather than as separate
 packages, so there&#39;s one thing to install and one version to track. LangChain
 itself is an optional peer dependency: installing the SDK never drags an agent
@@ -192,10 +202,6 @@ const tools = getRunBrowserTools()      // reads RUNBROWSER_API_KEY"><span class
 <td>Get named fields as JSON matching a schema</td>
 </tr>
 <tr>
-<td><code>unblock_page</code></td>
-<td>Get past a bot wall that refused a previous call</td>
-</tr>
-<tr>
 <td><code>crawl_site</code></td>
 <td>Read several linked pages in one step</td>
 </tr>
@@ -207,22 +213,19 @@ improves a model&#39;s choices — if your agent only ever reads pages, give it 
 <p>Two things make the difference between an agent that works and one that loops,
 and both are in the tool text rather than the API:</p>
 <p><strong>Each description says when to use a <em>different</em> tool.</strong> <code>browse_page</code> tells
-the model to prefer <code>extract_structured</code> when it knows which fields it wants,
-and to reach for <code>unblock_page</code> if the page reports a wall. Tool descriptions
-are prompt text; vague ones are the main reason agents pick wrong.</p>
+the model to prefer <code>extract_structured</code> when it knows which fields it wants.
+Tool descriptions are prompt text; vague ones are the main reason agents pick
+wrong.</p>
 <p><strong>Failures say what would fix them.</strong> A model can&#39;t act on <code>HTTP 429</code>. It can
 act on this:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="FAILED: the account is out of browser quota this month. Do not retry.">Copy</button></div><pre class="language-"><code>FAILED: the account is out of browser quota this month. Do not retry.</code></pre></div><div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="BLOCKED by datadome: this page returned a bot wall rather than its content.
-Try the unblock_page tool on this URL.">Copy</button></div><pre class="language-"><code>BLOCKED by datadome: this page returned a bot wall rather than its content.
-Try the unblock_page tool on this URL.</code></pre></div><div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Still blocked (scoring, datadome). This site scores the session rather than
-posing a challenge, so no solver clears it; retry through a residential exit
-IP. This is an infrastructure limit, not something to retry — move on.">Copy</button></div><pre class="language-"><code>Still blocked (scoring, datadome). This site scores the session rather than
-posing a challenge, so no solver clears it; retry through a residential exit
-IP. This is an infrastructure limit, not something to retry — move on.</code></pre></div><p>That last one matters most. Told the truth, an agent moves on; told &quot;Error:
-403&quot;, it retries the same call until it runs out of steps.</p>
+<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="FAILED: the account is out of browser quota this month. Do not retry.">Copy</button></div><pre class="language-"><code>FAILED: the account is out of browser quota this month. Do not retry.</code></pre></div><p>Told the truth, an agent moves on; told &quot;Error: 403&quot;, it retries the same call
+until it runs out of steps.</p>
 <p>Page content is trimmed to 12,000 characters with the truncation stated, so one
 long page can&#39;t eat the context the model needs to reason.</p>
 <h2 id="n8n">n8n<a class="anchor" href="#n8n" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Every operation but Screenshot calls an endpoint that answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
 <div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Settings → Community Nodes → Install → n8n-nodes-runbrowser">Copy</button></div><pre class="language-"><code>Settings → Community Nodes → Install → n8n-nodes-runbrowser</code></pre></div><p>Add a <strong>RunBrowser API</strong> credential with your key. It&#39;s tested when you save
 it, so a wrong key surfaces then rather than mid-workflow.</p>
 <div class="table-wrap"><table>
@@ -249,10 +252,6 @@ it, so a wrong key surfaces then rather than mid-workflow.</p>
 <td>Named elements by selector</td>
 </tr>
 <tr>
-<td>Unblock</td>
-<td>Whether a wall cleared, plus clearance cookies</td>
-</tr>
-<tr>
 <td>Crawl / Map</td>
 <td>Linked pages, or every URL a site links to</td>
 </tr>
@@ -260,10 +259,9 @@ it, so a wrong key surfaces then rather than mid-workflow.</p>
 </div><p>Screenshots and PDFs arrive as binary attachments, not base64 inside JSON, so
 <strong>Write File</strong>, <strong>Send Email</strong> and S3 uploads work directly with no Convert
 step.</p>
-<p>Two things worth knowing: <strong>Proxy</strong> and <strong>Country</strong> live under Options (setting
-a country also moves the timezone and language), and turning on <strong>Continue On
-Fail</strong> lets a workflow branch on a blocked page rather than dying on one bad
-URL — which matters once you&#39;re feeding it a list.</p>
+<p>One thing worth knowing: turning on <strong>Continue On Fail</strong> lets a workflow branch
+on a blocked page rather than dying on one bad URL — which matters once you&#39;re
+feeding it a list.</p>
 <h2 id="mcp">MCP<a class="anchor" href="#mcp" aria-label="Link to this section">#</a></h2>
 <p>For Claude and other MCP clients, the gateway <em>is</em> an MCP server — no adapter
 package. See <a href="/docs/mcp">MCP</a>.</p>
@@ -276,7 +274,7 @@ way to use this platform, not a workaround.</p>
 
     <nav class="pager">
       <a class="prev" href="/docs/guide-sdk"><span>Previous</span>SDKs</a>
-      <a class="next" href="/docs/mcp"><span>Next</span>MCP server</a>
+      <span></span>
     </nav>
     <hr>
     <p class="foot">

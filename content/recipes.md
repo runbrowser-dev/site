@@ -1,5 +1,7 @@
 # Recipes
 
+> **Unlisted.** Most of these call endpoints that answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Complete, runnable answers to the jobs people actually bring here. Each one
 says what it costs and where it usually goes wrong.
 
@@ -281,49 +283,11 @@ If the link needs computing rather than reading, pass `code` instead of
 
 ---
 
-## Get past a wall, then keep the clearance
-
-When a site puts up an interstitial, don't fight it in a loop — clear it once
-and carry the cookies into the calls that do the real work.
-
-```ts tab=TypeScript
-const rb = new RunBrowser()
-
-const wall = await rb.unblock({ url: 'https://shop.example.com' })
-
-if (!wall.unblocked) {
-  // It tells you which kind of wall, because they need different answers.
-  console.error(wall.challenge?.type, '→', wall.advice)
-  //   interstitial  → waiting; already done for you
-  //   turnstile     → pass solver.provider + solver.apiKey
-  //   scoring       → nothing solvable; you need a residential exit IP
-  process.exit(1)
-}
-
-// The clearance carries into anything else you call.
-const data = await rb.scrape({
-  url: 'https://shop.example.com/products',
-  cookies: wall.cookies,
-  elements: [{ selector: '.product-title' }, { selector: '.price' }],
-})
-```
-
-> **A `scoring` result is not a retry.** reCAPTCHA v3, DataDome and PerimeterX
-> score your session rather than posing a question, so no solver clears them
-> and no amount of waiting helps. It comes back in milliseconds naming the exit
-> IP as the actual lever — see [Proxies](/docs/guide-proxies). Retrying that
-> call just spends money to be told the same thing.
-
-**Most walls need no solver.** A passive interstitial resolves itself in a real
-browser and `/unblock` waits it out for you at no extra cost. Solving only
-enters the picture for a challenge that literally asks a question, and then
-[the provider account is yours](/docs/guide-unblocking).
-
----
-
 ## Give an agent the browser as a tool
 
-No glue code: point an MCP-aware agent at the server and it gets thirteen tools.
+No glue code: point an MCP-aware agent at the server and it gets twelve
+`browser_*` tools. This part works on any account; the LangChain tools below do
+not.
 
 ```json
 {
@@ -353,14 +317,13 @@ const tools = getRunBrowserTools()
 ```
 
 > **Give the model fewer tools than you have.** `include=["browse_page"]`
-> reliably beats handing it all four — a model choosing between two clearly
+> reliably beats handing it all of them — a model choosing between two clearly
 > different tools picks correctly far more often than one choosing between
-> four similar ones.
+> several similar ones.
 
-The tools report failures in terms a model can act on: *"the account is out of
-quota, do not retry"*, or *"this site scores the session, no solver clears it —
-move on"*. An agent told the truth changes plan; one told `403` retries until
-it runs out of steps. See [Integrations](/docs/guide-integrations).
+The tools report failures in terms a model can act on, such as *"the account
+is out of quota, do not retry"*. An agent told the truth changes plan; one told
+`403` retries until it runs out of steps. See [Integrations](/docs/guide-integrations).
 
 ---
 
@@ -379,4 +342,4 @@ not your API key. See [the live viewer](/docs/guide-viewer).
 ---
 
 See also: [Sessions](/docs/guide-sessions) · [Crawling](/docs/guide-crawling) ·
-[Getting through walls](/docs/guide-unblocking) · [Errors](/docs/errors)
+[Errors](/docs/errors)

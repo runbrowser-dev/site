@@ -36,22 +36,16 @@
     <div class="nav-links">
         <a class="nav-link " href="/docs/quickstart">Quickstart</a>
         <a class="nav-link " href="/docs/concepts">Concepts</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
     </div>
 
     <span class="nav-title nav-title-spaced">Guides</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-checks">Checks</a>
+        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots &amp; PDFs</a>
-        <a class="nav-link " href="/docs/guide-proxies">Proxies &amp; geo-targeting</a>
+        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
+        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-        <a class="nav-link " href="/docs/guide-unblocking">Getting through walls</a>
     </div>
 
     <details class="nav-group" >
@@ -84,7 +78,6 @@
             <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
             <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
             <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-unblock-json"><span class="m m-post">POST</span><span class="ep-path">/unblock</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -100,6 +93,8 @@
             <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
             <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
             <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -133,10 +128,22 @@
 
     <span class="nav-title nav-title-spaced">Integrations</span>
     <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
         <a class="nav-link active" href="/docs/mcp">MCP server</a>
     </div>
+
+    <details class="nav-group" >
+      <summary class="nav-title nav-title-spaced">Unlisted</summary>
+      <div class="nav-links">
+        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
+        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
+        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
+        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
+        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
+        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
+        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
+        <a class="nav-link " href="/docs/recipes">Recipes</a>
+      </div>
+    </details>
 
     <span class="nav-title nav-title-spaced">Migrating</span>
     <div class="nav-links">
@@ -187,6 +194,9 @@ reach a remote server through the <code>mcp-remote</code> bridge:</p>
 <code>claude mcp add --transport http</code>) can point straight at the URL with the
 same header.</p>
 <h2 id="tools">Tools<a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> <code>fetch</code>, <code>search</code> and <code>extract</code> are left out of <code>tools/list</code>, and calling one returns &quot;unknown tool&quot;, unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>. The twelve <code>browser_*</code> tools are on every account.</p>
+</blockquote>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -198,17 +208,17 @@ same header.</p>
 <tbody><tr>
 <td><code>fetch</code></td>
 <td>no</td>
-<td>Read one URL over plain HTTP. Fast, but no JavaScript runs.</td>
+<td><strong>Unlisted.</strong> Read one URL over plain HTTP. Fast, but no JavaScript runs.</td>
 </tr>
 <tr>
 <td><code>search</code></td>
 <td>no</td>
-<td>Web search: titles, URLs, snippets.</td>
+<td><strong>Unlisted.</strong> Web search: titles, URLs, snippets.</td>
 </tr>
 <tr>
 <td><code>extract</code></td>
 <td>no</td>
-<td>URL + JSON Schema → structured JSON. Renders the page first, so it handles JS-heavy sites.</td>
+<td><strong>Unlisted.</strong> URL + JSON Schema → structured JSON. Renders the page first, so it handles JS-heavy sites.</td>
 </tr>
 <tr>
 <td><code>browser_navigate</code></td>
@@ -223,7 +233,7 @@ same header.</p>
 <tr>
 <td><code>browser_type</code></td>
 <td>yes</td>
-<td>Type into an element, optionally pressing Enter. Reports whether the page actually navigated.</td>
+<td>Type into an element, optionally pressing Enter. Reports whether the page navigated, changed in place, or neither.</td>
 </tr>
 <tr>
 <td><code>browser_press_key</code></td>
@@ -271,10 +281,10 @@ same header.</p>
 <td>Release the browser and stop the meter.</td>
 </tr>
 </tbody></table>
-</div><p>The tool descriptions deliberately steer a model toward <code>fetch</code> /
-<code>search</code> / <code>extract</code> first. Those are stateless, fast, and don&#39;t hold a
-container; the <code>browser_*</code> family exists for the cases they can&#39;t
-handle — logging in, clicking through a flow, filling a form.</p>
+</div><p>With the full surface on, the tool descriptions deliberately steer a model
+toward <code>fetch</code> / <code>search</code> / <code>extract</code> first. Those are stateless, fast, and
+don&#39;t hold a container; the <code>browser_*</code> family exists for the cases they
+can&#39;t handle — logging in, clicking through a flow, filling a form.</p>
 <p>Note the split inside that group: <code>fetch</code> is plain HTTP and runs no
 JavaScript, while <code>extract</code> renders the page in a real browser before
 handing it to the model. A model told otherwise will reach for <code>fetch</code> on
@@ -326,13 +336,44 @@ processing on your behalf is not ours to do.</p>
 <div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="(a consent dialog is present and offers no decline option; it was left alone)">Copy</button></div><pre class="language-"><code>(a consent dialog is present and offers no decline option; it was left alone)</code></pre></div><p>The same applies when refusal is hidden behind a settings page: that path
 leaves the page you asked for, so it is named rather than followed. Call
 <code>browser_dismiss_consent</code> directly if a banner appears later in a flow.</p>
+<h3 id="error-pages">Error pages<a class="anchor" href="#error-pages" aria-label="Link to this section">#</a></h3>
+<p>An error page looks like any other page to a reader, so the tools that can land
+on one say when they have:</p>
+<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Loaded https://shop.example.com/gone
+Title: The Lamp Shop
+[HTTP 404 — the server says this is an error page]">Copy</button></div><pre class="language-"><code>Loaded https://shop.example.com/gone
+Title: The Lamp Shop
+[HTTP 404 — the server says this is an error page]</code></pre></div><p>Where the answer is 403, 429 or 503 and a bot wall is in the way, the line names
+the wall instead:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[HTTP 403 — a bot wall (Cloudflare) is in the way, not the page]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span>HTTP <span class="token number">403</span> — a bot wall (Cloudflare) is in the way<span class="token punctuation">,</span> not the page<span class="token punctuation">]</span></code></pre></div><p>What is on screen is then the wall, and the page behind it was never seen. We
+don&#39;t get past walls: the site has to allowlist our egress IP.</p>
+<p>That holds for a click or a form that led there, not only for
+<code>browser_navigate</code>. It is not a failed call: the page is open and can be read.
+An address that opens no page at all is one, with the reason:</p>
+<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="the page could not be opened: the server refused the connection (net::ERR_CONNECTION_REFUSED)">Copy</button></div><pre class="language-"><code>the page could not be opened: the server refused the connection (net::ERR_CONNECTION_REFUSED)</code></pre></div><p>For code, every tool that looked at a page returns its status in the result&#39;s
+<code>_meta</code>:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;_meta&quot;: { &quot;page&quot;: { &quot;httpStatus&quot;: 404, &quot;failed&quot;: false } } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"_meta"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"page"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"httpStatus"</span><span class="token operator">:</span> <span class="token number">404</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p><code>httpStatus</code> is the document&#39;s own, after redirects. <code>failed</code> means nothing
+answered, and <code>httpStatus</code> is then 0. <code>wall</code> names the bot wall in the way,
+such as <code>Cloudflare</code> or <code>DataDome</code>, and is absent when there is none.</p>
 <h3 id="multi-step-flows">Multi-step flows<a class="anchor" href="#multi-step-flows" aria-label="Link to this section">#</a></h3>
 <p>Anything that loads content asynchronously needs <code>browser_wait_for</code> between
 the action and the read — otherwise you are reading whatever happened to be
 on screen when the call landed. <code>browser_type</code> with <code>submit: true</code> tells you
-whether the page actually navigated and names the URL it reached; if it
-reports that nothing moved, the form most likely needs its submit button
-clicked instead.</p>
+whether the page navigated, and names the URL it reached. A search that a
+script answers without leaving the page is reported as having changed in
+place, and the call returns once its requests have been answered. Only if
+neither happened does it suggest clicking the submit button instead. A form
+with more than one field and no submit button is one of those: browsers do not
+send it on Enter.</p>
+<p>When you already know the steps, let the action do the waiting. <code>browser_click</code>,
+<code>browser_type</code>, <code>browser_press_key</code> and <code>browser_select_option</code> take a
+<code>timeoutMs</code>:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#next&quot;, &quot;timeoutMs&quot;: 10000 } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#next"</span><span class="token punctuation">,</span> <span class="token property">"timeoutMs"</span><span class="token operator">:</span> <span class="token number">10000</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p>It waits up to that long for the element to appear, be enabled and be uncovered,
+and acts as soon as it is. Afterwards it waits up to that long again for the
+requests the action set off, so the next call sees the result rather than the
+page as it was. Without <code>timeoutMs</code> the action happens at once, or fails at once.</p>
+<p>A click that opens another page is always waited for, up to 45 seconds: the
+browser cannot be asked anything until that page arrives.</p>
 <h2 id="how-sessions-work">How sessions work<a class="anchor" href="#how-sessions-work" aria-label="Link to this section">#</a></h2>
 <p><code>initialize</code> returns an <code>Mcp-Session-Id</code>. Send it on every subsequent
 request; the server ties it to one browser.</p>
@@ -360,7 +401,8 @@ them to handle.</p>
 <p>Two kinds, deliberately distinguished:</p>
 <ul>
 <li><strong>Protocol errors</strong> (JSON-RPC <code>error</code>) for unknown tools and malformed
-arguments — the call itself was invalid.</li>
+arguments — the call itself was invalid. <code>fetch</code>, <code>search</code> and <code>extract</code> are
+unknown tools unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>.</li>
 <li><strong>Execution failures</strong> (a result with <code>isError: true</code>) for everything
 else: no element matched the selector, quota exhausted, page wouldn&#39;t
 load. The model sees the message and can adapt, where a protocol error
@@ -386,8 +428,8 @@ every tool, click-through navigation, a deliberate bad selector, then
 teardown.</p>
 
     <nav class="pager">
-      <a class="prev" href="/docs/guide-integrations"><span>Previous</span>Integrations</a>
-      <span></span>
+      <a class="prev" href="/docs/errors"><span>Previous</span>Errors</a>
+      <a class="next" href="/docs/unlisted"><span>Next</span>Unlisted endpoints</a>
     </nav>
     <hr>
     <p class="foot">
@@ -403,6 +445,7 @@ teardown.</p>
     <a class="toc-2" href="#tools">Tools</a>
     <a class="toc-3" href="#landing-on-a-page-youve-never-seen">Landing on a page you've never seen</a>
     <a class="toc-3" href="#cookie-banners">Cookie banners</a>
+    <a class="toc-3" href="#error-pages">Error pages</a>
     <a class="toc-3" href="#multi-step-flows">Multi-step flows</a>
     <a class="toc-2" href="#how-sessions-work">How sessions work</a>
     <a class="toc-2" href="#errors">Errors</a>

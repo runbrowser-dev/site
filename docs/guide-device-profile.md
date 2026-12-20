@@ -54,24 +54,18 @@ as much as anything: your sessions aren't clustered with a stranger's, and one
 account behaving badly can't get an identity *you* depend on flagged. It's the
 fingerprint equivalent of not sharing an IP.
 
-## Locale that matches the exit
-
-When you select a [proxy country](/docs/guide-proxies), the browser's timezone
-and `Accept-Language` follow the exit IP. A connection leaving Germany while the
-clock says New York is exactly the kind of internal contradiction the rest of
-the profile works to avoid, so the locale moves with the address automatically.
-
 ## Where the honesty lives
 
 A coherent profile makes a real browser look like a real browser. It is not,
 and we don't market it as, a way around the things that are meant to stop you:
 
-- **A CAPTCHA still needs solving.** A challenge you're explicitly asked to
-  complete is a different problem from looking like a genuine browser. Solving
-  is bring-your-own solver key — see [CAPTCHAs](/docs/concepts#captchas).
+- **A CAPTCHA is not ours to answer.** A challenge you're explicitly asked to
+  complete is a different problem from looking like a genuine browser, and we
+  don't answer it for you.
 - **IP reputation is separate.** Many sites decide at the edge, on the address,
-  before any page script runs. That's a [proxy](/docs/guide-proxies) question,
-  not a profile one.
+  before any page script runs. No profile changes that: the site has to
+  allowlist our egress IP. A check that meets a bot wall fails and names it, so
+  you know which one to ask about.
 - **A site's terms still apply.** We provide per-session attribution and an
   operator kill switch precisely so the platform stays a good citizen; respect
   `robots.txt` and the terms of the sites you visit.
@@ -85,8 +79,7 @@ real:
 { "status": 403, "blocked": true, "blockProvider": "cloudflare", "body": "…" }
 ```
 
+> **Unlisted.** `/v1/fetch` and `/smart-scrape` answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). A check reports the same thing by failing and naming the wall.
+
 That's the point of the whole thing: a browser that behaves like a real one, and
 tells you the truth when a site pushes back.
-
-See also: [Proxies & geo-targeting](/docs/guide-proxies) for the address half of
-the problem, which is usually the half that actually decides access.

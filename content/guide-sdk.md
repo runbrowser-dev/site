@@ -1,5 +1,7 @@
 # SDKs
 
+> **Unlisted.** Every endpoint these clients call, apart from `/screenshot`, answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
+
 Typed clients for TypeScript and Python. Both are thin, both are optional, and
 neither hides the browser from you.
 
@@ -32,7 +34,7 @@ plainly:
 
 | | Does what | Which library |
 |---|---|---|
-| **Control** | Sessions, quotas, proxies, and the one-shot calls — screenshot, extract, unblock, crawl | **RunBrowser SDK** |
+| **Control** | Sessions, quotas, and the one-shot calls — screenshot, extract, crawl | **RunBrowser SDK** |
 | **Driving** | Clicking, typing, waiting, evaluating — everything inside a page | **Playwright** (or Puppeteer) |
 
 The SDK does **not** have `click()` or `type()`, and that is deliberate rather
@@ -109,19 +111,6 @@ honest test of whether a client is thin.
 
 ## What they're worth using for
 
-**Routing that lands in the right place.** `proxy`, `country` and `session` are
-query parameters server-side. Put them in a JSON body by hand and they are
-silently ignored — the request succeeds and simply doesn't use your proxy. The
-clients lift them into the query string for you.
-
-```ts tab=TypeScript
-await rb.screenshot({ url, proxy: 'residential', country: 'de' })
-```
-
-```python tab=Python
-rb.screenshot(url=url, proxy="residential", country="de")
-```
-
 **Sessions that stop billing.** A parked stable session keeps charging until it
 idles out. Both clients bind that to a scope:
 
@@ -179,7 +168,6 @@ reference too:
 | Client | Endpoint |
 |---|---|
 | `screenshot` `pdf` `content` `scrape` `function` | [REST shortcuts](/docs/api-reference#rest-shortcuts) |
-| `unblock` | [`POST /unblock`](/docs/api-reference#post-unblock-json) |
 | `map` `crawl` `download` | [Crawling](/docs/guide-crawling) |
 | `fetch` `extract` | [Primitives](/docs/api-reference#primitives) |
 | `sessions.*` | [Sessions](/docs/api-reference#sessions) |
@@ -210,6 +198,5 @@ RunBrowser("test-key", connect_url="http://127.0.0.1:8931", api_url="http://127.
 The TypeScript client needs Node 18+ and has no runtime dependencies. The
 Python client needs 3.9+ and uses only the standard library.
 
-See also: [Sessions](/docs/guide-sessions), [Getting through
-walls](/docs/guide-unblocking), and the
+See also: [Sessions](/docs/guide-sessions) and the
 [MCP server](/docs/mcp) if you're wiring an agent rather than writing code.
