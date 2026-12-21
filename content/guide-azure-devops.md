@@ -12,6 +12,10 @@ test plans you already have into checks.
     apiKey: '$(RUNBROWSER_API_KEY)'   # a secret variable, never inline
 ```
 
+Copy the suite id from the suite's header on the **Checks** page, and keep the
+key in a secret variable. Runs started with an API key are on Starter and up; on
+Free the step fails with `403 not_in_plan`.
+
 The step runs every check in the suite against the deployed site and fails the
 build if one does not hold. It is synchronous, so it takes as long as the
 slowest few checks and there is nothing to poll — a step that returned
@@ -21,8 +25,8 @@ Every check runs even after one fails. Stopping at the first would report one
 problem when there were four, and how bad it is is what you decide a rollback
 on.
 
-A page that changed and that nobody has approved fails the build too. The log
-says so, with a link to where somebody answers
+On Team and up, a page that changed and that nobody has approved fails the
+build too. The log says so, with a link to where somebody answers
 ["real bug, or fine?"](guide-checks.md#real-bug-or-fine):
 
 ```
@@ -31,9 +35,25 @@ says so, with a link to where somebody answers
 ```
 
 Say it is fine and re-run the step: it passes. Say it is a bug and it stays red
-until the site is fixed.
+until the site is fixed. On Starter the changed page counts as passed and the
+build goes on; the question is still asked in the portal.
+
+| Input | Default | |
+|---|---|---|
+| `suiteId` | | The suite to run |
+| `apiKey` | | A RunBrowser API key, from a secret variable |
+| `apiUrl` | `https://api.runbrowser.dev` | Only for a self-hosted deployment |
+| `failOnCheckFailure` | `true` | `false` reports the results without failing the build |
+
+The task has no tunnel input. To check a site only your network reaches, run
+[`runbrowser-tunnel`](guide-tunnel.md) on a machine inside it and name that
+tunnel on the checks.
 
 ## Import test plans
+
+> **Coming to the portal.** The import is built, but the screen under
+> **Settings** that connects a project has not shipped yet. This section
+> describes how the import works.
 
 Connect a project under **Settings → Azure DevOps** with a personal access
 token carrying **Test Management (read & write)** and **Work Items (read)**.
@@ -88,7 +108,8 @@ A case waiting for somebody to approve a changed page comes back as **Blocked**.
 
 ## Buying through Azure
 
-The offer can be bought through Azure Marketplace, which for most enterprises
-matters more than it sounds: marketplace-billed SaaS is MACC-eligible, so the
-purchase draws down an Azure commitment your organisation has already made
-rather than needing a new supplier and a new budget line.
+RunBrowser is being prepared for Azure Marketplace; the listing is not live
+yet. For most enterprises that matters more than it sounds: marketplace-billed
+SaaS is MACC-eligible, so the purchase draws down an Azure commitment your
+organisation has already made rather than needing a new supplier and a new
+budget line.

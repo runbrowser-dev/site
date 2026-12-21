@@ -180,12 +180,11 @@ Starter a heal counts as passed, since getting through a changed page is what
 self-healing is for, and the question is still asked: the GitHub Action
 reports it as a warning with the link instead of failing the build.
 
-**The pictures need artifact storage.** It is off unless
-`EXTRACT_ARTIFACTS_RETENTION_DAYS` is set (see the operator guide,
-`docs/deploy.md`). Without
-it you are still asked, with the steps but no pictures. A passing check is
-photographed once a day so there is a "before" to show, and pictures are deleted
-after the same number of days as every other artifact.
+**About the pictures.** A passing check is photographed once a day, so there is
+a "before" to show, and pictures are deleted after the same number of days as
+every other artifact. If you run the platform yourself, pictures need artifact
+storage (`EXTRACT_ARTIFACTS_RETENTION_DAYS`, in the operator guide); without it
+you are still asked, with the steps but no pictures.
 
 ## Writing a good task
 
@@ -197,8 +196,11 @@ steps.
 
 > Go to status.example.com and confirm every service shows "Operational".
 
-> Sign in at app.example.com with the credentials in the staging context, open
-> Billing, and confirm the plan shows "Pro" and a next invoice date.
+> Open app.example.com/billing and confirm the plan shows "Pro" and a next
+> invoice date.
+
+(That one [starts signed in](#logging-in), so its task begins where a signed-in
+person would.)
 
 **Bad:**
 
@@ -282,10 +284,6 @@ anything to look for:
 | ✗ | "Open the basket page" |
 | ✓ | "Open the basket and confirm the total is €98.44" |
 
-For exact control, the API takes an explicit checklist — see `expect` on
-[`POST /v1/agents/runs`](api-reference.md#post-v1agentsruns). A stated
-expectation always wins over a pinned one.
-
 ## Logging in
 
 Most of what is worth checking on a QA environment is behind a login, and a
@@ -352,9 +350,8 @@ One check saves into each context. Two roles, say an admin and a customer, want
 a context and a sign-in check each.
 
 **Signing in costs you no check.** A check that signs in is left out of your
-plan's [limit](#limits) while an active check starts from what it saves, so
-even the free plan's one check can start signed in. One that nothing starts from
-counts like any other. Its runs do count towards the month's runs, so run it as
+plan's [limit](#limits) while an active check starts from what it saves. One
+that nothing starts from counts like any other. Its runs do count towards the month's runs, so run it as
 often as the site's sign-ins need and no more: daily is about 30 runs a month.
 
 `PATCH /v1/checks/{checkId}` takes `contextId` (`""` to start signed out) and
@@ -473,8 +470,9 @@ allowance is where billing starts, not where the product stops:
 | Extra check run | €0.004 |
 | Extra re-derivation | €0.05 |
 
-Both are deliberately more than the plan works out at per run — moving up a
-tier is always cheaper than paying overage on the one below it. Re-derivations
+Both are deliberately more than any plan works out at per run, so once you
+regularly need the next tier's runs, moving up is cheaper than paying overage on
+the one below. Re-derivations
 cost more because they cost *us* more in kind: a run replays steps that are
 already known, a re-derivation runs a language model.
 

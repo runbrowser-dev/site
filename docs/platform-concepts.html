@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform concepts — runbrowser docs</title>
+<meta name="description" content="&gt; **Unlisted.** This page is about the browser platform under the checks: &gt; driving browsers yourself over CDP, sessions, the live viewer and &gt; browser-tim">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="docs-header">
+  <a class="logo" href="/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
+  <button id="search-open" class="search-trigger" type="button">
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+  </button>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
+</header>
+
+<div id="search-modal" class="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+    <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <span class="nav-title">Get started</span>
+    <div class="nav-links">
+        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
+        <a class="nav-link " href="/docs/concepts">Concepts</a>
+    </div>
+
+    <span class="nav-title nav-title-spaced">Guides</span>
+    <div class="nav-links">
+        <a class="nav-link " href="/docs/guide-checks">Checks</a>
+        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
+        <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
+        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
+        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
+        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
+    </div>
+
+    <details class="nav-group" >
+      <summary class="nav-title nav-title-spaced">API reference</summary>
+      <div class="nav-api">
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
+          
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
+          
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
+            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
+            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
+            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
+            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
+            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
+            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
+            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
+            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
+            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
+            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
+          
+        </div>
+      </div>
+    </details>
+
+    <span class="nav-title nav-title-spaced">Integrations</span>
+    <div class="nav-links">
+        <a class="nav-link " href="/docs/mcp">MCP server</a>
+    </div>
+
+    <details class="nav-group" open>
+      <summary class="nav-title nav-title-spaced">Unlisted</summary>
+      <div class="nav-links">
+        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
+        <a class="nav-link active" href="/docs/platform-concepts">Platform concepts</a>
+        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
+        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
+        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
+        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
+        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
+        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
+        <a class="nav-link " href="/docs/recipes">Recipes</a>
+      </div>
+    </details>
+
+    <span class="nav-title nav-title-spaced">More</span>
+    <div class="nav-links">
+        <a class="nav-link " href="/docs/errors">Errors</a>
+        <a class="nav-link" href="/#pricing">Pricing</a>
+        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+    </div>
+  </nav>
+  <main class="prose">
+    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Platform concepts</span></div>
+<h1 id="platform-concepts">Platform concepts</h1>
+<blockquote>
+<p><strong>Unlisted.</strong> This page is about the browser platform under the checks:
+driving browsers yourself over CDP, sessions, the live viewer and
+browser-time billing. A RunBrowser account gets <code>404</code> from all of it; it
+applies where a deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See
+<a href="/docs/unlisted">unlisted endpoints</a>. For how checks work, read
+<a href="/docs/concepts">Concepts</a>.</p>
+</blockquote>
+<h2 id="sessions">Sessions<a class="anchor" href="#sessions" aria-label="Link to this section">#</a></h2>
+<p>A session is one browser. It begins when you connect and ends when you
+disconnect; the container is then destroyed, never reused. Chromium state
+isn&#39;t safe to recycle between tenants, so every customer gets a browser
+that has never seen anyone else&#39;s traffic.</p>
+<p>We keep a few browsers pre-warmed, so a connect usually costs ~16ms rather
+than the ~350ms a cold spawn takes. Pre-warmed browsers are rotated out
+after 15 minutes so you never receive one that has been sitting idle for
+hours.</p>
+<h2 id="browser-time-billing">Browser-time billing<a class="anchor" href="#browser-time-billing" aria-label="Link to this section">#</a></h2>
+<p>You&#39;re billed for the seconds a browser exists, not for the number of
+sessions you open. Per-session duration is floored at 10 seconds.</p>
+<p>This is deliberate and it&#39;s the main thing that differs from
+session-count pricing. Under per-session billing, the cheapest thing you
+can do is cram work into fewer, longer sessions — which is the opposite of
+what makes a fleet efficient. Under browser-time, short focused sessions
+are cheap, and the incentive points the same way our capacity does.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Price</th>
+<th>Concurrent</th>
+<th>Browser hours/mo</th>
+<th>Max session</th>
+<th>/fetch</th>
+<th>/search</th>
+<th>/extract</th>
+<th>Autopilot runs</th>
+<th>Check runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Free</td>
+<td>€0</td>
+<td>3</td>
+<td>1</td>
+<td>15 min</td>
+<td>1,000</td>
+<td>100</td>
+<td>25</td>
+<td>3</td>
+<td>1,000</td>
+</tr>
+<tr>
+<td>Starter</td>
+<td>€49/mo</td>
+<td>5</td>
+<td>200</td>
+<td>60 min</td>
+<td>5,000</td>
+<td>1,000</td>
+<td>100</td>
+<td>20</td>
+<td>15,000</td>
+</tr>
+<tr>
+<td>Team</td>
+<td>€249/mo</td>
+<td>12</td>
+<td>1,200</td>
+<td>180 min</td>
+<td>25,000</td>
+<td>4,000</td>
+<td>600</td>
+<td>50</td>
+<td>100,000</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>€799/mo</td>
+<td>32</td>
+<td>6,500</td>
+<td>360 min</td>
+<td>100,000</td>
+<td>20,000</td>
+<td>3,000</td>
+<td>250</td>
+<td>500,000</td>
+</tr>
+</tbody></table>
+</div><p>Every paid plan is self-serve — sign up and start. <strong>Enterprise</strong>, from €2,000 a
+month, is a contract: custom allowances, an SLA and a DPA. Email
+<a href="mailto:sales@runbrowser.dev">sales@runbrowser.dev</a> and we will quote against
+what you intend to run.</p>
+<p>Browser time is metered <strong>while the session runs</strong>, not only when it ends, so
+your usage and your remaining allowance reflect what you are burning right
+now. A session that runs past your monthly allowance is stopped during the
+session rather than after you disconnect.</p>
+<p>Checks have their own allowances, which are what the plans are priced by: see
+<a href="/docs/concepts#plans-and-the-month">plans and the month</a>.</p>
+<p><a href="/docs/guide-autopilot">Autopilot</a> runs are counted monthly rather than daily.
+A run is a considered thing you do a few of, not a chat you hold, and a daily
+cap on a small number just means &quot;not today&quot; on the day you actually need it.</p>
+<p>Session recording is Team and up, because every recorded session writes frames
+to storage for the retention window and the two cheapest plans do not fund
+that. Everything else on this page is on every plan including the free one.</p>
+<blockquote>
+<p><strong>Unlisted.</strong> <code>/fetch</code>, <code>/search</code> and <code>/extract</code>, and their columns in the
+table above, apply only where the deployment runs with
+<code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
+<p><code>/search</code> returns up to 3 results per query on Free, 10 on Starter, and 20 on
+Team and Business. Search is the one primitive we buy rather than run — every
+query is a purchase from an upstream provider — which is why its allowances
+are smaller than <code>/fetch</code>, which runs on our own hardware and is priced
+accordingly. Ask for more results than your tier allows and you get your
+tier&#39;s maximum, not an error; the <code>X-RunBrowser-Max-Results</code> response header
+tells you what that was.</p>
+<p><code>/extract</code> has its own allowance because it costs twice — browser-time to
+render the page, plus LLM tokens to read it. The numbers are sized against
+worst-case content (a full 200k-char page); typical pages are a fraction of
+that, so real usage goes considerably further than the figure suggests.</p>
+<p>Concurrency is a ceiling, not a reservation, and the fleet has a hard cap
+underneath it — see <a href="#concurrency-and-queueing">Concurrency and queueing</a>
+for what that means when the box is busy.</p>
+<h2 id="concurrency-and-queueing">Concurrency and queueing<a class="anchor" href="#concurrency-and-queueing" aria-label="Link to this section">#</a></h2>
+<p>Two separate limits apply, and they mean different things.</p>
+<p><strong>Your tier&#39;s concurrency</strong> — Free 3, Starter 5, Team 12, Business 32 browsers,
+two more than its runs at once — is your own ceiling. At it, new requests <strong>wait</strong> for a slot rather than
+failing immediately: up to about 20 seconds, then a <code>429</code>. A burst of
+parallel jobs against a small tier usually resolves itself in a second or
+two, and that&#39;s a better experience than a wall of errors your retry
+logic has to absorb.</p>
+<p>If you&#39;re being queued regularly, that&#39;s a signal to move up a tier, and
+it&#39;s visible to us in metrics before you complain.</p>
+<p><strong>Fleet capacity</strong> is the whole box, shared by everyone. Tier ceilings are
+ceilings rather than reservations, so in principle the sum of what every
+customer may use exceeds what the hardware runs. When that actually
+happens you get a <code>503</code> with <code>Retry-After</code> after a short queue. It isn&#39;t
+your fault and it isn&#39;t your limit — it&#39;s ours, and it&#39;s deliberately a
+clean refusal: the alternative is spawning browsers past the box&#39;s memory
+and killing live sessions that were well inside their limits.</p>
+<p>Operationally the <code>503</code> is the signal to add capacity, and it&#39;s alarmed on
+our side (<code>agentbrowser_fleet_rejections_total</code>) rather than left for you
+to report.</p>
+<h2 id="stable-sessions">Stable sessions<a class="anchor" href="#stable-sessions" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
+<p>Normally the browser dies when you disconnect. A stable session doesn&#39;t:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">TypeScript</span><button class="copy" type="button" data-code="const res = await fetch(`https://connect.${domain}/v1/sessions`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ keepAlive: true, maxIdleSeconds: 600 }),
+});
+const { sessionId, connectUrl } = await res.json();
+
+const browser = await chromium.connectOverCDP(connectUrl);
+// ... log in, do work, disconnect ...
+// later, from a different process:
+const again = await chromium.connectOverCDP(connectUrl);">Copy</button></div><pre class="language-typescript"><code><span class="token keyword">const</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://connect.</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>domain<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/v1/sessions</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  method<span class="token operator">:</span> <span class="token string">'POST'</span><span class="token punctuation">,</span>
+  headers<span class="token operator">:</span> <span class="token punctuation">{</span> Authorization<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bearer </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>key<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token string-property property">'Content-Type'</span><span class="token operator">:</span> <span class="token string">'application/json'</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  body<span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span> keepAlive<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> maxIdleSeconds<span class="token operator">:</span> <span class="token number">600</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token punctuation">{</span> sessionId<span class="token punctuation">,</span> connectUrl <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> browser <span class="token operator">=</span> <span class="token keyword">await</span> chromium<span class="token punctuation">.</span><span class="token function">connectOverCDP</span><span class="token punctuation">(</span>connectUrl<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment">// ... log in, do work, disconnect ...</span>
+<span class="token comment">// later, from a different process:</span>
+<span class="token keyword">const</span> again <span class="token operator">=</span> <span class="token keyword">await</span> chromium<span class="token punctuation">.</span><span class="token function">connectOverCDP</span><span class="token punctuation">(</span>connectUrl<span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></div><p>Everything survives: cookies, localStorage, in-memory SPA state, open
+tabs, in-flight requests, scroll position. We park the container rather
+than snapshotting state, which is why the coverage is total instead of
+&quot;cookies and localStorage&quot;.</p>
+<p><strong>The meter runs while it&#39;s parked.</strong> You&#39;re holding a browser; nobody
+else can use it. Close it when you&#39;re done:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">TypeScript</span><button class="copy" type="button" data-code="await fetch(`https://connect.${domain}/v1/sessions/${sessionId}/close`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${key}` },
+});">Copy</button></div><pre class="language-typescript"><code><span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://connect.</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>domain<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/v1/sessions/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>sessionId<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/close</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  method<span class="token operator">:</span> <span class="token string">'POST'</span><span class="token punctuation">,</span>
+  headers<span class="token operator">:</span> <span class="token punctuation">{</span> Authorization<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bearer </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>key<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></div><p>Two ceilings apply, whichever comes first: idle timeout (default 10 min)
+and total session duration (per tier, above).</p>
+<p>Parked sessions <strong>survive a gateway restart</strong>, including a redeploy. The
+browser container keeps running while the gateway is down and is adopted
+back on startup, so a reattach afterwards returns the same browser with
+its page state intact — not a fresh one.</p>
+<p>The clocks keep running while we&#39;re down. A session whose idle timeout or
+maximum duration elapses during a restart is expired, not resumable: a
+redeploy doesn&#39;t quietly extend anything you&#39;re being billed for.</p>
+<p><strong>What doesn&#39;t survive:</strong> a restart of the <em>machine</em>. Containers die with
+the host, so a reboot or host failure loses parked sessions. Reattaching
+then returns &quot;not found&quot;, and that&#39;s the case worth writing a retry for.</p>
+<h2 id="live-viewer">Live viewer<a class="anchor" href="#live-viewer" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Minting a viewer link answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
+<p>Watch a session in real time, or hand someone a link:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">TypeScript</span><button class="copy" type="button" data-code="const res = await fetch(`https://connect.${domain}/v1/sessions/${id}/viewer-token`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ ttlSeconds: 3600 }),
+});
+const { webUrl } = await res.json();   // signed, expiring, no API key inside">Copy</button></div><pre class="language-typescript"><code><span class="token keyword">const</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://connect.</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>domain<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/v1/sessions/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>id<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/viewer-token</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  method<span class="token operator">:</span> <span class="token string">'POST'</span><span class="token punctuation">,</span>
+  headers<span class="token operator">:</span> <span class="token punctuation">{</span> Authorization<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bearer </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>key<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token string-property property">'Content-Type'</span><span class="token operator">:</span> <span class="token string">'application/json'</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  body<span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span> ttlSeconds<span class="token operator">:</span> <span class="token number">3600</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token punctuation">{</span> webUrl <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment">// signed, expiring, no API key inside</span></code></pre></div><p>The URL is HMAC-signed and expires (1h default, 24h max). Anyone holding
+it can watch until then — no bearer token rides in the URL, so it&#39;s safe
+to paste into a ticket. The page is built to be iframed: no chrome, no
+controls, <code>?fit=cover|fill|contain</code> for sizing, <code>?debug=1</code> for a
+diagnostic pill, and <code>postMessage</code> events to the parent frame.</p>
+<p>Read-only in v1. Mouse and keyboard back through CDP is a v1.5 feature
+waiting on someone asking for it.</p>
+<h2 id="session-recording">Session recording<a class="anchor" href="#session-recording" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</blockquote>
+<p>The live viewer answers &quot;what is it doing&quot;; a recording answers &quot;what did it
+do&quot; — for the run that failed at 3am with nobody watching.</p>
+<p>Ask for it at session create:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;keepAlive&quot;: true, &quot;record&quot;: true }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"keepAlive"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"record"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><p>or <code>?record=true</code> on a direct connect URL. The whole session is captured as
+frames and kept for the retention window, and
+<a href="/docs/api-reference#get-v1sessionsidrecording"><code>GET /v1/sessions/{id}/recording</code></a>
+hands back a replay once the session has ended.</p>
+<p>A very long session hits a capture size cap before it hits the end. When that
+happens the recording is marked <code>truncated</code> and capture stops, rather than the
+session being cut short — the run matters more than the record of it. Capture
+also thins itself out as it approaches the cap, so what you get back is the
+whole session at a lower frame rate rather than the first third at full rate
+and then nothing.</p>
+<p>Team and up, because every recorded session writes frames to storage for the
+whole retention window — a real per-session cost the two cheapest plans do not
+fund. A Free or Starter key asking for <code>record: true</code> gets a <code>403</code> at session
+create rather than a session that quietly is not recorded.</p>
+<h2 id="device-profile">Device profile<a class="anchor" href="#device-profile" aria-label="Link to this section">#</a></h2>
+<p>More spoofing is not better, and we learned that the expensive way. An early
+attempt at a fingerprint injector — hundreds of lines cycling dozens of
+profiles — measured <em>worse</em> against real targets, not better: every extra
+value we forced was one more thing that could disagree with the others, and
+disagreement is exactly what a detector looks for.</p>
+<p>So the philosophy inverted. What ships is a <strong>coherent</strong> device profile — one
+consistent identity where every signal agrees with every other: user agent,
+<code>navigator.platform</code>, the client-hint HTTP headers, the GPU string, the fonts,
+and the Web Worker realms most setups forget. A browser that contradicts itself
+is more conspicuous than a plain one, not less. The profile is seeded per
+session, so no two customers share a fingerprint, and stable within a session,
+because real hardware doesn&#39;t change between two reads a millisecond apart.</p>
+<p>We run a weekly access-regression check against a panel of real,
+bot-protected sites so we notice if that stops holding before a customer does.</p>
+<p>The full picture — what&#39;s covered, and honestly what a coherent profile can&#39;t
+do — is in <a href="/docs/guide-device-profile">Device profiles</a>. If a target still
+blocks you, more JavaScript won&#39;t help: the site has to allowlist our egress
+IP. A check that meets a bot wall names it in its failure.</p>
+<p>Where browsers run is in <a href="/docs/concepts#regions">Concepts</a>.</p>
+
+    <nav class="pager">
+      <a class="prev" href="/docs/unlisted"><span>Previous</span>Unlisted endpoints</a>
+      <a class="next" href="/docs/guide-sessions"><span>Next</span>Sessions &amp; stable sessions</a>
+    </nav>
+    <hr>
+    <p class="foot">
+      Something wrong, missing, or just annoying here?
+      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Platform%20concepts">Tell us</a> —
+      we'd rather fix it than have you work around it.
+    </p>
+    <p class="updated">Last updated 2026-12-21</p>
+  </main>
+  <aside class="toc">
+    <span class="toc-title">On this page</span>
+    <a class="toc-2" href="#sessions">Sessions</a>
+    <a class="toc-2" href="#browser-time-billing">Browser-time billing</a>
+    <a class="toc-2" href="#concurrency-and-queueing">Concurrency and queueing</a>
+    <a class="toc-2" href="#stable-sessions">Stable sessions</a>
+    <a class="toc-2" href="#live-viewer">Live viewer</a>
+    <a class="toc-2" href="#session-recording">Session recording</a>
+    <a class="toc-2" href="#device-profile">Device profile</a>
+  </aside>
+</div>
+<script src="/assets/docs.js" defer></script>
+</body>
+</html>

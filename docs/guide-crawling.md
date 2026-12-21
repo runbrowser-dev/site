@@ -14,7 +14,7 @@ back blocked, empty, or client-rendered. It tells you which path it took.
 
 ```bash tab=cURL
 curl -X POST https://connect.runbrowser.dev/smart-scrape \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "url": "https://example.com", "format": "markdown-full" }'
 ```
@@ -39,7 +39,7 @@ them separately so you can tell a 40,000-URL sitemap from forty footer links.
 
 ```bash tab=cURL
 curl -X POST https://connect.runbrowser.dev/map \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "url": "https://example.com", "limit": 500 }'
 ```
@@ -59,7 +59,7 @@ you why it stopped.
 
 ```bash tab=cURL
 curl -X POST https://connect.runbrowser.dev/crawl \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "url": "https://example.com", "maxPages": 20, "maxDepth": 2 }'
 ```
@@ -83,7 +83,7 @@ ending the run.
 A typical pipeline: `/map` to find the pages, then `/v1/extract` on each to get
 structured data, or `/crawl` when the link graph matters more than the sitemap.
 
-See also: [Structured extraction](/docs/guide-extract) to type the results, and
-the reference for [`/smart-scrape`](/docs/api-reference#post-smart-scrape-json),
-[`/map`](/docs/api-reference#post-map-json) and
-[`/crawl`](/docs/api-reference#post-crawl-json).
+See also: [Structured extraction](guide-extract.md) to type the results, and
+the reference for [`/smart-scrape`](api-reference.md#post-smart-scrape-json),
+[`/map`](api-reference.md#post-map-json) and
+[`/crawl`](api-reference.md#post-crawl-json).

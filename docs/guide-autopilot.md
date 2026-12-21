@@ -11,7 +11,7 @@ you can verify rather than one you have to trust.
 
 ## Running one
 
-Open **Autopilot** in the [dashboard](https://runbrowser.dev/dashboard),
+Open **Autopilot** in the [dashboard](https://app.runbrowser.dev/dashboard),
 describe the task, and watch the browser work through it in the viewer beside
 the transcript. That is the whole thing; there is nothing to install and no
 key to make first.
@@ -67,15 +67,14 @@ collapses them sends you looking in the wrong place.
 
 A run answers a question once. A **check** asks it on a schedule.
 
-When a run does what you wanted, make it a [check](guide-checks.md): we keep
-the steps it worked out and the assertions it made, and repeat them every N
-minutes. No model is involved after that — the journey is already known — so a
-check costs browser time rather than tokens, which is why the run allowances
-are small and the check allowances are not.
+When a run does what you wanted, make a [check](guide-checks.md) with the same
+task. The check works its own steps out on its first run, then repeats them
+every N minutes with no model involved, so a check costs browser-seconds rather
+than tokens. That is why autopilot allowances are small and check allowances are
+not.
 
-Every run also keeps its transcript, and on plans with
-[recording](concepts.md#session-recording) a frame-by-frame replay of the
-browser.
+Every run also keeps its transcript, and on Team and up a frame-by-frame
+recording of the browser.
 
 ## What it costs
 
@@ -84,11 +83,8 @@ Team, 250 on Business. Monthly rather than daily on purpose — a run is a
 considered thing you do a few of, not a chat you hold, and a daily cap on a
 small number just means "not today" on the day you actually need it.
 
-Token spend is bounded underneath by the same per-org ceiling `/extract` uses,
-so an unusually long run cannot outrun its count and land you with a surprise.
-
-The browser it drives is an ordinary session, billed as browser time like any
-other.
+Token spend is also held under a per-organisation ceiling, so an unusually
+long run cannot outrun its count and land you with a surprise.
 
 ## Where it struggles
 

@@ -17,7 +17,7 @@ The most common real job, and the one where the naive version quietly burns
 money: signing in on every run costs a fresh login every time, and some sites
 start challenging you for it.
 
-Sign in once into a [stable session](/docs/guide-sessions), then reconnect to
+Sign in once into a [stable session](guide-sessions.md), then reconnect to
 that same browser for as many runs as you need.
 
 ```ts tab=TypeScript
@@ -99,7 +99,7 @@ each time instead — it's cheaper.
 ## Turn a whole site into typed data
 
 Two steps: find the pages, then extract each one against a schema. Don't crawl
-when a sitemap will do — [`/map`](/docs/guide-crawling) reads the sitemap *and*
+when a sitemap will do — [`/map`](guide-crawling.md) reads the sitemap *and*
 the on-page links, and tells you which gave what.
 
 ```ts tab=TypeScript
@@ -179,7 +179,7 @@ model tokens, so it draws on a separate allowance — batch it, cache the
 results, and don't re-extract pages that haven't changed.
 
 **When the link graph matters more than the sitemap** — docs sites, wikis,
-anything without a sitemap — use [`/crawl`](/docs/guide-crawling) instead, and
+anything without a sitemap — use [`/crawl`](guide-crawling.md) instead, and
 always read `stoppedBecause`. A short result with `stoppedBecause: "maxPages"`
 is a truncated crawl, not a small site.
 
@@ -232,7 +232,7 @@ def check(url: str, last_hash: str | None):
 > of that and leaves the content a human would notice changing.
 
 **If the page needs JavaScript**, swap `fetch` for
-[`/smart-scrape`](/docs/guide-crawling), which tries plain HTTP first and only
+[`/smart-scrape`](guide-crawling.md), which tries plain HTTP first and only
 pays for a browser when the cheap path comes back thin or blocked. It reports
 which path it took in `method`, so you can see what you're spending on.
 
@@ -323,7 +323,7 @@ const tools = getRunBrowserTools()
 
 The tools report failures in terms a model can act on, such as *"the account
 is out of quota, do not retry"*. An agent told the truth changes plan; one told
-`403` retries until it runs out of steps. See [Integrations](/docs/guide-integrations).
+`403` retries until it runs out of steps. See [Integrations](guide-integrations.md).
 
 ---
 
@@ -337,9 +337,9 @@ console.log('watch:', await session.viewerUrl(900))   // signed, expiring, no ke
 ```
 
 Safe to paste into a ticket or a Slack thread — the URL carries a signature,
-not your API key. See [the live viewer](/docs/guide-viewer).
+not your API key. See [the live viewer](guide-viewer.md).
 
 ---
 
-See also: [Sessions](/docs/guide-sessions) · [Crawling](/docs/guide-crawling) ·
-[Errors](/docs/errors)
+See also: [Sessions](guide-sessions.md) · [Crawling](guide-crawling.md) ·
+[Errors](errors.md)

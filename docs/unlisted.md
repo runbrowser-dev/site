@@ -28,10 +28,10 @@ The guides linked below still describe how each one works, for that case.
 
 | Route | Documented in |
 |---|---|
-| `POST /v1/sessions`, `GET /v1/sessions` | [Sessions](api-reference.md#sessions), [the sessions guide](guide-sessions.md), [stable sessions](concepts.md#stable-sessions) |
-| `GET /v1/sessions/{id}/recording` | [Recording](api-reference.md#get-v1sessionsidrecording), [session recording](concepts.md#session-recording) |
+| `POST /v1/sessions`, `GET /v1/sessions` | [Sessions](api-reference.md#sessions), [the sessions guide](guide-sessions.md), [stable sessions](platform-concepts.md#stable-sessions) |
+| `GET /v1/sessions/{id}/recording` | [Recording](api-reference.md#get-v1sessionsidrecording), [session recording](platform-concepts.md#session-recording) |
 | `POST /v1/sessions/{id}/close` | [Close](api-reference.md#post-v1sessionsidclose) |
-| `POST /v1/sessions/{id}/viewer-token` | [Viewer token](api-reference.md#post-v1sessionsidviewer-token), [the live viewer](guide-viewer.md), [live viewer](concepts.md#live-viewer) |
+| `POST /v1/sessions/{id}/viewer-token` | [Viewer token](api-reference.md#post-v1sessionsidviewer-token), [the live viewer](guide-viewer.md), [live viewer](platform-concepts.md#live-viewer) |
 
 A live viewer link is minted from a session, so watching a browser you drive
 yourself goes with them.
@@ -78,7 +78,7 @@ yours:
 import { chromium } from 'playwright';
 
 const browser = await chromium.connectOverCDP(
-  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
+  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_API_KEY}`,
 );
 const page = await browser.newPage();
 await page.goto('https://example.com');
@@ -92,7 +92,7 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
     browser = p.chromium.connect_over_cdp(
-        f"wss://connect.runbrowser.dev?token={os.environ['RUNBROWSER_TOKEN']}"
+        f"wss://connect.runbrowser.dev?token={os.environ['RUNBROWSER_API_KEY']}"
     )
     page = browser.new_page()
     page.goto("https://example.com")
@@ -106,7 +106,7 @@ Puppeteer is the same idea:
 import puppeteer from 'puppeteer-core';
 
 const browser = await puppeteer.connect({
-  browserWSEndpoint: `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
+  browserWSEndpoint: `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_API_KEY}`,
 });
 ```
 
@@ -122,5 +122,5 @@ session id rather than a credential, so it needs your key appended.
 provisioned to the moment it is released, so one browser driven for an hour
 costs the same as sixty one-minute scripts. The meter stops when your CDP
 connection closes, unless you asked for a
-[stable session](concepts.md#stable-sessions): that keeps the browser parked and
+[stable session](platform-concepts.md#stable-sessions): that keeps the browser parked and
 keeps billing until it is closed or idles out.

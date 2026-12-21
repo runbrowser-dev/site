@@ -17,7 +17,7 @@ differs from running locally: the endpoint.
 import { chromium } from 'playwright'
 
 const browser = await chromium.connectOverCDP(
-  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_TOKEN}`,
+  `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_API_KEY}`,
 )
 const page = await browser.newPage()
 await page.goto('https://example.com')
@@ -31,7 +31,7 @@ import os
 
 with sync_playwright() as p:
     browser = p.chromium.connect_over_cdp(
-        f"wss://connect.runbrowser.dev?token={os.environ['RUNBROWSER_TOKEN']}"
+        f"wss://connect.runbrowser.dev?token={os.environ['RUNBROWSER_API_KEY']}"
     )
     page = browser.new_page()
     page.goto("https://example.com")
@@ -40,7 +40,7 @@ with sync_playwright() as p:
 ```
 
 You're billed for the wall-clock time the browser is alive, per second, floored
-at 10 seconds. Closing the browser stops the meter — see [Billing](/docs/concepts#browser-time-billing).
+at 10 seconds. Closing the browser stops the meter — see [Billing](platform-concepts.md#browser-time-billing).
 
 ## A stable session
 
@@ -52,7 +52,7 @@ id instead of opening a fresh browser.
 const res = await fetch('https://connect.runbrowser.dev/v1/sessions', {
   method: 'POST',
   headers: {
-    Authorization: `Bearer ${process.env.RUNBROWSER_TOKEN}`,
+    Authorization: `Bearer ${process.env.RUNBROWSER_API_KEY}`,
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({ keepAlive: true, maxIdleSeconds: 600 }),
@@ -85,11 +85,11 @@ Note the two `connectUrl` shapes, because they authenticate differently:
 `connectUrl` identifies the machine holding that browser, and a browser cannot
 move between machines. Rebuilding the URL from the id against a generic
 hostname can reach a machine that isn't holding it, which answers
-[`421`](/docs/errors#connecting-a-browser) and names the host you actually
+[`421`](errors.md#connecting-a-browser) and names the host you actually
 want. Storing `connectUrl` alongside `sessionId` avoids the round trip
 entirely.
 
-The [SDK](/docs/guide-sdk) hands you a URL that already works in both cases, so
+The [SDK](guide-sdk.md) hands you a URL that already works in both cases, so
 this distinction never reaches your code.
 
 **Reuse the existing page; don't call `newPage()`.** The example above takes
@@ -107,7 +107,7 @@ that's already there survives.
 | Our own redeploys of the platform | |
 
 A reattach to a session that has since been reclaimed returns
-[`404`](/docs/errors) — the case worth writing a retry around.
+[`404`](errors.md) — the case worth writing a retry around.
 
 ## Keeping the meter honest
 
@@ -119,7 +119,7 @@ Sessions panel lists everything running so you can close what you forgot.
 // Close a stable session explicitly when you're done with it.
 await fetch(`https://connect.runbrowser.dev/v1/sessions/${sessionId}/close`, {
   method: 'POST',
-  headers: { Authorization: `Bearer ${process.env.RUNBROWSER_TOKEN}` },
+  headers: { Authorization: `Bearer ${process.env.RUNBROWSER_API_KEY}` },
 })
 ```
 
@@ -131,5 +131,5 @@ await fetch(`https://connect.runbrowser.dev/v1/sessions/${sessionId}/close`, {
   and reusing the logged-in browser across several calls beats re-authenticating
   every time.
 
-See also: [the live viewer](/docs/guide-viewer) to watch a session run, and the
-[API reference](/docs/api-reference#sessions) for every session field.
+See also: [the live viewer](guide-viewer.md) to watch a session run, and the
+[API reference](api-reference.md#sessions) for every session field.

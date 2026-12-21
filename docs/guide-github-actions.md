@@ -2,6 +2,10 @@
 
 Run your checks after every deploy, and fail the job when one does not hold.
 
+> **Not published yet.** `runbrowser/run-checks` is not on the GitHub
+> Marketplace yet, so `uses:` will not find it. Until it is, make the call
+> yourself: see [without the action](#without-the-action).
+
 ```yaml
 jobs:
   deploy:
