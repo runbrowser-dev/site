@@ -386,6 +386,15 @@ the header changes there is nothing left to re-derive from.</p>
 <p>Name the thing that must be true. &quot;Confirm the total is €98.44&quot; gives the check
 something to assert; &quot;check the basket page&quot; does not, and a check with no
 assertions can only ever detect a page that fails to load.</p>
+<p><strong>Dialogs</strong> the site opens (an alert, a confirm box, a prompt) are answered
+OK, as a person who clicked meant it. To answer one with Cancel, say so in the
+task:</p>
+<blockquote>
+<p>Open the order at shop.example.com/orders/7, click Delete, cancel the
+confirmation, and confirm the order still shows &quot;Paid&quot;.</p>
+</blockquote>
+<p>The step that sets off that confirmation then answers Cancel on every run, and
+the check&#39;s page shows it as &quot;answers Cancel&quot;.</p>
 <p><strong>Addresses</strong> can be written with or without <code>https://</code>, and with a port:
 <code>qa.example.com:4599/checkout</code> is opened as it reads. Without a scheme, a
 public name gets <code>https://</code>, and <code>localhost</code>, an IP address or a private name
@@ -776,9 +785,6 @@ indistinguishable from having no alerts at all.</p>
 <ul>
 <li><strong>No branching.</strong> A check is one linear journey. Something with a decision in
 it wants two checks.</li>
-<li><strong>Dialogs are answered OK.</strong> An alert, a confirm box or a prompt the site
-opens is answered as a person who clicked meant it: OK, the same on every
-replay. A journey that has to press Cancel can&#39;t be written yet.</li>
 <li><strong>No CAPTCHAs.</strong> Same as everywhere else — we name the wall rather than
 pretending it isn&#39;t there, and the site has to
 <a href="#letting-our-browsers-in">allowlist our egress IP</a>.</li>
