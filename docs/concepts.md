@@ -36,8 +36,8 @@ check. It asks "does the page still say what it said when this passed?", not
 
 A **run** is one check opening its pages once, whether its schedule, a suite
 run, the portal or CI started it. After the first, every run is a **replay**:
-the stored steps, with no language model, so it costs browser-seconds instead
-of tokens.
+the stored steps, with no language model, so it costs a browser for a few
+seconds instead of tokens.
 
 A replay waits for the page: for an element to appear and be usable, for what
 a click set off, and for a value to settle. Nothing is judged on a page that
@@ -175,6 +175,9 @@ an SLA and a DPA. Email [sales@runbrowser.dev](mailto:sales@runbrowser.dev).
 - **Runs from CI** means starting a check or a suite with an API key. On Free,
   checks run on their schedule and from the portal, and an API key that starts
   one gets `403 not_in_plan`.
+- **A check's browser time is not counted.** The run is what you pay for,
+  however long its browser stays open. Browser time is only counted for
+  browsers you drive yourself, over [MCP](mcp.md) or `/screenshot`.
 
 Full limits and what counts against them are in
 [limits](guide-checks.md#limits).

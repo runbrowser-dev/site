@@ -190,8 +190,8 @@ check. It asks &quot;does the page still say what it said when this passed?&quot
 <h2 id="runs">Runs<a class="anchor" href="#runs" aria-label="Link to this section">#</a></h2>
 <p>A <strong>run</strong> is one check opening its pages once, whether its schedule, a suite
 run, the portal or CI started it. After the first, every run is a <strong>replay</strong>:
-the stored steps, with no language model, so it costs browser-seconds instead
-of tokens.</p>
+the stored steps, with no language model, so it costs a browser for a few
+seconds instead of tokens.</p>
 <p>A replay waits for the page: for an element to appear and be usable, for what
 a click set off, and for a value to settle. Nothing is judged on a page that
 is still loading. See <a href="/docs/guide-checks#a-slow-page-is-not-a-broken-one">a slow page is not a broken one</a>.</p>
@@ -404,6 +404,9 @@ pause until the 1st. See <a href="/docs/guide-checks#going-over">going over</a>.
 <li><strong>Runs from CI</strong> means starting a check or a suite with an API key. On Free,
 checks run on their schedule and from the portal, and an API key that starts
 one gets <code>403 not_in_plan</code>.</li>
+<li><strong>A check&#39;s browser time is not counted.</strong> The run is what you pay for,
+however long its browser stays open. Browser time is only counted for
+browsers you drive yourself, over <a href="/docs/mcp">MCP</a> or <code>/screenshot</code>.</li>
 </ul>
 <p>Full limits and what counts against them are in
 <a href="/docs/guide-checks#limits">limits</a>.</p>

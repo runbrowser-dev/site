@@ -69,8 +69,8 @@ A run answers a question once. A **check** asks it on a schedule.
 
 When a run does what you wanted, make a [check](guide-checks.md) with the same
 task. The check works its own steps out on its first run, then repeats them
-every N minutes with no model involved, so a check costs browser-seconds rather
-than tokens. That is why autopilot allowances are small and check allowances are
+every N minutes with no model involved, so a check run costs a few seconds of
+browser rather than tokens. That is why autopilot allowances are small and check allowances are
 not.
 
 Every run also keeps its transcript, and on Team and up a frame-by-frame
