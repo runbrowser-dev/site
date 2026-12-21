@@ -45,6 +45,7 @@ const NAV = [
   ['errors', 'Errors'],
   ['mcp', 'MCP server'],
   ['unlisted', 'Unlisted endpoints'],
+  ['platform-concepts', 'Platform concepts'],
   ['guide-sessions', 'Sessions & stable sessions'],
   ['guide-viewer', 'The live viewer'],
   ['guide-extract', 'Structured extraction'],
@@ -69,6 +70,7 @@ const GUIDES = [
 // run the platform themselves with RUNBROWSER_SURFACE=full.
 const UNLISTED = [
   ['unlisted', 'Unlisted endpoints'],
+  ['platform-concepts', 'Platform concepts'],
   ['guide-sessions', 'Sessions & stable sessions'],
   ['guide-viewer', 'The live viewer'],
   ['guide-extract', 'Structured extraction'],
@@ -372,10 +374,6 @@ function sidebarHtml(currentSlug) {
       </div>
     </details>
 
-    <span class="nav-title nav-title-spaced">Migrating</span>
-    <div class="nav-links">
-    </div>
-
     <span class="nav-title nav-title-spaced">More</span>
     <div class="nav-links">
         ${link('errors', 'Errors')}
@@ -477,9 +475,10 @@ for (const file of files) {
   const title = titleMatch ? titleMatch[1] : slug
   const html = rewriteLinks(render(md))
 
-  // One index entry per section, so a hit lands on the right heading rather
-  // than the top of a 300-line page.
-  md.split(/^##\s+/m).forEach((sec, i) => {
+  // One index entry per section and sub-section, so a hit lands on the right
+  // heading rather than the top of a 300-line page. Sub-sections count too:
+  // the API reference and the errors page keep most of their detail under ###.
+  md.split(/^#{2,3}\s+/m).forEach((sec, i) => {
     const secTitle = i === 0 ? title : sec.split('\n')[0].trim()
     const bodyText = sec
       .replace(/```[\s\S]*?```/g, ' ')
@@ -542,6 +541,7 @@ const SNIPPET = `curl -X POST https://api.runbrowser.dev/v1/checks \\
 
 const cards = [
   ['quickstart', 'Quickstart', 'From an API key to a check that fails your build, in five calls.'],
+  ['concepts', 'Concepts', 'Runs, re-derivations, suites, sign-ins, tunnels and plans, on one page.'],
   ['guide-checks', 'Checks', 'How a check is worked out once, replayed without a model, and repaired when the page moves.'],
   ['guide-github-actions', 'GitHub Actions', 'Run a suite after every deploy and fail the job when a check breaks.'],
   ['guide-azure-devops', 'Azure DevOps', 'The same in a pipeline, and the test plans you already have turned into checks.'],
@@ -595,10 +595,11 @@ writeFileSync(join(OUT, 'search-index.json'), JSON.stringify(searchIndex))
 // of URLs tells a model nothing about which page to open, so it opens several.
 const BLURB = {
   quickstart: 'From an API key to a check, a suite run and a build step that fails when the check does.',
-  concepts: 'Sessions, the session lifecycle, billing granularity, stable sessions, recording, stealth and the live viewer.',
-  'api-reference': 'Every endpoint: the CDP WebSocket, sessions, autopilot runs, browser contexts, fetch, search and extract, with request and response shapes.',
+  concepts: 'How checks work on one page: tasks, learning, runs and their statuses, re-derivations and approvals, suites, sign-ins, tunnels, the egress IP, plans and the month.',
+  'platform-concepts': 'The browser platform under the checks (unlisted): sessions, browser-time billing, concurrency, stable sessions, the viewer and recording.',
+  'api-reference': 'Every endpoint: checks, suites, browser contexts, tunnels, autopilot runs and MCP, then the unlisted platform routes, with request and response shapes.',
   errors: 'Every status code and error code the API returns, with cause, fix, and whether it is worth retrying.',
-  mcp: 'The hosted MCP server: browser tools for Claude, Cursor and other MCP clients.',
+  mcp: 'The hosted MCP server: browser_* tools for Claude, Cursor and other MCP clients, including dialogs, cookie banners and tunnels.',
   'guide-autopilot': 'Describe a task in plain language: what comes back, how to turn it into a pass/fail check, and where it struggles.',
   'guide-azure-devops': 'Run checks from an Azure pipeline, and turn existing Test Plans into checks — including what cannot be automated and why.',
   'guide-checks': 'Scheduled browser journeys that heal themselves when a site is rebuilt and report when it actually breaks.',
@@ -612,12 +613,12 @@ const full = []
 const llms = [
   '# runbrowser',
   '',
-  '> Scheduled browser checks: describe in one sentence what your site should do, and a real',
-  '> browser proves it on a schedule. The journey is worked out once by a language model and',
-  '> repeated without one, so runs are deterministic and cheap. A check re-derives itself when',
-  '> the markup moves, and reports — without adapting — when the page still works and the answer',
-  '> changed. Underneath is hosted Chromium drivable over plain CDP with Playwright or Puppeteer.',
-  '> Hosted entirely in the EU.',
+  '> Self-healing browser checks: describe in one sentence what your site should do, and a real',
+  '> Chrome proves it on a schedule and after every deploy (GitHub Action, Azure DevOps task or one',
+  '> API call). The journey is worked out once by a language model and replayed without one, so',
+  '> runs are deterministic and cheap. When the markup moves, a check finds a new way through and',
+  '> asks a person "real bug, or fine?" before trusting it; when the page says something else, it',
+  '> fails. Private QA environments are reached through a small tunnel agent. Hosted in the EU.',
   '',
   '## Getting started',
   '',
