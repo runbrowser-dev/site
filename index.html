@@ -681,10 +681,10 @@
       <div class="sec-head"><span class="idx">03</span><h2>after every deploy</h2></div>
       <div class="ci-grid">
         <div class="codewrap">
-          <div class="code-top"><span class="file">.github/workflows/deploy.yml</span><span class="ep">runbrowser/run-checks</span></div>
+          <div class="code-top"><span class="file">.github/workflows/deploy.yml</span><span class="ep">runbrowser-dev/run-checks</span></div>
 <pre><span class="c"># … the steps that deploy to staging …</span>
 - <span class="s">name</span>: Run browser checks
-  <span class="s">uses</span>: runbrowser/run-checks@v0
+  <span class="s">uses</span>: runbrowser-dev/run-checks@v0
   <span class="s">with</span>:
     <span class="s">suite-id</span>: <span class="k">00000000-0000-0000-0000-000000000000</span>
     <span class="s">api-key</span>: ${{ secrets.RUNBROWSER_API_KEY }}</pre>

@@ -164,7 +164,7 @@
 <h1 id="github-actions">GitHub Actions</h1>
 <p>Run your checks after every deploy, and fail the job when one does not hold.</p>
 <blockquote>
-<p><strong>Not published yet.</strong> <code>runbrowser/run-checks</code> is not on the GitHub
+<p><strong>Not published yet.</strong> <code>runbrowser-dev/run-checks</code> is not on the GitHub
 Marketplace yet, so <code>uses:</code> will not find it. Until it is, make the call
 yourself: see <a href="#without-the-action">without the action</a>.</p>
 </blockquote>
@@ -174,7 +174,7 @@ yourself: see <a href="#without-the-action">without the action</a>.</p>
     steps:
       # … the steps that deploy your site …
       - name: Run browser checks
-        uses: runbrowser/run-checks@v0
+        uses: runbrowser-dev/run-checks@v0
         with:
           suite-id: 00000000-0000-0000-0000-000000000000
           api-key: ${{ secrets.RUNBROWSER_API_KEY }}   # a secret, never inline">Copy</button></div><pre class="language-yaml"><code>jobs:
@@ -183,7 +183,7 @@ yourself: see <a href="#without-the-action">without the action</a>.</p>
     steps:
       # … the steps that deploy your site …
       - name: Run browser checks
-        uses: runbrowser/run-checks@v0
+        uses: runbrowser-dev/run-checks@v0
         with:
           suite-id: 00000000-0000-0000-0000-000000000000
           api-key: ${{ secrets.RUNBROWSER_API_KEY }}   # a secret, never inline</code></pre></div><p>Copy the suite id from the suite&#39;s header on the <strong>Checks</strong> page. Create the key under
@@ -289,14 +289,14 @@ runner can open. With <code>start-tunnel: true</code> the step starts a
 from there:</p>
 <div class="code-block"><div class="code-bar"><span class="code-lang">yaml</span><button class="copy" type="button" data-code="- run: npm start &amp;          # the app, on localhost:3000
 - name: Run browser checks
-  uses: runbrowser/run-checks@v0
+  uses: runbrowser-dev/run-checks@v0
   with:
     suite-id: 00000000-0000-0000-0000-000000000000
     api-key: ${{ secrets.RUNBROWSER_API_KEY }}
     start-tunnel: true
     tunnel-allow: localhost:3000">Copy</button></div><pre class="language-yaml"><code>- run: npm start &amp;          # the app, on localhost:3000
 - name: Run browser checks
-  uses: runbrowser/run-checks@v0
+  uses: runbrowser-dev/run-checks@v0
   with:
     suite-id: 00000000-0000-0000-0000-000000000000
     api-key: ${{ secrets.RUNBROWSER_API_KEY }}

@@ -2,7 +2,7 @@
 
 Run your checks after every deploy, and fail the job when one does not hold.
 
-> **Not published yet.** `runbrowser/run-checks` is not on the GitHub
+> **Not published yet.** `runbrowser-dev/run-checks` is not on the GitHub
 > Marketplace yet, so `uses:` will not find it. Until it is, make the call
 > yourself: see [without the action](#without-the-action).
 
@@ -13,7 +13,7 @@ jobs:
     steps:
       # … the steps that deploy your site …
       - name: Run browser checks
-        uses: runbrowser/run-checks@v0
+        uses: runbrowser-dev/run-checks@v0
         with:
           suite-id: 00000000-0000-0000-0000-000000000000
           api-key: ${{ secrets.RUNBROWSER_API_KEY }}   # a secret, never inline
@@ -91,7 +91,7 @@ from there:
 ```yaml
 - run: npm start &          # the app, on localhost:3000
 - name: Run browser checks
-  uses: runbrowser/run-checks@v0
+  uses: runbrowser-dev/run-checks@v0
   with:
     suite-id: 00000000-0000-0000-0000-000000000000
     api-key: ${{ secrets.RUNBROWSER_API_KEY }}
