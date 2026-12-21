@@ -406,7 +406,8 @@ content.
 
 What a plan includes for checks is in
 [the checks guide](guide-checks.md#limits). Their runs and re-derivations are
-counted over the last 30 days, rolling.
+counted by month, and reset at 00:00 UTC on the 1st. A run refused for the
+allowance says the date it starts again.
 
 | Code | Status | Cause | What to do |
 |---|---|---|---|
@@ -422,7 +423,7 @@ an invitation holds its seat until it is accepted, revoked or expires.
 
 ### Browser sessions
 
-Every monthly allowance below resets at the **UTC** month boundary. Not your
+Every monthly allowance below also resets at the **UTC** month boundary. Not your
 timezone, not your billing date.
 
 | Limit | Behaviour at the limit |

@@ -1145,7 +1145,8 @@ content.</p>
 <h3 id="checks">Checks<a class="anchor" href="#checks" aria-label="Link to this section">#</a></h3>
 <p>What a plan includes for checks is in
 <a href="/docs/guide-checks#limits">the checks guide</a>. Their runs and re-derivations are
-counted over the last 30 days, rolling.</p>
+counted by month, and reset at 00:00 UTC on the 1st. A run refused for the
+allowance says the date it starts again.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1179,7 +1180,7 @@ signed in, a tunnel) records an <code>error</code> saying which, and pauses itse
 <p>Inviting someone past the plan&#39;s seats is a <code>403</code> that says how many it has;
 an invitation holds its seat until it is accepted, revoked or expires.</p>
 <h3 id="browser-sessions">Browser sessions<a class="anchor" href="#browser-sessions" aria-label="Link to this section">#</a></h3>
-<p>Every monthly allowance below resets at the <strong>UTC</strong> month boundary. Not your
+<p>Every monthly allowance below also resets at the <strong>UTC</strong> month boundary. Not your
 timezone, not your billing date.</p>
 <div class="table-wrap"><table>
 <thead>

@@ -572,14 +572,14 @@ schedule — the next tick picks it up from the database.</p>
 <td>Unlimited</td>
 </tr>
 <tr>
-<td>Runs</td>
+<td>Runs a month</td>
 <td>1,000</td>
 <td>15,000</td>
 <td>100,000</td>
 <td>500,000</td>
 </tr>
 <tr>
-<td>Re-derivations</td>
+<td>Re-derivations a month</td>
 <td>25</td>
 <td>200</td>
 <td>1,000</td>
@@ -635,9 +635,8 @@ schedule — the next tick picks it up from the database.</p>
 <td>Unlimited</td>
 </tr>
 </tbody></table>
-</div><p>Runs and re-derivations are counted over <strong>the last 30 days</strong>, rolling, not per
-calendar month: a busy week stops counting thirty days later, whenever in the
-month it was. <strong>Runs from CI</strong> means starting a check or a suite with an API
+</div><p>Runs and re-derivations are counted by calendar month: <strong>the allowance resets
+at 00:00 UTC on the 1st</strong>, which is also when a paid plan bills. <strong>Runs from CI</strong> means starting a check or a suite with an API
 key, which is what the <a href="/docs/guide-github-actions">GitHub Action</a> and the Azure DevOps
 task do; on Free, checks run on their schedule and from the portal, and an API
 key that starts one gets <code>403 not_in_plan</code>. A run is one check opening its
@@ -654,8 +653,8 @@ for the next tick rather than queueing them. <strong>People</strong> counts memb
 invitations not yet answered, so an invitation holds its seat until it is
 accepted, revoked or expires.</p>
 <p>The runs are a pool. Twenty-five hourly checks on Free use 1,000 runs in under
-two days, and then pause; the same checks daily use 750 in thirty days. On
-Starter, a check every 15 minutes is 2,880 runs in thirty days.</p>
+two days, and then pause until the 1st; the same checks daily use about 750 a
+month. On Starter, a check every 15 minutes is about 2,900 runs a month.</p>
 <p><strong>Re-derivations are capped separately</strong> because they are the only expensive
 part. A run replays steps that are already known; re-deriving runs a language
 model, which is around a hundred times the price. A real suite never meets

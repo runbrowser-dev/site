@@ -47,8 +47,8 @@ hundreds. The allowance is a pool, spent however your schedules and CI spend it.
 | | Free | Starter | Team | Business |
 |---|---|---|---|---|
 | Checks | 25 | 250 | unlimited | unlimited |
-| Runs, last 30 days | 1,000 | 15,000 | 100,000 | 500,000 |
-| Re-derivations, last 30 days | 25 | 200 | 1,000 | 5,000 |
+| Runs/mo | 1,000 | 15,000 | 100,000 | 500,000 |
+| Re-derivations/mo | 25 | 200 | 1,000 | 5,000 |
 | Runs at once | 1 | 3 | 10 | 30 |
 | Fastest schedule | hourly | 15 min | 5 min | 5 min |
 | Runs from CI | — | ✓ | ✓ | ✓ |
@@ -57,8 +57,8 @@ hundreds. The allowance is a pool, spent however your schedules and CI spend it.
 | Tunnel to private sites | — | — | — | ✓ |
 | People | 1 | 3 | 10 | unlimited |
 
-Check runs and re-derivations are counted over a rolling 30 days, not the
-calendar month the browser allowances use. Keeping run history for longer on
+Check runs and re-derivations, like every other allowance, reset at 00:00 UTC
+on the 1st of the month, which is also when a paid plan bills. Keeping run history for longer on
 bigger plans (7 days on Free, up to a year on Business) is coming; today every
 plan keeps the same.
 

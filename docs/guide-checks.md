@@ -406,8 +406,8 @@ schedule — the next tick picks it up from the database.
 | | Free | Starter | Team | Business |
 |---|---|---|---|---|
 | Checks | 25 | 250 | Unlimited | Unlimited |
-| Runs | 1,000 | 15,000 | 100,000 | 500,000 |
-| Re-derivations | 25 | 200 | 1,000 | 5,000 |
+| Runs a month | 1,000 | 15,000 | 100,000 | 500,000 |
+| Re-derivations a month | 25 | 200 | 1,000 | 5,000 |
 | Runs at once | 1 | 3 | 10 | 30 |
 | Fastest schedule | hourly | 15 min | 5 min | 5 min |
 | Runs from CI | — | ✓ | ✓ | ✓ |
@@ -416,9 +416,8 @@ schedule — the next tick picks it up from the database.
 | Tunnel to private sites | — | — | — | ✓ |
 | People | 1 | 3 | 10 | Unlimited |
 
-Runs and re-derivations are counted over **the last 30 days**, rolling, not per
-calendar month: a busy week stops counting thirty days later, whenever in the
-month it was. **Runs from CI** means starting a check or a suite with an API
+Runs and re-derivations are counted by calendar month: **the allowance resets
+at 00:00 UTC on the 1st**, which is also when a paid plan bills. **Runs from CI** means starting a check or a suite with an API
 key, which is what the [GitHub Action](guide-github-actions.md) and the Azure DevOps
 task do; on Free, checks run on their schedule and from the portal, and an API
 key that starts one gets `403 not_in_plan`. A run is one check opening its
@@ -438,8 +437,8 @@ invitations not yet answered, so an invitation holds its seat until it is
 accepted, revoked or expires.
 
 The runs are a pool. Twenty-five hourly checks on Free use 1,000 runs in under
-two days, and then pause; the same checks daily use 750 in thirty days. On
-Starter, a check every 15 minutes is 2,880 runs in thirty days.
+two days, and then pause until the 1st; the same checks daily use about 750 a
+month. On Starter, a check every 15 minutes is about 2,900 runs a month.
 
 **Re-derivations are capped separately** because they are the only expensive
 part. A run replays steps that are already known; re-deriving runs a language
