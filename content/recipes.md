@@ -237,7 +237,7 @@ pays for a browser when the cheap path comes back thin or blocked. It reports
 which path it took in `method`, so you can see what you're spending on.
 
 **Cost:** `/v1/fetch` draws on a monthly call allowance and uses **no
-browser-time at all**. Hourly checks on a hundred pages is well inside Hobby.
+browser-time at all**. Fetching half a dozen pages hourly fits inside Starter.
 
 ---
 

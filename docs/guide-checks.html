@@ -313,6 +313,7 @@ job has just started: run <a href="/docs/guide-tunnel"><code>runbrowser-tunnel</
 that can open it, and name that tunnel on the check (<strong>Opens the site from</strong> in
 the portal, <code>&quot;tunnel&quot;</code> in the API). Every page of the check then opens from
 there, and the steps are the same whichever way it opens the site.</p>
+<p>Tunnels are on the Business plan. Below it, naming one is a <code>403 not_in_plan</code>.</p>
 <h2 id="real-bug-or-fine">Real bug, or fine?<a class="anchor" href="#real-bug-or-fine" aria-label="Link to this section">#</a></h2>
 <p>When a step stops working, the cause is either a redesign or a bug. A checkout
 button that moved into a menu and a checkout button that vanished while some
@@ -353,6 +354,11 @@ in a way that looks different from the original, press <strong>It&#39;s fixed, b
 different now</strong> and the next run works the journey out afresh and asks again.</p>
 <p>Answering takes a signed-in person. There is no API for it on purpose: a
 pipeline that could approve its own heals would be one that heals silently.</p>
+<p><strong>Making a pull request wait for the answer is on Team and up.</strong> There, a
+healed check fails its suite until somebody says it is fine. On Free and
+Starter a heal counts as passed, since getting through a changed page is what
+self-healing is for, and the question is still asked: the GitHub Action
+reports it as a warning with the link instead of failing the build.</p>
 <p><strong>The pictures need artifact storage.</strong> It is off unless
 <code>EXTRACT_ARTIFACTS_RETENTION_DAYS</code> is set (see the operator guide,
 <code>docs/deploy.md</code>). Without
@@ -446,7 +452,8 @@ expectation always wins over a pinned one.</p>
 <h2 id="logging-in">Logging in<a class="anchor" href="#logging-in" aria-label="Link to this section">#</a></h2>
 <p>Most of what is worth checking on a QA environment is behind a login, and a
 check&#39;s browser starts with no cookies. So one check signs in and saves the
-sign-in, and the others start from it.</p>
+sign-in, and the others start from it. Checks that start signed in are on
+Starter and up.</p>
 <p>In the portal, name one under <strong>Checks → Saved sign-ins</strong>, then pick it on the
 new-check form: &quot;signs in and saves to qa-admin&quot; for the check that signs in,
 &quot;starts signed in as qa-admin&quot; for the rest. The panel shows whether anything
@@ -534,9 +541,12 @@ someone&#39;s phone. Give the test account none, or let your QA environment skip
 it for that account.</li>
 </ul>
 <h2 id="scheduling">Scheduling<a class="anchor" href="#scheduling" aria-label="Link to this section">#</a></h2>
-<p><code>intervalMinutes</code> is floored at 5, on a check or a suite. Below that a run has
-not finished before the next is due, and it spends its whole allowance
-overlapping with itself.</p>
+<p><code>intervalMinutes</code> is floored at your plan&#39;s fastest schedule, on a check or a
+suite: hourly on Free, every 15 minutes on Starter, every 5 on Team and
+Business. Asking for less is a <code>400 schedule_too_frequent</code> that says the
+fastest. A schedule set before a downgrade is kept, but the check runs no
+sooner than the new plan allows. Nothing runs more often than every 5 minutes:
+below that a run has not finished before the next is due.</p>
 <p>A check in a suite takes the suite&#39;s cadence; changing the suite&#39;s moves every
 member with it. Otherwise the number on the group would be a promise some of
 its checks did not keep.</p>
@@ -549,41 +559,103 @@ schedule — the next tick picks it up from the database.</p>
 <tr>
 <th></th>
 <th>Free</th>
-<th>Hobby</th>
-<th>Pro</th>
-<th>Scale</th>
+<th>Starter</th>
+<th>Team</th>
+<th>Business</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Checks</td>
-<td>1</td>
-<td>5</td>
-<td>20</td>
-<td>75</td>
+<td>25</td>
+<td>250</td>
+<td>Unlimited</td>
+<td>Unlimited</td>
 </tr>
 <tr>
-<td>Runs/mo</td>
-<td>750</td>
-<td>4,000</td>
+<td>Runs</td>
+<td>1,000</td>
 <td>15,000</td>
-<td>55,000</td>
+<td>100,000</td>
+<td>500,000</td>
 </tr>
 <tr>
-<td>Re-derivations/mo</td>
+<td>Re-derivations</td>
+<td>25</td>
+<td>200</td>
+<td>1,000</td>
+<td>5,000</td>
+</tr>
+<tr>
+<td>Runs at once</td>
+<td>1</td>
+<td>3</td>
 <td>10</td>
-<td>60</td>
-<td>400</td>
-<td>2,000</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Fastest schedule</td>
+<td>hourly</td>
+<td>15 min</td>
+<td>5 min</td>
+<td>5 min</td>
+</tr>
+<tr>
+<td>Runs from CI</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Checks that start signed in</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>A pull request waits for approve-the-fix</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Tunnel to private sites</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>People</td>
+<td>1</td>
+<td>3</td>
+<td>10</td>
+<td>Unlimited</td>
 </tr>
 </tbody></table>
-</div><p>A check that <a href="#logging-in">signs in</a> for others is not counted in the first row.
+</div><p>Runs and re-derivations are counted over <strong>the last 30 days</strong>, rolling, not per
+calendar month: a busy week stops counting thirty days later, whenever in the
+month it was. <strong>Runs from CI</strong> means starting a check or a suite with an API
+key, which is what the <a href="/docs/guide-github-actions">GitHub Action</a> and the Azure DevOps
+task do; on Free, checks run on their schedule and from the portal, and an API
+key that starts one gets <code>403 not_in_plan</code>. A run is one check opening its
+pages once, whether the schedule, a suite run or the portal started it.</p>
+<p>A check that <a href="#logging-in">signs in</a> for others is not counted in the first row.
 A check you pause gives its place up; one that
 <a href="#a-check-that-paused-itself-still-counts">paused itself</a> keeps it, because it
 comes back on its own when it passes. Switching a check back on, and importing
 from Azure DevOps, stop at the limit like creating one does.</p>
-<p>Runs are sized so every check your tier allows can run <strong>hourly</strong> — 730 a month
-each — and the allowance is a pool, so five checks every fifteen minutes costs
-the same as twenty hourly ones.</p>
+<p><strong>Runs at once</strong> are a plan&#39;s checks running together, however they were
+started. A suite on Starter runs three of its checks at a time; past that a
+run waits its turn, and the scheduler leaves a busy organisation&#39;s due checks
+for the next tick rather than queueing them. <strong>People</strong> counts members and
+invitations not yet answered, so an invitation holds its seat until it is
+accepted, revoked or expires.</p>
+<p>The runs are a pool. Twenty-five hourly checks on Free use 1,000 runs in under
+two days, and then pause; the same checks daily use 750 in thirty days. On
+Starter, a check every 15 minutes is 2,880 runs in thirty days.</p>
 <p><strong>Re-derivations are capped separately</strong> because they are the only expensive
 part. A run replays steps that are already known; re-deriving runs a language
 model, which is around a hundred times the price. A real suite never meets
@@ -591,6 +663,9 @@ these numbers. Past the cap, a drifting check reports the drift and keeps its
 existing steps rather than paying to work them out again — which is also the
 honest answer, because something re-deriving that often is being rebuilt faster
 than any check can track it.</p>
+<p>If a downgrade leaves a check asking for something the new plan does not have,
+such as starting signed in or a tunnel, its next run says so and the check
+pauses itself rather than spending a run on the same refusal every hour.</p>
 <h2 id="going-over">Going over<a class="anchor" href="#going-over" aria-label="Link to this section">#</a></h2>
 <p><strong>Your checks do not stop when the allowance runs out.</strong> Monitoring that goes
 quiet when you grow goes quiet exactly when you need it, so on a paid plan the
@@ -604,7 +679,7 @@ allowance is where billing starts, not where the product stops:</p>
 </thead>
 <tbody><tr>
 <td>Extra check run</td>
-<td>€0.01</td>
+<td>€0.004</td>
 </tr>
 <tr>
 <td>Extra re-derivation</td>
@@ -621,12 +696,12 @@ overage is refused entirely — your checks pause at the allowance and the bill
 is fixed to the cent, which is the right answer if you need to predict it. A
 suite run fails while they are paused, because nothing was checked.</p>
 <p><code>GET /v1/checks/usage</code> shows where you are:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;plan&quot;: &quot;Pro&quot;, &quot;runsUsed&quot;: 15500, &quot;runsIncluded&quot;: 15000,
-  &quot;healsUsed&quot;: 410, &quot;healsIncluded&quot;: 400,
-  &quot;overageMicros&quot;: 5500000, &quot;overageCapMicros&quot;: 99000000, &quot;overageBilled&quot;: true }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"plan"</span><span class="token operator">:</span> <span class="token string">"Pro"</span><span class="token punctuation">,</span> <span class="token property">"runsUsed"</span><span class="token operator">:</span> <span class="token number">15500</span><span class="token punctuation">,</span> <span class="token property">"runsIncluded"</span><span class="token operator">:</span> <span class="token number">15000</span><span class="token punctuation">,</span>
-  <span class="token property">"healsUsed"</span><span class="token operator">:</span> <span class="token number">410</span><span class="token punctuation">,</span> <span class="token property">"healsIncluded"</span><span class="token operator">:</span> <span class="token number">400</span><span class="token punctuation">,</span>
-  <span class="token property">"overageMicros"</span><span class="token operator">:</span> <span class="token number">5500000</span><span class="token punctuation">,</span> <span class="token property">"overageCapMicros"</span><span class="token operator">:</span> <span class="token number">99000000</span><span class="token punctuation">,</span> <span class="token property">"overageBilled"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><p>Amounts are micro-EUR — €5.50 of overage against a €99.00 ceiling. Cents cannot
-represent a €0.01 charge without rounding a real one to nothing.</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;plan&quot;: &quot;Starter&quot;, &quot;runsUsed&quot;: 15500, &quot;runsIncluded&quot;: 15000,
+  &quot;healsUsed&quot;: 210, &quot;healsIncluded&quot;: 200,
+  &quot;overageMicros&quot;: 2500000, &quot;overageCapMicros&quot;: 49000000, &quot;overageBilled&quot;: true }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"plan"</span><span class="token operator">:</span> <span class="token string">"Starter"</span><span class="token punctuation">,</span> <span class="token property">"runsUsed"</span><span class="token operator">:</span> <span class="token number">15500</span><span class="token punctuation">,</span> <span class="token property">"runsIncluded"</span><span class="token operator">:</span> <span class="token number">15000</span><span class="token punctuation">,</span>
+  <span class="token property">"healsUsed"</span><span class="token operator">:</span> <span class="token number">210</span><span class="token punctuation">,</span> <span class="token property">"healsIncluded"</span><span class="token operator">:</span> <span class="token number">200</span><span class="token punctuation">,</span>
+  <span class="token property">"overageMicros"</span><span class="token operator">:</span> <span class="token number">2500000</span><span class="token punctuation">,</span> <span class="token property">"overageCapMicros"</span><span class="token operator">:</span> <span class="token number">49000000</span><span class="token punctuation">,</span> <span class="token property">"overageBilled"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><p>Amounts are micro-EUR — €2.50 of overage against a €49.00 ceiling. Cents cannot
+represent a €0.004 charge without rounding a real one to nothing.</p>
 <p>The free plan has nothing to bill against, so there the allowance is still a
 wall: checks pause, and the check is fine — the month is not.</p>
 <h2 id="suites-and-running-them-after-a-deploy">Suites, and running them after a deploy<a class="anchor" href="#suites-and-running-them-after-a-deploy" aria-label="Link to this section">#</a></h2>
@@ -638,9 +713,11 @@ that belong together almost always wants a single frequency, and saying it once
 on the group is the version somebody can read — &quot;Checkout, every 15 minutes,
 seven checks&quot; answers what runs when in one line. A check outside any suite
 keeps its own, because it has no group to inherit from.</p>
-<p>Then you can run the whole group at once and get a single result. Only <code>passed</code>
-counts as passed: a page that changed and that nobody has approved fails the run,
-and so does a check that left no result.</p>
+<p>Then you can run the whole group at once and get a single result. On Team and
+up only <code>passed</code> counts as passed: a page that changed and that nobody has
+approved fails the run. Below Team a <code>healed</code> check counts as passed too, and
+the result says so with <code>&quot;fixesNeedApproval&quot;: false</code>. Either way a check that
+left no result fails it.</p>
 <div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Checkout · 6 passed · 1 failed of 7 · 86%
   ✓ Basket accepts a product
   ✓ Basket shows the right total
@@ -718,7 +795,7 @@ pretending it isn&#39;t there, and the site has to
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Checks">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-12-20</p>
+    <p class="updated">Last updated 2026-12-21</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

@@ -11,7 +11,8 @@ the site. It connects out to RunBrowser and holds that connection. A check
 that names the tunnel opens every page through it, so the site sees the
 request come from that machine, as if a person there had opened it in a
 browser. The browser still runs on RunBrowser; only its connections to the
-site go through yours.
+site go through yours. Tunnels are on the Business plan: below it, the
+program stops when it connects and says so.
 
 ```bash
 curl -fsSL https://connect.runbrowser.dev/tunnel/agent/linux-amd64 -o runbrowser-tunnel

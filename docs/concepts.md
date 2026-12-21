@@ -25,32 +25,42 @@ are cheap, and the incentive points the same way our capacity does.
 
 | Tier | Price | Concurrent | Browser hours/mo | Max session | /fetch | /search | /extract | Autopilot runs | Check runs |
 |---|---|---|---|---|---|---|---|---|---|
-| Free | €0 | 3 | 1 | 15 min | 1,000 | 100 | 25 | 3 | 750 |
-| Hobby | €19/mo | 10 | 200 | 60 min | 5,000 | 1,000 | 100 | 20 | 4,000 |
-| Pro | €99/mo | 25 | 1,200 | 180 min | 25,000 | 4,000 | 600 | 50 | 15,000 |
-| Scale | Contact us | 50 | 6,500 | 360 min | 100,000 | 20,000 | 3,000 | 250 | 55,000 |
+| Free | €0 | 3 | 1 | 15 min | 1,000 | 100 | 25 | 3 | 1,000 |
+| Starter | €49/mo | 5 | 200 | 60 min | 5,000 | 1,000 | 100 | 20 | 15,000 |
+| Team | €249/mo | 12 | 1,200 | 180 min | 25,000 | 4,000 | 600 | 50 | 100,000 |
+| Business | €799/mo | 32 | 6,500 | 360 min | 100,000 | 20,000 | 3,000 | 250 | 500,000 |
 
-Free, Hobby and Pro are self-serve — sign up and start. Scale is priced
-per deal, because at 50 concurrent browsers it is a conversation about
-capacity rather than a checkout: we size hardware to it before we sell it.
-Email [sales@runbrowser.dev](mailto:sales@runbrowser.dev) and we will quote
-against what you actually intend to run.
+Every paid plan is self-serve — sign up and start. **Enterprise**, from €2,000 a
+month, is a contract: custom allowances, an SLA and a DPA. Email
+[sales@runbrowser.dev](mailto:sales@runbrowser.dev) and we will quote against
+what you intend to run.
 
 Browser time is metered **while the session runs**, not only when it ends, so
 your usage and your remaining allowance reflect what you are burning right
 now. A session that runs past your monthly allowance is stopped during the
 session rather than after you disconnect.
 
-**Check runs are the number that matters.** The allowance is sized by one
-rule: *every check your tier allows can run hourly* — 730 runs a month each.
-It is a pool, so spend it differently if you like: five checks every fifteen
-minutes costs the same as twenty hourly ones.
+**Check runs are the number that matters**, and plans are priced by them, not by
+how many checks you have: a check is one test case, and a real suite has
+hundreds. The allowance is a pool, spent however your schedules and CI spend it.
 
-| | Free | Hobby | Pro | Scale |
+| | Free | Starter | Team | Business |
 |---|---|---|---|---|
-| Checks | 1 | 5 | 20 | 75 |
-| Runs/mo | 750 | 4,000 | 15,000 | 55,000 |
-| Re-derivations/mo | 10 | 60 | 400 | 2,000 |
+| Checks | 25 | 250 | unlimited | unlimited |
+| Runs, last 30 days | 1,000 | 15,000 | 100,000 | 500,000 |
+| Re-derivations, last 30 days | 25 | 200 | 1,000 | 5,000 |
+| Runs at once | 1 | 3 | 10 | 30 |
+| Fastest schedule | hourly | 15 min | 5 min | 5 min |
+| Runs from CI | — | ✓ | ✓ | ✓ |
+| Checks that start signed in | — | ✓ | ✓ | ✓ |
+| Approve-the-fix in PRs | — | — | ✓ | ✓ |
+| Tunnel to private sites | — | — | — | ✓ |
+| People | 1 | 3 | 10 | unlimited |
+
+Check runs and re-derivations are counted over a rolling 30 days, not the
+calendar month the browser allowances use. Keeping run history for longer on
+bigger plans (7 days on Free, up to a year on Business) is coming; today every
+plan keeps the same.
 
 Runs are cheap to give because a run has no language model in it: it replays
 steps that are already known, costing browser-seconds rather than tokens.
@@ -58,27 +68,24 @@ steps that are already known, costing browser-seconds rather than tokens.
 **Re-derivations are the exception, and they are capped.** When a site is
 rebuilt under a check, working the journey out again runs a model — around a
 hundred times the cost of the run it replaces. A normal suite never comes near
-these numbers. A check that re-derives twenty times in a month is not drifting;
-it is pointed at something being rebuilt continuously, and we would rather say
-so than quietly keep paying for it. Past the cap a drifting check reports the
-drift instead of repairing itself.
+these numbers. Past the cap a drifting check reports the drift instead of
+repairing itself.
 
 [Autopilot](guide-autopilot.md) runs are counted monthly rather than daily.
 A run is a considered thing you do a few of, not a chat you hold, and a daily
 cap on a small number just means "not today" on the day you actually need it.
 
-Session recording is the one capability tied to a tier rather than sized by an
-allowance: it is Pro and up, because every recorded session writes frames
-to storage for the retention window and the €0 and €19 plans do not fund that.
-Everything else — stealth, stable sessions, the live viewer, autopilot — is on
-every plan including the free one.
+Session recording is Team and up, because every recorded session writes frames
+to storage for the retention window and the two cheapest plans do not fund
+that. Everything else — stealth, stable sessions, the live viewer, autopilot —
+is on every plan including the free one.
 
 > **Unlisted.** `/fetch`, `/search` and `/extract`, and their columns in the
 > table above, apply only where the deployment runs with
 > `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
-`/search` returns up to 3 results per query on Free, 10 on Hobby, and 20 on
-Pro and Scale. Search is the one primitive we buy rather than run — every
+`/search` returns up to 3 results per query on Free, 10 on Starter, and 20 on
+Team and Business. Search is the one primitive we buy rather than run — every
 query is a purchase from an upstream provider — which is why its allowances
 are smaller than `/fetch`, which runs on our own hardware and is priced
 accordingly. Ask for more results than your tier allows and you get your
@@ -98,8 +105,8 @@ for what that means when the box is busy.
 
 Two separate limits apply, and they mean different things.
 
-**Your tier's concurrency** — Free 3, Hobby 10, Pro 25, Scale 50 — is
-your own ceiling. At it, new requests **wait** for a slot rather than
+**Your tier's concurrency** — Free 3, Starter 5, Team 12, Business 32 browsers,
+two more than its runs at once — is your own ceiling. At it, new requests **wait** for a slot rather than
 failing immediately: up to about 20 seconds, then a `429`. A burst of
 parallel jobs against a small tier usually resolves itself in a second or
 two, and that's a better experience than a wall of errors your retry
@@ -220,10 +227,9 @@ also thins itself out as it approaches the cap, so what you get back is the
 whole session at a lower frame rate rather than the first third at full rate
 and then nothing.
 
-Pro and up. It is the one capability tied to a tier rather than sized by
-an allowance, because every recorded session writes frames to storage for the
-whole retention window — a real per-session cost the €0 and €19 plans do not
-fund. A Free or Hobby key asking for `record: true` gets a `403` at session
+Team and up, because every recorded session writes frames to storage for the
+whole retention window — a real per-session cost the two cheapest plans do not
+fund. A Free or Starter key asking for `record: true` gets a `403` at session
 create rather than a session that quietly is not recorded.
 
 ## Device profile
