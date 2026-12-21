@@ -16,6 +16,7 @@ import { execSync } from 'node:child_process'
 const PUBLIC_DOCS = [
   'quickstart.md',
   'concepts.md',
+  'platform-concepts.md',
   'guide-autopilot.md',
   'guide-checks.md',
   'guide-github-actions.md',

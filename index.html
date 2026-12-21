@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RunBrowser — the tests you never wrote, running every hour</title>
-<meta name="description" content="Describe what your site should do in a sentence. We work out how once, run it on a schedule on real Chrome, repair it when your UI changes, and only tell you when something actually broke. EU-hosted. Free tier, no card.">
+<meta name="description" content="Describe what your site should do in a sentence. We work out how once on real Chrome, replay it on a schedule and after every deploy with no model in the loop, and ask you before trusting a page that changed. EU-hosted. Free tier, no card.">
 <meta property="og:title" content="RunBrowser — the tests you never wrote, running every hour">
-<meta property="og:description" content="Describe what your site should do in a sentence. We work out how once, run it on a schedule on real Chrome, repair it when your UI changes, and only tell you when something actually broke. EU-hosted. Free tier, no card.">
+<meta property="og:description" content="Describe what your site should do in a sentence. We work out how once on real Chrome, replay it on a schedule and after every deploy with no model in the loop, and ask you before trusting a page that changed. EU-hosted. Free tier, no card.">
 <meta property="og:url" content="https://runbrowser.dev">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#08090b">
@@ -170,69 +170,6 @@
   .hero-note { font-family: var(--mono); font-size: 12.5px; color: var(--faint); margin-top: 20px; }
   .hero-note b { color: var(--muted); font-weight: 500; }
 
-  /* ---- live session frame (the thesis) ---- */
-  .session {
-    border: 1px solid var(--border-lit); border-radius: 12px;
-    background: var(--panel); overflow: hidden;
-    box-shadow: 0 40px 80px -40px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.02) inset;
-  }
-  .sess-bar { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
-  .dots { display: flex; gap: 6px; }
-  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a2f37; display: block; }
-  .url {
-    flex: 1; font-family: var(--mono); font-size: 12px; color: var(--muted);
-    background: var(--ground); border: 1px solid var(--border); border-radius: 6px;
-    padding: 5px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .url .lock { color: var(--live); }
-  .live-pill {
-    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--live); display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid var(--live-line); border-radius: 20px; padding: 3px 9px 3px 7px;
-    background: var(--live-soft); flex: none;
-  }
-  .live-pill .beat { width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 var(--live); animation: beat 1.8s ease-out infinite; }
-  @keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(0,210,106,0.5);} 70%{ box-shadow: 0 0 0 7px rgba(0,210,106,0);} 100%{ box-shadow:0 0 0 0 rgba(0,210,106,0);} }
-
-  .viewport { position: relative; aspect-ratio: 16/10.4; background: #fbfbfa; overflow: hidden; }
-  /* a faux rendered page — abstract, so it reads as "a site" without being one */
-  .vp-top { height: 46px; background: #111; display: flex; align-items: center; gap: 10px; padding: 0 18px; }
-  .vp-top .b { width: 62px; height: 9px; border-radius: 3px; background: #333; }
-  .vp-top .b.g { background: var(--live); width: 26px; }
-  .vp-hero { padding: 26px 20px 10px; }
-  .vp-hero .l { height: 15px; border-radius: 4px; background: #1a1a1a; }
-  .vp-hero .l.w1 { width: 72%; } .vp-hero .l.w2 { width: 52%; margin-top: 9px; }
-  .vp-hero .l.s { height: 9px; background: #cfcfca; width: 84%; margin-top: 16px; }
-  .vp-hero .l.s2 { height: 9px; background: #cfcfca; width: 66%; margin-top: 7px; }
-  .vp-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 20px; }
-  .vp-cards .card { height: 66px; border-radius: 7px; background: #efeeea; border: 1px solid #e2e1dc; }
-  .vp-cards .card .pr { width: 40px; height: 8px; background: var(--live); border-radius: 3px; margin: 12px 0 0 12px; }
-  /* streaming scanline — the "video frames coming down the wire" */
-  .scan {
-    position: absolute; left: 0; right: 0; top: 0; height: 120px; pointer-events: none;
-    background: linear-gradient(180deg, transparent, var(--stream-soft) 60%, transparent);
-    mix-blend-mode: screen; animation: scan 4.6s linear infinite;
-  }
-  @keyframes scan { 0%{ transform: translateY(-140px);} 100%{ transform: translateY(560px);} }
-  .cursor { position: absolute; width: 16px; height: 16px; pointer-events: none; animation: cursor 7s ease-in-out infinite; }
-  .cursor svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
-  @keyframes cursor {
-    0%{ left: 30%; top: 40%; } 25%{ left: 62%; top: 34%; } 45%{ left: 58%; top: 66%; }
-    70%{ left: 34%; top: 72%; } 100%{ left: 30%; top: 40%; }
-  }
-  .sess-foot {
-    display: flex; align-items: center; gap: 16px; padding: 9px 14px;
-    border-top: 1px solid var(--border); background: var(--surface);
-    font-family: var(--mono); font-size: 11.5px; color: var(--faint);
-  }
-  .sess-foot .k { color: var(--muted); }
-  .sess-foot .stream-tag { color: var(--stream); }
-  .sess-foot .spacer { flex: 1; }
-  @media (prefers-reduced-motion: reduce) {
-    .scan, .cursor, .live-pill .beat { animation: none; }
-  }
-
-  /* ---- logos / trust strip ---- */
   /* The hero panel: a board of checks and their last result. It replaced a
      generic browser mock, which showed that we have a browser — true of every
      competitor — instead of showing what we do with it. A reader who takes one
@@ -303,7 +240,7 @@
 
   /* ---- code panel ---- */
   .codewrap { border: 1px solid var(--border-lit); border-radius: 12px; overflow: hidden; background: var(--panel); }
-  .code-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .code-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
   .code-top .file { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
   .code-top .ep { font-family: var(--mono); font-size: 12px; color: var(--live); }
   pre {
@@ -332,15 +269,6 @@
     .cell.wide, .cell.third, .cell.half, .cell.feature { grid-column: span 1; }
   }
   @media (max-width: 520px) { .bento { grid-template-columns: 1fr; } }
-
-  /* mini viewer chip inside the feature cell */
-  .mini { margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--panel); }
-  .mini .mbar { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--border); background: var(--ground); }
-  .mini .mbar .mp { font-family: var(--mono); font-size: 10px; color: var(--live); border: 1px solid var(--live-line); border-radius: 12px; padding: 1px 7px; }
-  .mini .mbar .mu { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
-  .mini .mbody { height: 74px; background: repeating-linear-gradient(180deg, #f7f7f5 0 12px, #f0f0ec 12px 24px); position: relative; }
-  .mini .mbody::after { content:""; position:absolute; inset:0; background: linear-gradient(180deg, transparent, var(--stream-soft), transparent); animation: scan 3.4s linear infinite; }
-  @media (prefers-reduced-motion: reduce){ .mini .mbody::after { animation: none; } }
 
   /* ---- comparison ---- */
   .cmp { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
@@ -378,6 +306,43 @@
   .price-note { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 26px auto 0; max-width: 74ch; }
   .price-note b { color: var(--text); font-weight: 600; }
   .price-note .amber, .plan .amber { color: var(--amber); }
+
+  /* ---- the four things a run can meet, under the code panel ---- */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+  @media (max-width: 960px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 18px; }
+  .step .n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+  .step h3 { font-size: 14.5px; margin: 8px 0 6px; }
+  .step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .step.ok h3 { color: var(--live); }
+  .step.ask h3 { color: var(--stream); }
+  .step.bad h3 { color: #ff8a8a; }
+
+  /* ---- CI section: the workflow beside what it buys ---- */
+  .ci-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start; }
+  @media (max-width: 900px) { .ci-grid { grid-template-columns: 1fr; } }
+  .ci-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .ci-points li { color: var(--muted); font-size: 14.5px; line-height: 1.6; padding-left: 18px; position: relative; }
+  .ci-points li::before { content: "›"; position: absolute; left: 0; color: var(--live); font-family: var(--mono); }
+  .ci-points b { color: var(--text); font-weight: 600; }
+  .ci-points code { font-family: var(--mono); font-size: 12.5px; color: var(--text); background: rgba(255,255,255,0.05); padding: 1px 5px; border-radius: 4px; }
+  .ci-ann { margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-family: var(--mono); font-size: 11.5px; padding: 10px 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .ci-ann .x { color: #ff8a8a; } .ci-ann .q { color: var(--stream); }
+  .ci-ann div + div { margin-top: 6px; }
+
+  /* ---- FAQ ---- */
+  .faq { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .faq details { border-bottom: 1px solid var(--border); background: var(--surface); }
+  .faq details:last-child { border-bottom: 0; }
+  .faq summary { cursor: pointer; list-style: none; padding: 17px 20px; font-family: var(--mono); font-size: 14px; color: var(--text); display: flex; gap: 12px; align-items: baseline; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::before { content: "+"; color: var(--live); flex: none; width: 10px; }
+  .faq details[open] summary::before { content: "−"; }
+  .faq summary:hover { background: var(--surface-2); }
+  .faq .a { padding: 0 20px 18px 42px; color: var(--muted); font-size: 14.5px; line-height: 1.62; max-width: 78ch; }
+  .faq .a a { color: var(--live); }
+  .faq .a a:hover { text-decoration: underline; }
 
   /* ---- final cta ---- */
   .final { border: 1px solid var(--border-lit); border-radius: 16px; background: linear-gradient(180deg, var(--surface-2), var(--panel)); padding: 46px; text-align: center; position: relative; overflow: hidden; }
@@ -419,10 +384,6 @@
     .compat .row { gap: 10px 18px; padding: 16px 0; }
     .compat .lab, .compat .name { font-size: 11px; }
 
-    /* Session frame footer fits on one line instead of each label wrapping. */
-    .sess-foot { gap: 12px; padding: 8px 12px; font-size: 10.5px; }
-    .sess-foot .spacer { display: none; }
-
     /* Code WRAPS on a phone instead of scrolling sideways. A horizontal
        scroll region chops every long line at the panel's right edge — the
        "cut" that looked broken. Wrapping shows every character; the one long
@@ -443,6 +404,8 @@
     .sec-head .idx { display: none; }
 
     .cell { padding: 18px; }
+    .faq summary { padding: 15px 16px; font-size: 13px; }
+    .faq .a { padding: 0 16px 16px 38px; font-size: 14px; }
     .final { padding: 30px 20px; border-radius: 14px; }
     /* Clear the iOS Safari bottom toolbar so the footer isn't tucked under it. */
     .foot { justify-content: flex-start; gap: 8px 16px; padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
@@ -450,7 +413,6 @@
 
   @media (max-width: 380px) {
     .hero h1 { font-size: 30px; }
-    .sess-foot { font-size: 10px; gap: 9px; }
   }
 </style>
 
@@ -466,6 +428,7 @@
       <span class="nav-links">
         <a class="nav-link" href="#how">How it works</a>
         <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#ci">CI</a>
         <a class="nav-link" href="#pricing">Pricing</a>
         <a class="nav-link" href="/docs/">Docs</a>
       </span>
@@ -485,14 +448,15 @@
           You know what your site is supposed to do. Writing a browser test that
           proves it — and rewriting it every time a class name changes — is the
           part nobody has time for. So write the sentence instead. We work out
-          how once, run it on real Chrome on a schedule, repair it when your UI
-          moves, and only get in touch when something actually broke.
+          how once, replay it on real Chrome on a schedule and after every
+          deploy, find a new way through when your UI moves, and ask you before
+          trusting it.
         </p>
         <div class="cta-row">
           <a class="btn primary" href="#start">Start checking <span class="arr">&rarr;</span></a>
           <a class="btn" href="/docs/guide-checks">How it works <span class="arr">&rarr;</span></a>
         </div>
-        <p class="hero-note">Free tier, no card. <b>No selectors to write</b>, no runners to host, nothing to keep green in CI.</p>
+        <p class="hero-note">Free tier, no card. <b>No selectors to write</b>, no runners to host, no tests to fix after a redesign.</p>
       </div>
 
       <!-- The thesis, in one panel: it repeats, it says WHY, and it repairs. -->
@@ -522,7 +486,7 @@
           <span class="mark" aria-hidden="true">↻</span>
           <span class="nm">Search returns results</span>
           <span class="when">2 min ago</span>
-          <span class="why">the markup moved<span class="sep">·</span>journey re-derived<span class="sep">·</span>still green</span>
+          <span class="why">the markup moved<span class="sep">·</span>new route found<span class="sep">·</span>waiting for your OK</span>
         </div>
 
         <div class="chk ok">
@@ -577,6 +541,31 @@
         month and still costs less than the coffee you drank writing this sentence.
         <a href="/docs/guide-checks">How checks work &rarr;</a>
       </p>
+
+      <!-- The whole discipline in four cards: what the model does once, what
+           every run does, and the two kinds of change kept apart. -->
+      <div class="steps">
+        <div class="step">
+          <span class="n">first run</span>
+          <h3>Learn it once</h3>
+          <p>A model works the journey out on real Chrome, then replays it at once and keeps only what read the same both times.</p>
+        </div>
+        <div class="step ok">
+          <span class="n">every run after</span>
+          <h3>Replay, no model</h3>
+          <p>The same steps, the same checks, every time. Browser-seconds, not tokens, and nothing that guesses differently on a Tuesday.</p>
+        </div>
+        <div class="step ask">
+          <span class="n">the markup moved</span>
+          <h3>Find a way, then ask</h3>
+          <p>A step can't be carried out, so we find another way through and ask you once, with the page before and after. Nothing changes until you say so.</p>
+        </div>
+        <div class="step bad">
+          <span class="n">the page is wrong</span>
+          <h3>That's the failure</h3>
+          <p>Every step ran and the page says something else. We change nothing: you get the assertion, the page's own words and a replay.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -592,9 +581,10 @@
           </div>
           <h3>It repairs itself. It never covers for you.</h3>
           <p>
-            Nine times out of ten a broken test means somebody renamed a div. We notice
-            that a step can no longer be carried out, work the journey out again, and
-            carry on — you never hear about it.
+            Nine times out of ten a broken test means somebody renamed a div. When a step
+            can no longer be carried out, we work out a new way through and ask you once,
+            with the page before and after: real bug, or fine? It's one click, and the
+            check keeps its own steps until you answer.
           </p>
           <p>
             But when every step still works and the page simply <em>says something
@@ -605,7 +595,7 @@
           <div class="diff" aria-hidden="true">
             <div class="row2"><span class="lab2">was</span><span class="was">button.btn-primary.checkout</span></div>
             <div class="row2"><span class="lab2">now</span><span class="now">button[data-test="to-payment"]</span></div>
-            <div class="note">re-derived after a redesign &middot; assertions unchanged &middot; nobody woken</div>
+            <div class="note">re-derived after a redesign &middot; assertions unchanged &middot; one question asked</div>
           </div>
         </div>
 
@@ -614,9 +604,9 @@
           <h3>A failure that tells you what happened</h3>
           <p>
             Not "red". Which assertion, what it expected, and the words that are on the
-            page instead — with the URL it read them from and a replay of the browser
-            getting there. Enough to know whether to page someone before you open a
-            laptop.
+            page instead, with the URL it read them from (and on Team and up, a replay
+            of the browser getting there). Enough to know whether to page someone
+            before you open a laptop.
           </p>
           <div class="evi" aria-hidden="true">
             <div class="hd"><span class="x">✗</span><span class="key">plan_price</span></div>
@@ -630,13 +620,13 @@
         <div class="cell third">
           <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4.5" width="19" height="15" rx="2" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></div>
           <h3>Watch the one that failed</h3>
-          <p>Every run happens in a real browser you can watch live, and a failed one can be replayed frame by frame afterwards — for the 3am break with nobody at a screen.</p>
+          <p>On Team and up every run is recorded, so a failed one can be replayed frame by frame afterwards — for the 3am break with nobody at a screen.</p>
         </div>
 
         <div class="cell third">
           <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="10.5" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg></div>
           <h3>Behind the login</h3>
-          <p>Most of what matters is past a sign-in. Do it once, keep the session, and every check after that starts already authenticated — no credentials in a task, no login on every run.</p>
+          <p>Most of what matters is past a sign-in. One check signs in and saves the session, and every other check starts already signed in: the test password lives in one check, not twenty.</p>
         </div>
 
         <div class="cell third">
@@ -663,34 +653,85 @@
           <p>Run a suite after each deploy from the GitHub Action or the Azure DevOps task, and the build fails with what broke and why. A changed page waits for someone to say whether it was meant.</p>
         </div>
 
+        <div class="cell third">
+          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3 2.5 20h19z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="17.2" r="0.9" fill="currentColor"/></svg></div>
+          <h3>Errors and walls fail, by name</h3>
+          <p>A 404 or a 500 fails the check at once. A bot wall is named in the failure, with the one fixed address to allowlist. We don't try to sneak past your own protection.</p>
+        </div>
+
+        <div class="cell third">
+          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.3" stroke="currentColor" stroke-width="1.4"/><path d="M12 7v5.2l3.4 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Slow is not broken</h3>
+          <p>Nothing is judged while the page is still loading, so a slow page is not a red one. A confirm box is answered OK, or Cancel when your sentence says so.</p>
+        </div>
+
+        <div class="cell third">
+          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+          <h3>Your test plans, imported</h3>
+          <p>Azure DevOps test plans become checks, and each suite run goes back to the plan as a Test Run. A case that can't become a check is skipped and named, with the reason.</p>
+        </div>
+
       </div>
+    </div>
+  </section>
+
+  <!-- CI -->
+  <section class="block" id="ci">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">03</span><h2>after every deploy</h2></div>
+      <div class="ci-grid">
+        <div class="codewrap">
+          <div class="code-top"><span class="file">.github/workflows/deploy.yml</span><span class="ep">runbrowser/run-checks</span></div>
+<pre><span class="c"># … the steps that deploy to staging …</span>
+- <span class="s">name</span>: Run browser checks
+  <span class="s">uses</span>: runbrowser/run-checks@v0
+  <span class="s">with</span>:
+    <span class="s">suite-id</span>: <span class="k">00000000-0000-0000-0000-000000000000</span>
+    <span class="s">api-key</span>: ${{ secrets.RUNBROWSER_API_KEY }}</pre>
+        </div>
+        <div>
+          <ul class="ci-points">
+            <li><b>One step, synchronous.</b> Every check in the suite runs against what you just deployed, and the job fails with what broke and why. There is nothing to poll.</li>
+            <li><b>A changed page holds the pull request</b> on Team and up, until someone answers "real bug, or fine?". The fix is a click, not a commit.</li>
+            <li><b>Not deployed yet?</b> With <code>start-tunnel: true</code> the checks open the app this job started on <code>localhost</code>, and nothing is opened to the internet.</li>
+          </ul>
+          <div class="ci-ann" aria-hidden="true">
+            <div><span class="x">✗</span> Checkout reaches payment — step 3 (click #pay): the server answered HTTP 500</div>
+            <div><span class="q">?</span> Search returns results — the page changed and a new way through was found</div>
+          </div>
+        </div>
+      </div>
+      <p class="code-note">
+        Azure DevOps has a pipeline task that does the same, and any other CI can make the one call itself.
+        <a href="/docs/guide-github-actions">GitHub Actions guide &rarr;</a>
+      </p>
     </div>
   </section>
 
   <!-- COMPARISON -->
   <section class="block">
     <div class="wrap">
-      <div class="sec-head"><span class="idx">03</span><h2>versus writing the tests</h2></div>
+      <div class="sec-head"><span class="idx">04</span><h2>versus writing the tests</h2></div>
       <div class="cmp">
         <div class="cmp-wrap">
         <table>
           <thead><tr><th>&nbsp;</th><th class="us">RunBrowser</th><th>An end-to-end suite</th></tr></thead>
           <tbody>
             <tr><td class="q">To add one</td><td class="us"><span class="yes">A sentence</span></td><td class="them">An afternoon, and a selector strategy</td></tr>
-            <tr><td class="q">When the UI changes</td><td class="us"><span class="yes">Re-derived, silently</span></td><td class="them">Red until someone fixes it</td></tr>
+            <tr><td class="q">When the UI changes</td><td class="us"><span class="yes">Re-derived, and you are asked once</span></td><td class="them">Red until someone fixes it</td></tr>
             <tr><td class="q">When it really breaks</td><td class="us">The assertion, the page's own words, a replay</td><td class="them">A stack trace and a screenshot</td></tr>
-            <tr><td class="q">Where it runs</td><td class="us">Here, on a schedule</td><td class="them">Your CI, on a push</td></tr>
-            <tr><td class="q">So it catches</td><td class="us"><span class="yes">Your site being broken now</span></td><td class="them">Your branch being broken then</td></tr>
-            <tr><td class="q">Infrastructure</td><td class="us">None</td><td class="them">Runners, browsers, minutes, a queue</td></tr>
+            <tr><td class="q">When it runs</td><td class="us">After every deploy, and on a schedule</td><td class="them">After every push, while someone keeps it green</td></tr>
+            <tr><td class="q">So it catches</td><td class="us"><span class="yes">A bad deploy, and a live site that broke at 3am</span></td><td class="them">A bad change, if the suite is still trusted</td></tr>
+            <tr><td class="q">Infrastructure</td><td class="us">None, or one small tunnel program for a private QA environment</td><td class="them">Runners, browsers, minutes, a queue</td></tr>
             <tr><td class="q">Data residency</td><td class="us"><span class="yes">EU, always</span></td><td class="them">Wherever the runner is</td></tr>
           </tbody>
         </table>
         </div>
         <p class="code-note" style="margin-top:22px">
-          Not a replacement for unit tests, and not really a replacement for a CI suite
-          either — those tell you a change is bad before it ships. This tells you the
-          live site is broken now, which is the failure your customers meet and the one
-          a suite on a push cannot see.
+          Not a replacement for unit tests: those tell you a function is wrong. This sits
+          where an end-to-end suite sits, after a deploy to QA, without the suite to
+          maintain, and it keeps going where a suite stops: on a schedule against the
+          live site, which is where your customers meet the failure.
         </p>
       </div>
     </div>
@@ -699,7 +740,7 @@
   <!-- PRICING -->
   <section class="block" id="pricing">
     <div class="wrap">
-      <div class="sec-head"><span class="idx">04</span><h2>pricing</h2></div>
+      <div class="sec-head"><span class="idx">05</span><h2>pricing</h2></div>
       <div class="plans">
         <div class="plan">
           <span class="pn">Free</span><span class="pp">&euro;0</span>
@@ -732,6 +773,7 @@
             <li><span class="d">›</span><span><b>1,000</b> re-derivations / mo</span></li>
             <li><span class="d">›</span><span><b>10</b> at once, every <b>5&nbsp;min</b></span></li>
             <li><span class="d">›</span><span>a PR waits for <b>approve-the-fix</b></span></li>
+            <li><span class="d">›</span><span>run <b>recordings</b></span></li>
             <li><span class="d">›</span><span><b>10</b> people</span></li>
           </ul>
         </div>
@@ -743,6 +785,7 @@
             <li><span class="d">›</span><span><b>5,000</b> re-derivations / mo</span></li>
             <li><span class="d">›</span><span><b>30</b> at once, every <b>5&nbsp;min</b></span></li>
             <li><span class="d">›</span><span><b>tunnel</b> to private sites</span></li>
+            <li><span class="d">›</span><span>run <b>recordings</b></span></li>
             <li><span class="d">›</span><span><b>unlimited</b> people</span></li>
           </ul>
         </div>
@@ -767,14 +810,47 @@
         Action and the Azure DevOps task do; on Free, checks run on their schedule and from the portal.
         <b>Going over does not stop your checks</b> on a paid plan — monitoring that goes quiet when you grow
         goes quiet exactly when you need it. Extra runs are &euro;0.004 and extra re-derivations &euro;0.05,
-        both above what a plan works out at, so moving up a tier is always cheaper than paying overage on the
-        one below. Overage is capped at your own plan price by default, so it can never more than double a
+        both above what any plan works out at, so once you regularly need the next tier's runs, moving up
+        is cheaper than paying overage. Overage is capped at your own plan price by default, so it can never more than double a
         bill — set it to zero and it is refused entirely. On Free the allowance is a wall: checks pause until
         the 1st.
-        Every plan, the free one included, gets the live viewer, evidence on every failure and real Chrome.
+        Every plan, the free one included, gets evidence on every failure and real Chrome; recordings of every run come with Team and up.
         <span class="amber">Keeping run history longer on bigger plans is coming</span> (7 days on Free, up
         to a year on Business); today every plan keeps the same.
       </p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">06</span><h2>questions people ask</h2></div>
+      <div class="faq">
+        <details>
+          <summary>Do we write selectors, or any code?</summary>
+          <div class="a">No. You write the sentence. The first run works out the steps, and they are shown on the check's page: what it clicks, what it types, and what it watches.</div>
+        </details>
+        <details>
+          <summary>What happens when we redesign a page?</summary>
+          <div class="a">A step that can no longer be carried out makes the check look for another way through. If it finds one, you get one question with the page before and after: real bug, or fine? Say fine and the new steps become the check. Say it's a bug and the check keeps failing until the old way works again. Either way it never quietly accepts a page that now says something else. <a href="/docs/guide-checks#real-bug-or-fine">How the question works</a></div>
+        </details>
+        <details>
+          <summary>Our QA environment isn't on the internet.</summary>
+          <div class="a">Run our small tunnel program anywhere that can open the site: a machine in your network, or the CI job itself. It connects out to us, so nothing is opened inbound, and the checks that name it open their pages from there. The tunnel is on Business and up. <a href="/docs/guide-tunnel">Private sites</a></div>
+        </details>
+        <details>
+          <summary>Our site blocks bots.</summary>
+          <div class="a">Then a check fails and names the wall, with the one fixed address our browsers leave from. Allowlist that address and the check runs. We don't solve CAPTCHAs or try to get round a wall, because a check that slips past your own protection proves nothing about your site. <a href="/docs/guide-checks#letting-our-browsers-in">Letting our browsers in</a></div>
+        </details>
+        <details>
+          <summary>Can a check start signed in?</summary>
+          <div class="a">Yes, on Starter and up. One check signs in with a test account and saves the sign-in; the others start from it, so the password is in one check and the rest never see the login page. When the saved sign-in expires, the checks fail as "signed out" instead of reporting a broken page. <a href="/docs/guide-checks#logging-in">Logging in</a></div>
+        </details>
+        <details>
+          <summary>What does the language model cost us?</summary>
+          <div class="a">It is in the plan. A model runs when a check is first learned, and again only when the page changes and the check has to find a new way through. Those re-derivations have their own allowance on every plan. Every other run is a replay with no model in it, which is why a check every fifteen minutes is affordable.</div>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -807,19 +883,5 @@
   </footer>
 </main>
 
-<script>
-  // The billed-seconds counter ticks, quietly reinforcing per-second billing.
-  (function () {
-    var el = document.getElementById('secs');
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var t = 7;
-    setInterval(function () {
-      t++;
-      var m = String(Math.floor(t / 60)).padStart(2, '0');
-      var s = String(t % 60).padStart(2, '0');
-      el.textContent = m + ':' + s;
-    }, 1000);
-  })();
-</script>
 </body>
 </html>

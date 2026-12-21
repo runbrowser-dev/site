@@ -18,7 +18,7 @@ Pull the fields you care about off a product page:
 
 ```bash tab=cURL
 curl -X POST https://api.runbrowser.dev/v1/extract \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://example.com/product/42",
@@ -39,7 +39,7 @@ curl -X POST https://api.runbrowser.dev/v1/extract \
 const res = await fetch('https://api.runbrowser.dev/v1/extract', {
   method: 'POST',
   headers: {
-    Authorization: `Bearer ${process.env.RUNBROWSER_TOKEN}`,
+    Authorization: `Bearer ${process.env.RUNBROWSER_API_KEY}`,
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
@@ -105,10 +105,10 @@ const { data } = await res.json()
   spends both browser-time and model tokens. The `usage` block reports the exact
   token counts.
 - A schema the output can't satisfy after one retry returns
-  [`422 schema_validation_failed`](/docs/errors) rather than best-effort data.
+  [`422 schema_validation_failed`](errors.md) rather than best-effort data.
 - A page behind a bot wall is reported as blocked, not summarised as if the
   wall were the content.
 
-See also: [`/v1/fetch`](/docs/api-reference#post-v1fetch) when you want the page
-text without a model, and [crawling](/docs/guide-crawling) to extract across a
+See also: [`/v1/fetch`](api-reference.md#post-v1fetch) when you want the page
+text without a model, and [crawling](guide-crawling.md) to extract across a
 whole site.

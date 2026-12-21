@@ -6,7 +6,11 @@ A model works the flow out once, on real Chrome. Every run after that replays
 the steps with no model in the loop, which is why a check is cheap enough to run
 every hour and after every deploy. When the page changes under it, the check
 works the steps out again and asks a person "real bug, or fine?", with the page
-before and after. Until somebody answers, a build that runs it fails.
+before and after. On Team and up, a build that runs it fails until somebody
+answers.
+
+The words used here (run, re-derivation, suite) are explained in
+[Concepts](concepts.md).
 
 ## 1. Get a key
 
@@ -49,7 +53,8 @@ be true, such as a total, a status or a heading. A task that only says what to
 do gives the check nothing that can fail. More in
 [writing a good task](guide-checks.md#writing-a-good-task).
 
-`intervalMinutes` is how often it runs on its own, 5 at the lowest. Keep the
+`intervalMinutes` is how often it runs on its own. The lowest your plan allows
+is 60 minutes on Free, 15 on Starter and 5 on Team and Business. Keep the
 `checkId` as `CHECK_ID` for the next step.
 
 ## 3. Read its first run
@@ -75,7 +80,10 @@ curl https://api.runbrowser.dev/v1/checks/$CHECK_ID/runs \
 ```
 
 From here on every run is a replay with no model, and its `costMicros` is 0.
-`POST /v1/checks/$CHECK_ID/run` runs it now and answers with the run.
+`POST /v1/checks/$CHECK_ID/run` runs it now and answers with the run. Starting
+runs with an API key, as that call and the rest of this page do, is on Starter
+and up; on Free the call answers `403 not_in_plan`, and checks run on their
+schedule and from the portal's **Run now**.
 
 A run is `passed`, `failed`, `healed`, `drifted` or `error`. Two of them catch
 people out:
@@ -124,13 +132,18 @@ curl -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID/run \
   "cases": [
     { "runId": "…", "checkId": "…", "name": "Checkout still reaches payment",
       "status": "passed", "detail": "…", "durationMs": 8400 }
-  ]
+  ],
+  "fixesNeedApproval": true
 }
 ```
 
 The call is synchronous: it answers when every check in the suite has run, so
-there is nothing to poll. Every check runs even after one fails. Only `passed`
-counts as passed, so a changed page that nobody has approved fails the suite.
+there is nothing to poll. Every check runs even after one fails.
+
+On Team and up only `passed` counts as passed, so a changed page that nobody has
+approved fails the suite, and `fixesNeedApproval` is `true`. On Free and Starter
+a `healed` check counts as passed, `fixesNeedApproval` is `false`, and the
+question is still asked in the portal.
 
 It answers `200` even when a check failed, because the run itself worked. Read
 `run.failed`.
@@ -152,14 +165,15 @@ curl -sS --fail-with-body -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID
 
 ## What you're billed for
 
-Checks, check runs and re-derivations. A run replays steps that are already
-known, so it is cheap. A re-derivation runs a model, so it has its own, smaller
-allowance. On a paid plan, going past the allowance is billed up to a ceiling
-rather than stopping your checks. See [limits](guide-checks.md#limits) and
+Plans are priced by runs. A run replays steps that are already known, so it is
+cheap. A re-derivation runs a model, so it has its own, smaller allowance. Each
+plan also caps how many checks you have. On a paid plan, going past the allowance is billed up to a ceiling
+rather than stopping your checks. See [plans and the month](concepts.md#plans-and-the-month) and
 [going over](guide-checks.md#going-over).
 
 ## Next
 
+- [Concepts](concepts.md) — runs, re-derivations, suites, sign-ins, tunnels and plans on one page
 - [Checks](guide-checks.md) — what a check watches, heals, schedules and alerts
 - [Autopilot](guide-autopilot.md) — run a task once and see the facts behind the answer
 - [MCP server](mcp.md) — browser tools for any MCP-aware agent

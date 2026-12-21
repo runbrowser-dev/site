@@ -70,16 +70,19 @@ and we don't market it as, a way around the things that are meant to stop you:
   operator kill switch precisely so the platform stays a good citizen; respect
   `robots.txt` and the terms of the sites you visit.
 
-And we don't hand you a bot wall dressed up as content. `/v1/fetch` and
-`/smart-scrape` tell you when a page is a challenge rather than the data you
-asked for, so you can react instead of parsing an interstitial as if it were
-real:
+And we don't hand you a bot wall dressed up as content. A check that meets
+one fails, and says which wall and which address to let in, so you can react
+instead of passing on an interstitial as if it were the page:
 
-```json
-{ "status": 403, "blocked": true, "blockProvider": "cloudflare", "body": "…" }
+```
+step 1 (navigate https://shop.example.com): a bot wall (Cloudflare) blocked the check: allowlist our egress IP 203.0.113.7
 ```
 
-> **Unlisted.** `/v1/fetch` and `/smart-scrape` answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). A check reports the same thing by failing and naming the wall.
+The MCP `browser_*` tools name the wall in their result, and `/screenshot` puts
+the page's own status in `X-Runbrowser-Page-Status`. See
+[blocked, not broken](errors.md#blocked-not-broken).
+
+> **Unlisted.** With `RUNBROWSER_SURFACE=full`, `/v1/fetch` and `/smart-scrape` also report a wall in their body (`"blocked": true`, `"blockProvider": "cloudflare"`). They answer `404` on a RunBrowser account. See [unlisted endpoints](unlisted.md).
 
 That's the point of the whole thing: a browser that behaves like a real one, and
 tells you the truth when a site pushes back.

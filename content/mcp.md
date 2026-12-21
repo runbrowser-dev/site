@@ -24,7 +24,7 @@ reach a remote server through the `mcp-remote` bridge:
       "command": "npx",
       "args": [
         "-y", "mcp-remote",
-        "https://connect.example.com/mcp",
+        "https://connect.runbrowser.dev/mcp",
         "--header", "Authorization: Bearer ab_yourkey"
       ]
     }
@@ -37,47 +37,32 @@ Clients with native remote-server support (including Claude Code via
 same header.
 
 For a site only your network reaches, add `?tunnel=<name>` to the URL
-(`https://connect.example.com/mcp?tunnel=staging`) and run
+(`https://connect.runbrowser.dev/mcp?tunnel=staging`) and run
 [`runbrowser-tunnel`](guide-tunnel.md) where the site can be opened. Every page
 of that connection opens through it, and private addresses such as
-`localhost` and `10.…`, refused otherwise, are allowed.
+`localhost` and `10.…`, refused otherwise, are allowed. Tunnels are on the
+Business plan.
 
 ## Tools
 
-> **Unlisted.** `fetch`, `search` and `extract` are left out of `tools/list`, and calling one returns "unknown tool", unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). The twelve `browser_*` tools are on every account.
+Twelve tools, all driving one real Chrome that belongs to your MCP session:
 
-| Tool | Browser? | What it's for |
-|---|---|---|
-| `fetch` | no | **Unlisted.** Read one URL over plain HTTP. Fast, but no JavaScript runs. |
-| `search` | no | **Unlisted.** Web search: titles, URLs, snippets. |
-| `extract` | no | **Unlisted.** URL + JSON Schema → structured JSON. Renders the page first, so it handles JS-heavy sites. |
-| `browser_navigate` | yes | Open a URL in this session's persistent browser. |
-| `browser_click` | yes | Click the first element matching a CSS selector. |
-| `browser_type` | yes | Type into an element, optionally pressing Enter. Reports whether the page navigated, changed in place, or neither. |
-| `browser_press_key` | yes | Send a single key — Enter, Escape, Tab, an arrow — to the page or a focused element. |
-| `browser_select_option` | yes | Choose an option in a `<select>`, by value or by visible label. |
-| `browser_wait_for` | yes | Wait for a selector — or, with no selector, for the page to stop changing. |
-| `browser_snapshot` | yes | List the visible interactive elements, each with a selector you can reuse. |
-| `browser_get_content` | yes | Read the page, or one region of it, as text or HTML. |
-| `browser_evaluate` | yes | Run your own JavaScript in the page and get JSON back. |
-| `browser_dismiss_consent` | yes | Decline a cookie banner. Never accepts one. |
-| `browser_screenshot` | yes | PNG of the current page. |
-| `browser_close` | yes | Release the browser and stop the meter. |
+| Tool | What it's for |
+|---|---|
+| `browser_navigate` | Open a URL in this session's persistent browser. |
+| `browser_click` | Click the first element matching a CSS selector. |
+| `browser_type` | Type into an element, optionally pressing Enter. Reports whether the page navigated, changed in place, or neither. |
+| `browser_press_key` | Send a single key — Enter, Escape, Tab, an arrow — to the page or a focused element. |
+| `browser_select_option` | Choose an option in a `<select>`, by value or by visible label. |
+| `browser_wait_for` | Wait for a selector — or, with no selector, for the page to stop changing. |
+| `browser_snapshot` | List the visible interactive elements, each with a selector you can reuse. |
+| `browser_get_content` | Read the page, or one region of it, as text or HTML. |
+| `browser_evaluate` | Run your own JavaScript in the page and get JSON back. |
+| `browser_dismiss_consent` | Decline a cookie banner. Never accepts one. |
+| `browser_screenshot` | PNG of the current page. |
+| `browser_close` | Release the browser and stop the meter. |
 
-With the full surface on, the tool descriptions deliberately steer a model
-toward `fetch` / `search` / `extract` first. Those are stateless, fast, and
-don't hold a container; the `browser_*` family exists for the cases they
-can't handle — logging in, clicking through a flow, filling a form.
-
-Note the split inside that group: `fetch` is plain HTTP and runs no
-JavaScript, while `extract` renders the page in a real browser before
-handing it to the model. A model told otherwise will reach for `fetch` on
-a JS-heavy SPA, get an empty shell back, and conclude the site is broken.
-
-`fetch` defaults to `markdown`, which keeps the main article and drops site
-navigation. That is right for prose and wrong for crawling: a listing page
-comes back without its pagination links. Pass `format: "markdown-full"` when
-you intend to follow links.
+> **Unlisted.** With `RUNBROWSER_SURFACE=full`, `tools/list` also has `fetch` (one URL over plain HTTP, no JavaScript), `search` (web search) and `extract` (URL + JSON Schema → structured JSON). On a RunBrowser account they are left out, and calling one returns "unknown tool". See [unlisted endpoints](unlisted.md).
 
 ### Landing on a page you've never seen
 
@@ -247,15 +232,15 @@ browser cannot be asked anything until that page arrives.
 `initialize` returns an `Mcp-Session-Id`. Send it on every subsequent
 request; the server ties it to one browser.
 
-The browser is created **lazily**, on the first `browser_*` call — an
-agent that only ever calls `fetch` and `search` never starts one, and
-never pays for one. It's a normal keepAlive session from the same fleet
-customers drive directly, so per-org concurrency caps, monthly
-browser-time quotas, idle timers and metering all apply unchanged.
+The browser is created **lazily**, on the first `browser_*` call, so
+connecting starts nothing and costs nothing. Once it exists it counts like
+any browser we run for you: your plan's browsers at once, its monthly
+browser time and the idle timer all apply.
 
-Each tool call reattaches to that browser, acts, and parks it again. That
-is exactly the cycle a customer's own Playwright client goes through when
-it connects and disconnects, which is what keeps idle accounting honest.
+Each tool call reattaches to that browser, acts, and parks it again, so the
+page, its cookies and a sign-in carry over from one call to the next.
+While it is parked its idle timer runs, so a browser nobody calls is
+released (see below).
 
 Three things end a browser:
 
@@ -266,9 +251,8 @@ Three things end a browser:
 - Idle timeout — the browser's own idle window, plus a 30-minute sweep of
   MCP sessions nobody has touched.
 
-A gateway restart drops MCP sessions, exactly as it drops parked keepAlive
-sessions. Clients get a `404` and re-initialize, which the spec requires
-them to handle.
+A gateway restart drops MCP sessions. Clients get a `404` and
+re-initialize, which the spec requires them to handle.
 
 ## Errors
 
@@ -288,8 +272,8 @@ used)" rather than a bare 429.
 
 ## Security notes
 
-- Every request is authenticated with the customer's API key, and the org
-  is re-checked on each call, so revoking a key kills its MCP sessions
+- Every request is authenticated with your API key, and the org is
+  re-checked on each call, so revoking a key kills its MCP sessions
   immediately and a leaked session id is useless to another org.
 - Requests carrying an `Origin` header are refused unless it is on the
   allow-list. Real MCP clients aren't browsers and don't send one; this is
@@ -299,10 +283,6 @@ used)" rather than a bare 429.
 
 ## Testing it
 
-```bash
-make mcp
-```
-
-Drives the whole surface against a running stack: initialize, `tools/list`,
-every tool, click-through navigation, a deliberate bad selector, then
-teardown.
+If you run the platform yourself, `make mcp` drives the whole surface
+against a running stack: initialize, `tools/list`, every tool,
+click-through navigation, a deliberate bad selector, then teardown.

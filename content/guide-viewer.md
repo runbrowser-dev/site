@@ -18,7 +18,7 @@ const res = await fetch(
   {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${process.env.RUNBROWSER_TOKEN}`,
+      Authorization: `Bearer ${process.env.RUNBROWSER_API_KEY}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ ttlSeconds: 3600 }),   // 1h default, 24h max
@@ -31,7 +31,7 @@ const { webUrl } = await res.json()
 ```bash tab=cURL
 curl -X POST \
   https://connect.runbrowser.dev/v1/sessions/$SESSION_ID/viewer-token \
-  -H "Authorization: Bearer $RUNBROWSER_TOKEN" \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "ttlSeconds": 3600 }'
 ```
@@ -93,5 +93,5 @@ await page.goto('https://example.com')
   viewer itself adds no separate charge.
 - Available on **every plan**, including Free — it isn't gated to a higher tier.
 
-See also: [Sessions](/docs/guide-sessions) for creating something to watch, and
-the [API reference](/docs/api-reference#sessions) for the token fields.
+See also: [Sessions](guide-sessions.md) for creating something to watch, and
+the [API reference](api-reference.md#sessions) for the token fields.

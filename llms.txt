@@ -1,11 +1,11 @@
 # runbrowser
 
-> Scheduled browser checks: describe in one sentence what your site should do, and a real
-> browser proves it on a schedule. The journey is worked out once by a language model and
-> repeated without one, so runs are deterministic and cheap. A check re-derives itself when
-> the markup moves, and reports — without adapting — when the page still works and the answer
-> changed. Underneath is hosted Chromium drivable over plain CDP with Playwright or Puppeteer.
-> Hosted entirely in the EU.
+> Self-healing browser checks: describe in one sentence what your site should do, and a real
+> Chrome proves it on a schedule and after every deploy (GitHub Action, Azure DevOps task or one
+> API call). The journey is worked out once by a language model and replayed without one, so
+> runs are deterministic and cheap. When the markup moves, a check finds a new way through and
+> asks a person "real bug, or fine?" before trusting it; when the page says something else, it
+> fails. Private QA environments are reached through a small tunnel agent. Hosted in the EU.
 
 ## Getting started
 
@@ -15,22 +15,23 @@
 - [Azure DevOps](https://runbrowser.dev/docs/guide-azure-devops.md): Run checks from an Azure pipeline, and turn existing Test Plans into checks — including what cannot be automated and why.
 - [Private sites](https://runbrowser.dev/docs/guide-tunnel.md): Run a small agent inside your network so checks can open sites only it reaches: a QA environment, staging behind a VPN, or localhost in CI.
 - [Autopilot](https://runbrowser.dev/docs/guide-autopilot.md): Describe a task in plain language: what comes back, how to turn it into a pass/fail check, and where it struggles.
-- [Concepts](https://runbrowser.dev/docs/concepts.md): Sessions, the session lifecycle, billing granularity, stable sessions, recording, stealth and the live viewer.
+- [Concepts](https://runbrowser.dev/docs/concepts.md): How checks work on one page: tasks, learning, runs and their statuses, re-derivations and approvals, suites, sign-ins, tunnels, the egress IP, plans and the month.
 - [Screenshots](https://runbrowser.dev/docs/guide-capture.md): Screenshots
 - [Device profiles](https://runbrowser.dev/docs/guide-device-profile.md): Device profiles
 
 ## Reference
 
-- [API reference](https://runbrowser.dev/docs/api-reference.md): Every endpoint: the CDP WebSocket, sessions, autopilot runs, browser contexts, fetch, search and extract, with request and response shapes.
+- [API reference](https://runbrowser.dev/docs/api-reference.md): Every endpoint: checks, suites, browser contexts, tunnels, autopilot runs and MCP, then the unlisted platform routes, with request and response shapes.
 - [Errors](https://runbrowser.dev/docs/errors.md): Every status code and error code the API returns, with cause, fix, and whether it is worth retrying.
 
 ## Integrations
 
-- [MCP server](https://runbrowser.dev/docs/mcp.md): The hosted MCP server: browser tools for Claude, Cursor and other MCP clients.
+- [MCP server](https://runbrowser.dev/docs/mcp.md): The hosted MCP server: browser_* tools for Claude, Cursor and other MCP clients, including dialogs, cookie banners and tunnels.
 
 ## Unlisted: answers 404 on runbrowser.dev, kept for self-hosting
 
 - [Unlisted endpoints](https://runbrowser.dev/docs/unlisted.md): Routes a RunBrowser account does not get (they answer 404), kept for self-hosted deployments with RUNBROWSER_SURFACE=full.
+- [Platform concepts](https://runbrowser.dev/docs/platform-concepts.md): The browser platform under the checks (unlisted): sessions, browser-time billing, concurrency, stable sessions, the viewer and recording.
 - [Sessions & stable sessions](https://runbrowser.dev/docs/guide-sessions.md): Sessions & stable sessions
 - [The live viewer](https://runbrowser.dev/docs/guide-viewer.md): The live viewer
 - [Structured extraction](https://runbrowser.dev/docs/guide-extract.md): Structured extraction

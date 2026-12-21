@@ -7,7 +7,7 @@ automation, and MCP clients.
 
 > **Unlisted.** These tools call endpoints that answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
-The tools ship inside the [SDKs](/docs/guide-sdk) rather than as separate
+The tools ship inside the [SDKs](guide-sdk.md) rather than as separate
 packages, so there's one thing to install and one version to track. LangChain
 itself is an optional peer dependency: installing the SDK never drags an agent
 framework into a project that just wants a screenshot.
@@ -101,13 +101,13 @@ feeding it a list.
 ## MCP
 
 For Claude and other MCP clients, the gateway *is* an MCP server — no adapter
-package. See [MCP](/docs/mcp).
+package. See [MCP](mcp.md).
 
 ## Anything else
 
 Every integration here is a thin wrapper over the same
-[REST API](/docs/api-reference). If your tool speaks HTTP, it already works:
+[REST API](api-reference.md). If your tool speaks HTTP, it already works:
 point it at an endpoint with a bearer token. A plain HTTP call is a supported
 way to use this platform, not a workaround.
 
-See also: [SDKs](/docs/guide-sdk).
+See also: [SDKs](guide-sdk.md).

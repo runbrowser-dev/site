@@ -162,15 +162,15 @@ except RunBrowserError as err:
 ## Everything else is the REST API
 
 Every method maps to one documented endpoint, using the server's own field
-names, so the [API reference](/docs/api-reference) reads as the client's
+names, so the [API reference](api-reference.md) reads as the client's
 reference too:
 
 | Client | Endpoint |
 |---|---|
-| `screenshot` `pdf` `content` `scrape` `function` | [REST shortcuts](/docs/api-reference#rest-shortcuts) |
-| `map` `crawl` `download` | [Crawling](/docs/guide-crawling) |
-| `fetch` `extract` | [Primitives](/docs/api-reference#primitives) |
-| `sessions.*` | [Sessions](/docs/api-reference#sessions) |
+| `screenshot` `pdf` `content` `scrape` `function` | [REST shortcuts](api-reference.md#rest-shortcuts) |
+| `map` `crawl` `download` | [Crawling](guide-crawling.md) |
+| `fetch` `extract` | [Primitives](api-reference.md#primitives) |
+| `sessions.*` | [Sessions](api-reference.md#sessions) |
 
 If a client is ever missing something, the endpoint is right there and a plain
 HTTP call is a supported way to use this platform — not a workaround.
@@ -198,5 +198,5 @@ RunBrowser("test-key", connect_url="http://127.0.0.1:8931", api_url="http://127.
 The TypeScript client needs Node 18+ and has no runtime dependencies. The
 Python client needs 3.9+ and uses only the standard library.
 
-See also: [Sessions](/docs/guide-sessions) and the
-[MCP server](/docs/mcp) if you're wiring an agent rather than writing code.
+See also: [Sessions](guide-sessions.md) and the
+[MCP server](mcp.md) if you're wiring an agent rather than writing code.
