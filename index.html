@@ -705,8 +705,8 @@
           <span class="pn">Free</span><span class="pp">&euro;0</span>
           <ul>
             <li><span class="d">›</span><span><b>25</b> checks</span></li>
-            <li><span class="d">›</span><span><b>1,000</b> runs</span></li>
-            <li><span class="d">›</span><span><b>25</b> re-derivations</span></li>
+            <li><span class="d">›</span><span><b>1,000</b> runs / mo</span></li>
+            <li><span class="d">›</span><span><b>25</b> re-derivations / mo</span></li>
             <li><span class="d">›</span><span><b>1</b> at once, <b>hourly</b></span></li>
             <li><span class="d">›</span><span><b>1</b> person</span></li>
           </ul>
@@ -715,8 +715,8 @@
           <span class="pn">Starter</span><span class="pp">&euro;49 <small>/mo</small></span>
           <ul>
             <li><span class="d">›</span><span><b>250</b> checks</span></li>
-            <li><span class="d">›</span><span><b>15,000</b> runs</span></li>
-            <li><span class="d">›</span><span><b>200</b> re-derivations</span></li>
+            <li><span class="d">›</span><span><b>15,000</b> runs / mo</span></li>
+            <li><span class="d">›</span><span><b>200</b> re-derivations / mo</span></li>
             <li><span class="d">›</span><span><b>3</b> at once, every <b>15&nbsp;min</b></span></li>
             <li><span class="d">›</span><span>runs from <b>CI</b></span></li>
             <li><span class="d">›</span><span>checks that start <b>signed in</b></span></li>
@@ -728,8 +728,8 @@
           <span class="pn">Team</span><span class="pp">&euro;249 <small>/mo</small></span>
           <ul>
             <li><span class="d">›</span><span><b>unlimited</b> checks</span></li>
-            <li><span class="d">›</span><span><b>100,000</b> runs</span></li>
-            <li><span class="d">›</span><span><b>1,000</b> re-derivations</span></li>
+            <li><span class="d">›</span><span><b>100,000</b> runs / mo</span></li>
+            <li><span class="d">›</span><span><b>1,000</b> re-derivations / mo</span></li>
             <li><span class="d">›</span><span><b>10</b> at once, every <b>5&nbsp;min</b></span></li>
             <li><span class="d">›</span><span>a PR waits for <b>approve-the-fix</b></span></li>
             <li><span class="d">›</span><span><b>10</b> people</span></li>
@@ -739,8 +739,8 @@
           <span class="pn">Business</span><span class="pp">&euro;799 <small>/mo</small></span>
           <ul>
             <li><span class="d">›</span><span><b>unlimited</b> checks</span></li>
-            <li><span class="d">›</span><span><b>500,000</b> runs</span></li>
-            <li><span class="d">›</span><span><b>5,000</b> re-derivations</span></li>
+            <li><span class="d">›</span><span><b>500,000</b> runs / mo</span></li>
+            <li><span class="d">›</span><span><b>5,000</b> re-derivations / mo</span></li>
             <li><span class="d">›</span><span><b>30</b> at once, every <b>5&nbsp;min</b></span></li>
             <li><span class="d">›</span><span><b>tunnel</b> to private sites</span></li>
             <li><span class="d">›</span><span><b>unlimited</b> people</span></li>
@@ -760,8 +760,8 @@
       <p class="price-note">
         Runs are the number to look at. A run is one check opening its pages once, and there is no language
         model in it — working out a journey costs tokens, repeating it costs browser-seconds — so runs are
-        cheap to give. They are a pool counted over the <b>last 30 days</b>, spent however your schedules and
-        CI spend them: on Starter, a check every 15 minutes is 2,880 runs, and five of them fit. Re-deriving
+        cheap to give. They are a pool for the month, <b>reset at 00:00 UTC on the 1st</b>, spent however your schedules
+        and CI spend them: on Starter, a check every 15 minutes is about 2,900 runs, and five of them fit. Re-deriving
         a journey after a redesign does run a model, so those are counted separately at a level a real suite
         never reaches. <b>Runs from CI</b> means starting checks with an API key, which is what the GitHub
         Action and the Azure DevOps task do; on Free, checks run on their schedule and from the portal.
@@ -770,7 +770,7 @@
         both above what a plan works out at, so moving up a tier is always cheaper than paying overage on the
         one below. Overage is capped at your own plan price by default, so it can never more than double a
         bill — set it to zero and it is refused entirely. On Free the allowance is a wall: checks pause until
-        the 30 days move on.
+        the 1st.
         Every plan, the free one included, gets the live viewer, evidence on every failure and real Chrome.
         <span class="amber">Keeping run history longer on bigger plans is coming</span> (7 days on Free, up
         to a year on Business); today every plan keeps the same.
