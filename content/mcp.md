@@ -205,9 +205,14 @@ into a prompt:
 An alert has only one button and is always acknowledged. For code, the dialogs
 are also in `_meta.dialogs`, each with its `type`, `message` and `answer`.
 
-A dialog the page opens on its own between calls, on a timer, cannot be seen
-or answered by anybody, and the page stays stopped. The next call says the page
-is not responding, and `browser_navigate` opens a page again.
+A dialog the page opens on its own between calls, on a timer, is answered OK
+as soon as it opens, and the next call says so:
+
+```
+Between calls the page showed a confirm box on its own: "Stay signed in?". Answered OK.
+```
+
+In `_meta.dialogs` it has `"betweenCalls": true`.
 
 ### Multi-step flows
 

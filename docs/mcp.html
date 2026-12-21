@@ -383,9 +383,9 @@ answer a confirm box or prompt with Cancel, and <code>dialogText</code> for what
 into a prompt:</p>
 <div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#delete&quot;, &quot;dialog&quot;: &quot;dismiss&quot; } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#delete"</span><span class="token punctuation">,</span> <span class="token property">"dialog"</span><span class="token operator">:</span> <span class="token string">"dismiss"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p>An alert has only one button and is always acknowledged. For code, the dialogs
 are also in <code>_meta.dialogs</code>, each with its <code>type</code>, <code>message</code> and <code>answer</code>.</p>
-<p>A dialog the page opens on its own between calls, on a timer, cannot be seen
-or answered by anybody, and the page stays stopped. The next call says the page
-is not responding, and <code>browser_navigate</code> opens a page again.</p>
+<p>A dialog the page opens on its own between calls, on a timer, is answered OK
+as soon as it opens, and the next call says so:</p>
+<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Between calls the page showed a confirm box on its own: &quot;Stay signed in?&quot;. Answered OK.">Copy</button></div><pre class="language-"><code>Between calls the page showed a confirm box on its own: &quot;Stay signed in?&quot;. Answered OK.</code></pre></div><p>In <code>_meta.dialogs</code> it has <code>&quot;betweenCalls&quot;: true</code>.</p>
 <h3 id="multi-step-flows">Multi-step flows<a class="anchor" href="#multi-step-flows" aria-label="Link to this section">#</a></h3>
 <p>Anything that loads content asynchronously needs <code>browser_wait_for</code> between
 the action and the read — otherwise you are reading whatever happened to be

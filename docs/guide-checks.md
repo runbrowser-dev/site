@@ -211,6 +211,16 @@ Name the thing that must be true. "Confirm the total is €98.44" gives the chec
 something to assert; "check the basket page" does not, and a check with no
 assertions can only ever detect a page that fails to load.
 
+**Dialogs** the site opens (an alert, a confirm box, a prompt) are answered
+OK, as a person who clicked meant it. To answer one with Cancel, say so in the
+task:
+
+> Open the order at shop.example.com/orders/7, click Delete, cancel the
+> confirmation, and confirm the order still shows "Paid".
+
+The step that sets off that confirmation then answers Cancel on every run, and
+the check's page shows it as "answers Cancel".
+
 **Addresses** can be written with or without `https://`, and with a port:
 `qa.example.com:4599/checkout` is opened as it reads. Without a scheme, a
 public name gets `https://`, and `localhost`, an IP address or a private name
@@ -586,9 +596,6 @@ indistinguishable from having no alerts at all.
 
 - **No branching.** A check is one linear journey. Something with a decision in
   it wants two checks.
-- **Dialogs are answered OK.** An alert, a confirm box or a prompt the site
-  opens is answered as a person who clicked meant it: OK, the same on every
-  replay. A journey that has to press Cancel can't be written yet.
 - **No CAPTCHAs.** Same as everywhere else — we name the wall rather than
   pretending it isn't there, and the site has to
   [allowlist our egress IP](#letting-our-browsers-in).
