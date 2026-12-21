@@ -128,7 +128,7 @@ list of things that actually cause one.
 
 | Reason | When | Applies to |
 |---|---|---|
-| **Max session duration** | After **1 hour**, or your plan's ceiling if it's lower — Free 15 min, Hobby 60 min, Pro 3 hours, Scale 6 hours | **Every session**, whether or not it's stable |
+| **Max session duration** | After **1 hour**, or your plan's ceiling if it's lower — Free 15 min, Starter 60 min, Team 3 hours, Business 6 hours | **Every session**, whether or not it's stable |
 | **Idle timeout** | **10 minutes** with nothing connected | Stable (`keepAlive`) sessions only |
 | **You closed it** | `POST /v1/sessions/{id}/close`, or the dashboard | Any |
 | **You disconnected** | Ordinary sessions end when your CDP connection does | Non-`keepAlive` sessions |
@@ -158,7 +158,8 @@ Plain-text bodies.
 | 400 | `proxies are no longer offered: remove proxy from the request` | The body still has a `proxy` object. We no longer route browsers through proxies, and we say so rather than quietly start one without it |
 | 404 | `session not found` | Already gone |
 | 403 | `session belongs to a different org` | Wrong key |
-| 403 | `session recording is a paid feature; upgrade to Pro or contact sales` | `record: true` on a Free or Hobby key. Refused at create rather than silently not recording |
+| 403 | `session recording is a paid feature; upgrade to Team or contact sales` | `record: true` on a Free or Starter key. Refused at create rather than silently not recording |
+| 403 | `opening a site through a tunnel is on the Business plan` | `tunnel` on a session below Business |
 | 400 | `invalid contextId` | Not a context id. It goes into a URL, so we check its shape rather than passing it on |
 | 400 | `persistContext requires contextId` | Nothing to save it into |
 | 502 | `could not create session: …` | We failed to record it. Retry |
@@ -343,6 +344,9 @@ the way:
 | A check step, `failed` | `the page could not be opened through tunnel "staging": no such host from where the agent runs: qa.internal` | The agent's machine cannot look the name up | Run the agent where the name resolves, or fix its DNS |
 | A check step, `failed` | `the page could not be opened through tunnel "staging": connection refused (…)` | Nothing listens at that address and port on the agent's side | Start the site, or check the port in the task |
 | API, `400` | `invalid_tunnel` | A `tunnel` on a check, or `?tunnel=` on a run, that could not name one: 1-64 letters, digits, `.`, `-` or `_`, starting with a letter or digit | Fix the name |
+| API, `403` | `not_in_plan`: `Opening a site through a tunnel is on the Business plan.` | A `tunnel` on a check or `?tunnel=` on a run, below Business | Move up to Business |
+| A check run, `error` | `this check opens its site through tunnel "staging", which is on the Business plan` | The check named a tunnel before a downgrade. It pauses itself | Clear its tunnel, or move up to Business, and resume it |
+| The agent, exits | `opening a site through a tunnel is on the Business plan` | The key's organisation is below Business | Move up to Business |
 | The agent, exits | `the gateway did not accept the API key` | The key is wrong or was revoked. It stops rather than retrying | Use a current key |
 | The agent, exits | `this account already has 50 tunnel agents connected; stop one first` | The limit is per organisation | Stop agents you no longer use |
 
@@ -398,7 +402,27 @@ content.
 
 ## Quotas and limits
 
-Every monthly allowance resets at the **UTC** month boundary. Not your
+### Checks
+
+What a plan includes for checks is in
+[the checks guide](guide-checks.md#limits). Their runs and re-derivations are
+counted over the last 30 days, rolling.
+
+| Code | Status | Cause | What to do |
+|---|---|---|---|
+| `not_in_plan` | `403` | Something the plan does not include, and the message names the plan that does: a run started with an API key on Free (what the GitHub Action and the Azure DevOps task do), a check that starts signed in on Free, a tunnel below Business | Move up a tier, or leave it out |
+| `schedule_too_frequent` | `400` | An `intervalMinutes` faster than the plan runs checks: hourly on Free, 15 minutes on Starter, 5 on Team and up. The message says the fastest | Ask for that or slower |
+| `check_limit_reached` | `429` | The plan's active checks are all in use | Pause or delete one, or move up a tier |
+
+A check a downgrade left asking for something its plan no longer has (starting
+signed in, a tunnel) records an `error` saying which, and pauses itself.
+
+Inviting someone past the plan's seats is a `403` that says how many it has;
+an invitation holds its seat until it is accepted, revoked or expires.
+
+### Browser sessions
+
+Every monthly allowance below resets at the **UTC** month boundary. Not your
 timezone, not your billing date.
 
 | Limit | Behaviour at the limit |

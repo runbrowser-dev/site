@@ -62,8 +62,8 @@ a stable session.
 `contextId` starts the browser from a saved cookie jar, so the session begins
 signed in — see [browser contexts](#browser-contexts).
 
-`record: true` captures the whole session for replay (Pro and up — a
-Free or Hobby key gets `403`). Also works as `?record=true` on a direct
+`record: true` captures the whole session for replay (Team and up — a
+Free or Starter key gets `403`). Also works as `?record=true` on a direct
 connect URL. Retrieve it after the session ends with
 [`GET /v1/sessions/{id}/recording`](#get-v1sessionsidrecording).
 
@@ -799,8 +799,8 @@ its body reads like ordinary content.
 
 Note the field names: `q` and `count`, not `query` and `limit`.
 
-`count` maxes at 20, and your plan caps it further: 3 on Free, 10 on Hobby,
-20 on Pro and Scale. Ask for more than your plan allows and you get your
+`count` maxes at 20, and your plan caps it further: 3 on Free, 10 on Starter,
+20 on Team and Business. Ask for more than your plan allows and you get your
 plan's maximum rather than an error, so a downgrade never breaks a working
 integration. The `X-RunBrowser-Max-Results` response header carries the cap
 that was applied. Omit `count` entirely and you get your plan's maximum.
@@ -961,32 +961,42 @@ are cheap, and the incentive points the same way our capacity does.
 
 | Tier | Price | Concurrent | Browser hours/mo | Max session | /fetch | /search | /extract | Autopilot runs | Check runs |
 |---|---|---|---|---|---|---|---|---|---|
-| Free | €0 | 3 | 1 | 15 min | 1,000 | 100 | 25 | 3 | 750 |
-| Hobby | €19/mo | 10 | 200 | 60 min | 5,000 | 1,000 | 100 | 20 | 4,000 |
-| Pro | €99/mo | 25 | 1,200 | 180 min | 25,000 | 4,000 | 600 | 50 | 15,000 |
-| Scale | Contact us | 50 | 6,500 | 360 min | 100,000 | 20,000 | 3,000 | 250 | 55,000 |
+| Free | €0 | 3 | 1 | 15 min | 1,000 | 100 | 25 | 3 | 1,000 |
+| Starter | €49/mo | 5 | 200 | 60 min | 5,000 | 1,000 | 100 | 20 | 15,000 |
+| Team | €249/mo | 12 | 1,200 | 180 min | 25,000 | 4,000 | 600 | 50 | 100,000 |
+| Business | €799/mo | 32 | 6,500 | 360 min | 100,000 | 20,000 | 3,000 | 250 | 500,000 |
 
-Free, Hobby and Pro are self-serve — sign up and start. Scale is priced
-per deal, because at 50 concurrent browsers it is a conversation about
-capacity rather than a checkout: we size hardware to it before we sell it.
-Email [sales@runbrowser.dev](mailto:sales@runbrowser.dev) and we will quote
-against what you actually intend to run.
+Every paid plan is self-serve — sign up and start. **Enterprise**, from €2,000 a
+month, is a contract: custom allowances, an SLA and a DPA. Email
+[sales@runbrowser.dev](mailto:sales@runbrowser.dev) and we will quote against
+what you intend to run.
 
 Browser time is metered **while the session runs**, not only when it ends, so
 your usage and your remaining allowance reflect what you are burning right
 now. A session that runs past your monthly allowance is stopped during the
 session rather than after you disconnect.
 
-**Check runs are the number that matters.** The allowance is sized by one
-rule: *every check your tier allows can run hourly* — 730 runs a month each.
-It is a pool, so spend it differently if you like: five checks every fifteen
-minutes costs the same as twenty hourly ones.
+**Check runs are the number that matters**, and plans are priced by them, not by
+how many checks you have: a check is one test case, and a real suite has
+hundreds. The allowance is a pool, spent however your schedules and CI spend it.
 
-| | Free | Hobby | Pro | Scale |
+| | Free | Starter | Team | Business |
 |---|---|---|---|---|
-| Checks | 1 | 5 | 20 | 75 |
-| Runs/mo | 750 | 4,000 | 15,000 | 55,000 |
-| Re-derivations/mo | 10 | 60 | 400 | 2,000 |
+| Checks | 25 | 250 | unlimited | unlimited |
+| Runs, last 30 days | 1,000 | 15,000 | 100,000 | 500,000 |
+| Re-derivations, last 30 days | 25 | 200 | 1,000 | 5,000 |
+| Runs at once | 1 | 3 | 10 | 30 |
+| Fastest schedule | hourly | 15 min | 5 min | 5 min |
+| Runs from CI | — | ✓ | ✓ | ✓ |
+| Checks that start signed in | — | ✓ | ✓ | ✓ |
+| Approve-the-fix in PRs | — | — | ✓ | ✓ |
+| Tunnel to private sites | — | — | — | ✓ |
+| People | 1 | 3 | 10 | unlimited |
+
+Check runs and re-derivations are counted over a rolling 30 days, not the
+calendar month the browser allowances use. Keeping run history for longer on
+bigger plans (7 days on Free, up to a year on Business) is coming; today every
+plan keeps the same.
 
 Runs are cheap to give because a run has no language model in it: it replays
 steps that are already known, costing browser-seconds rather than tokens.
@@ -994,27 +1004,24 @@ steps that are already known, costing browser-seconds rather than tokens.
 **Re-derivations are the exception, and they are capped.** When a site is
 rebuilt under a check, working the journey out again runs a model — around a
 hundred times the cost of the run it replaces. A normal suite never comes near
-these numbers. A check that re-derives twenty times in a month is not drifting;
-it is pointed at something being rebuilt continuously, and we would rather say
-so than quietly keep paying for it. Past the cap a drifting check reports the
-drift instead of repairing itself.
+these numbers. Past the cap a drifting check reports the drift instead of
+repairing itself.
 
 [Autopilot](guide-autopilot.md) runs are counted monthly rather than daily.
 A run is a considered thing you do a few of, not a chat you hold, and a daily
 cap on a small number just means "not today" on the day you actually need it.
 
-Session recording is the one capability tied to a tier rather than sized by an
-allowance: it is Pro and up, because every recorded session writes frames
-to storage for the retention window and the €0 and €19 plans do not fund that.
-Everything else — stealth, stable sessions, the live viewer, autopilot — is on
-every plan including the free one.
+Session recording is Team and up, because every recorded session writes frames
+to storage for the retention window and the two cheapest plans do not fund
+that. Everything else — stealth, stable sessions, the live viewer, autopilot —
+is on every plan including the free one.
 
 > **Unlisted.** `/fetch`, `/search` and `/extract`, and their columns in the
 > table above, apply only where the deployment runs with
 > `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
 
-`/search` returns up to 3 results per query on Free, 10 on Hobby, and 20 on
-Pro and Scale. Search is the one primitive we buy rather than run — every
+`/search` returns up to 3 results per query on Free, 10 on Starter, and 20 on
+Team and Business. Search is the one primitive we buy rather than run — every
 query is a purchase from an upstream provider — which is why its allowances
 are smaller than `/fetch`, which runs on our own hardware and is priced
 accordingly. Ask for more results than your tier allows and you get your
@@ -1034,8 +1041,8 @@ for what that means when the box is busy.
 
 Two separate limits apply, and they mean different things.
 
-**Your tier's concurrency** — Free 3, Hobby 10, Pro 25, Scale 50 — is
-your own ceiling. At it, new requests **wait** for a slot rather than
+**Your tier's concurrency** — Free 3, Starter 5, Team 12, Business 32 browsers,
+two more than its runs at once — is your own ceiling. At it, new requests **wait** for a slot rather than
 failing immediately: up to about 20 seconds, then a `429`. A burst of
 parallel jobs against a small tier usually resolves itself in a second or
 two, and that's a better experience than a wall of errors your retry
@@ -1156,10 +1163,9 @@ also thins itself out as it approaches the cap, so what you get back is the
 whole session at a lower frame rate rather than the first third at full rate
 and then nothing.
 
-Pro and up. It is the one capability tied to a tier rather than sized by
-an allowance, because every recorded session writes frames to storage for the
-whole retention window — a real per-session cost the €0 and €19 plans do not
-fund. A Free or Hobby key asking for `record: true` gets a `403` at session
+Team and up, because every recorded session writes frames to storage for the
+whole retention window — a real per-session cost the two cheapest plans do not
+fund. A Free or Starter key asking for `record: true` gets a `403` at session
 create rather than a session that quietly is not recorded.
 
 ## Device profile
@@ -1333,7 +1339,7 @@ list of things that actually cause one.
 
 | Reason | When | Applies to |
 |---|---|---|
-| **Max session duration** | After **1 hour**, or your plan's ceiling if it's lower — Free 15 min, Hobby 60 min, Pro 3 hours, Scale 6 hours | **Every session**, whether or not it's stable |
+| **Max session duration** | After **1 hour**, or your plan's ceiling if it's lower — Free 15 min, Starter 60 min, Team 3 hours, Business 6 hours | **Every session**, whether or not it's stable |
 | **Idle timeout** | **10 minutes** with nothing connected | Stable (`keepAlive`) sessions only |
 | **You closed it** | `POST /v1/sessions/{id}/close`, or the dashboard | Any |
 | **You disconnected** | Ordinary sessions end when your CDP connection does | Non-`keepAlive` sessions |
@@ -1363,7 +1369,8 @@ Plain-text bodies.
 | 400 | `proxies are no longer offered: remove proxy from the request` | The body still has a `proxy` object. We no longer route browsers through proxies, and we say so rather than quietly start one without it |
 | 404 | `session not found` | Already gone |
 | 403 | `session belongs to a different org` | Wrong key |
-| 403 | `session recording is a paid feature; upgrade to Pro or contact sales` | `record: true` on a Free or Hobby key. Refused at create rather than silently not recording |
+| 403 | `session recording is a paid feature; upgrade to Team or contact sales` | `record: true` on a Free or Starter key. Refused at create rather than silently not recording |
+| 403 | `opening a site through a tunnel is on the Business plan` | `tunnel` on a session below Business |
 | 400 | `invalid contextId` | Not a context id. It goes into a URL, so we check its shape rather than passing it on |
 | 400 | `persistContext requires contextId` | Nothing to save it into |
 | 502 | `could not create session: …` | We failed to record it. Retry |
@@ -1548,6 +1555,9 @@ the way:
 | A check step, `failed` | `the page could not be opened through tunnel "staging": no such host from where the agent runs: qa.internal` | The agent's machine cannot look the name up | Run the agent where the name resolves, or fix its DNS |
 | A check step, `failed` | `the page could not be opened through tunnel "staging": connection refused (…)` | Nothing listens at that address and port on the agent's side | Start the site, or check the port in the task |
 | API, `400` | `invalid_tunnel` | A `tunnel` on a check, or `?tunnel=` on a run, that could not name one: 1-64 letters, digits, `.`, `-` or `_`, starting with a letter or digit | Fix the name |
+| API, `403` | `not_in_plan`: `Opening a site through a tunnel is on the Business plan.` | A `tunnel` on a check or `?tunnel=` on a run, below Business | Move up to Business |
+| A check run, `error` | `this check opens its site through tunnel "staging", which is on the Business plan` | The check named a tunnel before a downgrade. It pauses itself | Clear its tunnel, or move up to Business, and resume it |
+| The agent, exits | `opening a site through a tunnel is on the Business plan` | The key's organisation is below Business | Move up to Business |
 | The agent, exits | `the gateway did not accept the API key` | The key is wrong or was revoked. It stops rather than retrying | Use a current key |
 | The agent, exits | `this account already has 50 tunnel agents connected; stop one first` | The limit is per organisation | Stop agents you no longer use |
 
@@ -1603,7 +1613,27 @@ content.
 
 ## Quotas and limits
 
-Every monthly allowance resets at the **UTC** month boundary. Not your
+### Checks
+
+What a plan includes for checks is in
+[the checks guide](guide-checks.md#limits). Their runs and re-derivations are
+counted over the last 30 days, rolling.
+
+| Code | Status | Cause | What to do |
+|---|---|---|---|
+| `not_in_plan` | `403` | Something the plan does not include, and the message names the plan that does: a run started with an API key on Free (what the GitHub Action and the Azure DevOps task do), a check that starts signed in on Free, a tunnel below Business | Move up a tier, or leave it out |
+| `schedule_too_frequent` | `400` | An `intervalMinutes` faster than the plan runs checks: hourly on Free, 15 minutes on Starter, 5 on Team and up. The message says the fastest | Ask for that or slower |
+| `check_limit_reached` | `429` | The plan's active checks are all in use | Pause or delete one, or move up a tier |
+
+A check a downgrade left asking for something its plan no longer has (starting
+signed in, a tunnel) records an `error` saying which, and pauses itself.
+
+Inviting someone past the plan's seats is a `403` that says how many it has;
+an invitation holds its seat until it is accepted, revoked or expires.
+
+### Browser sessions
+
+Every monthly allowance below resets at the **UTC** month boundary. Not your
 timezone, not your billing date.
 
 | Limit | Behaviour at the limit |
@@ -1793,8 +1823,8 @@ browser.
 
 ## What it costs
 
-Runs are counted monthly against your plan: 3 on Free, 20 on Hobby, 50 on
-Pro, 250 on Scale. Monthly rather than daily on purpose — a run is a
+Runs are counted monthly against your plan: 3 on Free, 20 on Starter, 50 on
+Team, 250 on Business. Monthly rather than daily on purpose — a run is a
 considered thing you do a few of, not a chat you hold, and a daily cap on a
 small number just means "not today" on the day you actually need it.
 
@@ -2163,6 +2193,8 @@ that can open it, and name that tunnel on the check (**Opens the site from** in
 the portal, `"tunnel"` in the API). Every page of the check then opens from
 there, and the steps are the same whichever way it opens the site.
 
+Tunnels are on the Business plan. Below it, naming one is a `403 not_in_plan`.
+
 ## Real bug, or fine?
 
 When a step stops working, the cause is either a redesign or a bug. A checkout
@@ -2192,6 +2224,12 @@ different now** and the next run works the journey out afresh and asks again.
 
 Answering takes a signed-in person. There is no API for it on purpose: a
 pipeline that could approve its own heals would be one that heals silently.
+
+**Making a pull request wait for the answer is on Team and up.** There, a
+healed check fails its suite until somebody says it is fine. On Free and
+Starter a heal counts as passed, since getting through a changed page is what
+self-healing is for, and the question is still asked: the GitHub Action
+reports it as a warning with the link instead of failing the build.
 
 **The pictures need artifact storage.** It is off unless
 `EXTRACT_ARTIFACTS_RETENTION_DAYS` is set (see the operator guide,
@@ -2293,7 +2331,8 @@ expectation always wins over a pinned one.
 
 Most of what is worth checking on a QA environment is behind a login, and a
 check's browser starts with no cookies. So one check signs in and saves the
-sign-in, and the others start from it.
+sign-in, and the others start from it. Checks that start signed in are on
+Starter and up.
 
 In the portal, name one under **Checks → Saved sign-ins**, then pick it on the
 new-check form: "signs in and saves to qa-admin" for the check that signs in,
@@ -2398,9 +2437,12 @@ So does one whose context was deleted.
 
 ## Scheduling
 
-`intervalMinutes` is floored at 5, on a check or a suite. Below that a run has
-not finished before the next is due, and it spends its whole allowance
-overlapping with itself.
+`intervalMinutes` is floored at your plan's fastest schedule, on a check or a
+suite: hourly on Free, every 15 minutes on Starter, every 5 on Team and
+Business. Asking for less is a `400 schedule_too_frequent` that says the
+fastest. A schedule set before a downgrade is kept, but the check runs no
+sooner than the new plan allows. Nothing runs more often than every 5 minutes:
+below that a run has not finished before the next is due.
 
 A check in a suite takes the suite's cadence; changing the suite's moves every
 member with it. Otherwise the number on the group would be a promise some of
@@ -2412,11 +2454,26 @@ schedule — the next tick picks it up from the database.
 
 ## Limits
 
-| | Free | Hobby | Pro | Scale |
+| | Free | Starter | Team | Business |
 |---|---|---|---|---|
-| Checks | 1 | 5 | 20 | 75 |
-| Runs/mo | 750 | 4,000 | 15,000 | 55,000 |
-| Re-derivations/mo | 10 | 60 | 400 | 2,000 |
+| Checks | 25 | 250 | Unlimited | Unlimited |
+| Runs | 1,000 | 15,000 | 100,000 | 500,000 |
+| Re-derivations | 25 | 200 | 1,000 | 5,000 |
+| Runs at once | 1 | 3 | 10 | 30 |
+| Fastest schedule | hourly | 15 min | 5 min | 5 min |
+| Runs from CI | — | ✓ | ✓ | ✓ |
+| Checks that start signed in | — | ✓ | ✓ | ✓ |
+| A pull request waits for approve-the-fix | — | — | ✓ | ✓ |
+| Tunnel to private sites | — | — | — | ✓ |
+| People | 1 | 3 | 10 | Unlimited |
+
+Runs and re-derivations are counted over **the last 30 days**, rolling, not per
+calendar month: a busy week stops counting thirty days later, whenever in the
+month it was. **Runs from CI** means starting a check or a suite with an API
+key, which is what the [GitHub Action](guide-github-actions.md) and the Azure DevOps
+task do; on Free, checks run on their schedule and from the portal, and an API
+key that starts one gets `403 not_in_plan`. A run is one check opening its
+pages once, whether the schedule, a suite run or the portal started it.
 
 A check that [signs in](#logging-in) for others is not counted in the first row.
 A check you pause gives its place up; one that
@@ -2424,9 +2481,16 @@ A check you pause gives its place up; one that
 comes back on its own when it passes. Switching a check back on, and importing
 from Azure DevOps, stop at the limit like creating one does.
 
-Runs are sized so every check your tier allows can run **hourly** — 730 a month
-each — and the allowance is a pool, so five checks every fifteen minutes costs
-the same as twenty hourly ones.
+**Runs at once** are a plan's checks running together, however they were
+started. A suite on Starter runs three of its checks at a time; past that a
+run waits its turn, and the scheduler leaves a busy organisation's due checks
+for the next tick rather than queueing them. **People** counts members and
+invitations not yet answered, so an invitation holds its seat until it is
+accepted, revoked or expires.
+
+The runs are a pool. Twenty-five hourly checks on Free use 1,000 runs in under
+two days, and then pause; the same checks daily use 750 in thirty days. On
+Starter, a check every 15 minutes is 2,880 runs in thirty days.
 
 **Re-derivations are capped separately** because they are the only expensive
 part. A run replays steps that are already known; re-deriving runs a language
@@ -2436,6 +2500,10 @@ existing steps rather than paying to work them out again — which is also the
 honest answer, because something re-deriving that often is being rebuilt faster
 than any check can track it.
 
+If a downgrade leaves a check asking for something the new plan does not have,
+such as starting signed in or a tunnel, its next run says so and the check
+pauses itself rather than spending a run on the same refusal every hour.
+
 ## Going over
 
 **Your checks do not stop when the allowance runs out.** Monitoring that goes
@@ -2444,7 +2512,7 @@ allowance is where billing starts, not where the product stops:
 
 | | |
 |---|---|
-| Extra check run | €0.01 |
+| Extra check run | €0.004 |
 | Extra re-derivation | €0.05 |
 
 Both are deliberately more than the plan works out at per run — moving up a
@@ -2461,13 +2529,13 @@ suite run fails while they are paused, because nothing was checked.
 `GET /v1/checks/usage` shows where you are:
 
 ```json
-{ "plan": "Pro", "runsUsed": 15500, "runsIncluded": 15000,
-  "healsUsed": 410, "healsIncluded": 400,
-  "overageMicros": 5500000, "overageCapMicros": 99000000, "overageBilled": true }
+{ "plan": "Starter", "runsUsed": 15500, "runsIncluded": 15000,
+  "healsUsed": 210, "healsIncluded": 200,
+  "overageMicros": 2500000, "overageCapMicros": 49000000, "overageBilled": true }
 ```
 
-Amounts are micro-EUR — €5.50 of overage against a €99.00 ceiling. Cents cannot
-represent a €0.01 charge without rounding a real one to nothing.
+Amounts are micro-EUR — €2.50 of overage against a €49.00 ceiling. Cents cannot
+represent a €0.004 charge without rounding a real one to nothing.
 
 The free plan has nothing to bill against, so there the allowance is still a
 wall: checks pause, and the check is fine — the month is not.
@@ -2484,9 +2552,11 @@ on the group is the version somebody can read — "Checkout, every 15 minutes,
 seven checks" answers what runs when in one line. A check outside any suite
 keeps its own, because it has no group to inherit from.
 
-Then you can run the whole group at once and get a single result. Only `passed`
-counts as passed: a page that changed and that nobody has approved fails the run,
-and so does a check that left no result.
+Then you can run the whole group at once and get a single result. On Team and
+up only `passed` counts as passed: a page that changed and that nobody has
+approved fails the run. Below Team a `healed` check counts as passed too, and
+the result says so with `"fixesNeedApproval": false`. Either way a check that
+left no result fails it.
 
 ```
 Checkout · 6 passed · 1 failed of 7 · 86%
@@ -2892,7 +2962,8 @@ jobs:
 ```
 
 Copy the suite id from the suite's header on the **Checks** page. Create the key under
-**API keys** and store it as a repository secret.
+**API keys** and store it as a repository secret. Runs started with an API key
+are on Starter and up; on Free the step fails with `403 not_in_plan`.
 
 The step runs every check in the suite against the deployed site. It is
 synchronous, so it takes as long as the slowest few checks and there is nothing
@@ -2914,10 +2985,10 @@ that broke and why:
 
 The job summary has a table of every check in the suite and the tally.
 
-A page that changed and that nobody has approved fails the job too, and its
-annotation links to where somebody answers
+On Team and up, a page that changed and that nobody has approved fails the job
+too, and its annotation links to where somebody answers
 ["real bug, or fine?"](guide-checks.md#real-bug-or-fine). The fix is a click,
-not a commit:
+not a commit. On Starter the same annotation is a warning, and the job passes:
 
 ```
 ? Checkout reaches payment — the page changed and a new way through was found …
@@ -2942,9 +3013,9 @@ everything holding.
 
 | Output | |
 |---|---|
-| `passed`, `failed`, `total` | How many checks did what; a changed page nobody has approved counts as failed |
+| `passed`, `failed`, `total` | How many checks did what; on Team and up a changed page nobody has approved counts as failed |
 | `pass-rate` | Whole percent |
-| `needs-review` | Changed pages waiting for an answer |
+| `needs-review` | Changed pages waiting for an answer before the job can pass (always 0 below Team) |
 
 ## Which site it checks
 
@@ -3464,7 +3535,8 @@ the site. It connects out to RunBrowser and holds that connection. A check
 that names the tunnel opens every page through it, so the site sees the
 request come from that machine, as if a person there had opened it in a
 browser. The browser still runs on RunBrowser; only its connections to the
-site go through yours.
+site go through yours. Tunnels are on the Business plan: below it, the
+program stops when it connects and says so.
 
 ```bash
 curl -fsSL https://connect.runbrowser.dev/tunnel/agent/linux-amd64 -o runbrowser-tunnel
@@ -4402,7 +4474,7 @@ pays for a browser when the cheap path comes back thin or blocked. It reports
 which path it took in `method`, so you can see what you're spending on.
 
 **Cost:** `/v1/fetch` draws on a monthly call allowance and uses **no
-browser-time at all**. Hourly checks on a hundred pages is well inside Hobby.
+browser-time at all**. Fetching half a dozen pages hourly fits inside Starter.
 
 ---
 

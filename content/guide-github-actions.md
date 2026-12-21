@@ -16,7 +16,8 @@ jobs:
 ```
 
 Copy the suite id from the suite's header on the **Checks** page. Create the key under
-**API keys** and store it as a repository secret.
+**API keys** and store it as a repository secret. Runs started with an API key
+are on Starter and up; on Free the step fails with `403 not_in_plan`.
 
 The step runs every check in the suite against the deployed site. It is
 synchronous, so it takes as long as the slowest few checks and there is nothing
@@ -38,10 +39,10 @@ that broke and why:
 
 The job summary has a table of every check in the suite and the tally.
 
-A page that changed and that nobody has approved fails the job too, and its
-annotation links to where somebody answers
+On Team and up, a page that changed and that nobody has approved fails the job
+too, and its annotation links to where somebody answers
 ["real bug, or fine?"](guide-checks.md#real-bug-or-fine). The fix is a click,
-not a commit:
+not a commit. On Starter the same annotation is a warning, and the job passes:
 
 ```
 ? Checkout reaches payment — the page changed and a new way through was found …
@@ -66,9 +67,9 @@ everything holding.
 
 | Output | |
 |---|---|
-| `passed`, `failed`, `total` | How many checks did what; a changed page nobody has approved counts as failed |
+| `passed`, `failed`, `total` | How many checks did what; on Team and up a changed page nobody has approved counts as failed |
 | `pass-rate` | Whole percent |
-| `needs-review` | Changed pages waiting for an answer |
+| `needs-review` | Changed pages waiting for an answer before the job can pass (always 0 below Team) |
 
 ## Which site it checks
 

@@ -421,7 +421,7 @@ list of things that actually cause one.</p>
 </thead>
 <tbody><tr>
 <td><strong>Max session duration</strong></td>
-<td>After <strong>1 hour</strong>, or your plan&#39;s ceiling if it&#39;s lower — Free 15 min, Hobby 60 min, Pro 3 hours, Scale 6 hours</td>
+<td>After <strong>1 hour</strong>, or your plan&#39;s ceiling if it&#39;s lower — Free 15 min, Starter 60 min, Team 3 hours, Business 6 hours</td>
 <td><strong>Every session</strong>, whether or not it&#39;s stable</td>
 </tr>
 <tr>
@@ -510,8 +510,13 @@ Plain-text bodies.</p>
 </tr>
 <tr>
 <td>403</td>
-<td><code>session recording is a paid feature; upgrade to Pro or contact sales</code></td>
-<td><code>record: true</code> on a Free or Hobby key. Refused at create rather than silently not recording</td>
+<td><code>session recording is a paid feature; upgrade to Team or contact sales</code></td>
+<td><code>record: true</code> on a Free or Starter key. Refused at create rather than silently not recording</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>opening a site through a tunnel is on the Business plan</code></td>
+<td><code>tunnel</code> on a session below Business</td>
 </tr>
 <tr>
 <td>400</td>
@@ -1035,6 +1040,24 @@ the way:</p>
 <td>Fix the name</td>
 </tr>
 <tr>
+<td>API, <code>403</code></td>
+<td><code>not_in_plan</code>: <code>Opening a site through a tunnel is on the Business plan.</code></td>
+<td>A <code>tunnel</code> on a check or <code>?tunnel=</code> on a run, below Business</td>
+<td>Move up to Business</td>
+</tr>
+<tr>
+<td>A check run, <code>error</code></td>
+<td><code>this check opens its site through tunnel &quot;staging&quot;, which is on the Business plan</code></td>
+<td>The check named a tunnel before a downgrade. It pauses itself</td>
+<td>Clear its tunnel, or move up to Business, and resume it</td>
+</tr>
+<tr>
+<td>The agent, exits</td>
+<td><code>opening a site through a tunnel is on the Business plan</code></td>
+<td>The key&#39;s organisation is below Business</td>
+<td>Move up to Business</td>
+</tr>
+<tr>
 <td>The agent, exits</td>
 <td><code>the gateway did not accept the API key</code></td>
 <td>The key is wrong or was revoked. It stops rather than retrying</td>
@@ -1119,7 +1142,44 @@ solve walls or route around them.</p>
 for the same reason — so a model doesn&#39;t summarise a block page as
 content.</p>
 <h2 id="quotas-and-limits">Quotas and limits<a class="anchor" href="#quotas-and-limits" aria-label="Link to this section">#</a></h2>
-<p>Every monthly allowance resets at the <strong>UTC</strong> month boundary. Not your
+<h3 id="checks">Checks<a class="anchor" href="#checks" aria-label="Link to this section">#</a></h3>
+<p>What a plan includes for checks is in
+<a href="/docs/guide-checks#limits">the checks guide</a>. Their runs and re-derivations are
+counted over the last 30 days, rolling.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Status</th>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>not_in_plan</code></td>
+<td><code>403</code></td>
+<td>Something the plan does not include, and the message names the plan that does: a run started with an API key on Free (what the GitHub Action and the Azure DevOps task do), a check that starts signed in on Free, a tunnel below Business</td>
+<td>Move up a tier, or leave it out</td>
+</tr>
+<tr>
+<td><code>schedule_too_frequent</code></td>
+<td><code>400</code></td>
+<td>An <code>intervalMinutes</code> faster than the plan runs checks: hourly on Free, 15 minutes on Starter, 5 on Team and up. The message says the fastest</td>
+<td>Ask for that or slower</td>
+</tr>
+<tr>
+<td><code>check_limit_reached</code></td>
+<td><code>429</code></td>
+<td>The plan&#39;s active checks are all in use</td>
+<td>Pause or delete one, or move up a tier</td>
+</tr>
+</tbody></table>
+</div><p>A check a downgrade left asking for something its plan no longer has (starting
+signed in, a tunnel) records an <code>error</code> saying which, and pauses itself.</p>
+<p>Inviting someone past the plan&#39;s seats is a <code>403</code> that says how many it has;
+an invitation holds its seat until it is accepted, revoked or expires.</p>
+<h3 id="browser-sessions">Browser sessions<a class="anchor" href="#browser-sessions" aria-label="Link to this section">#</a></h3>
+<p>Every monthly allowance below resets at the <strong>UTC</strong> month boundary. Not your
 timezone, not your billing date.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1319,7 +1379,7 @@ code, and roughly when it happened, and we&#39;ll look at the actual logs.</p>
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Errors">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-12-20</p>
+    <p class="updated">Last updated 2026-12-21</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
@@ -1340,6 +1400,8 @@ code, and roughly when it happened, and we&#39;ll look at the actual logs.</p>
     <a class="toc-2" href="#tunnels">Tunnels</a>
     <a class="toc-2" href="#blocked-not-broken">Blocked, not broken</a>
     <a class="toc-2" href="#quotas-and-limits">Quotas and limits</a>
+    <a class="toc-3" href="#checks">Checks</a>
+    <a class="toc-3" href="#browser-sessions">Browser sessions</a>
     <a class="toc-2" href="#a-retry-policy-that-works">A retry policy that works</a>
     <a class="toc-2" href="#reporting-abuse">Reporting abuse</a>
     <a class="toc-2" href="#still-stuck">Still stuck?</a>

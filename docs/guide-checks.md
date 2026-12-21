@@ -142,6 +142,8 @@ that can open it, and name that tunnel on the check (**Opens the site from** in
 the portal, `"tunnel"` in the API). Every page of the check then opens from
 there, and the steps are the same whichever way it opens the site.
 
+Tunnels are on the Business plan. Below it, naming one is a `403 not_in_plan`.
+
 ## Real bug, or fine?
 
 When a step stops working, the cause is either a redesign or a bug. A checkout
@@ -171,6 +173,12 @@ different now** and the next run works the journey out afresh and asks again.
 
 Answering takes a signed-in person. There is no API for it on purpose: a
 pipeline that could approve its own heals would be one that heals silently.
+
+**Making a pull request wait for the answer is on Team and up.** There, a
+healed check fails its suite until somebody says it is fine. On Free and
+Starter a heal counts as passed, since getting through a changed page is what
+self-healing is for, and the question is still asked: the GitHub Action
+reports it as a warning with the link instead of failing the build.
 
 **The pictures need artifact storage.** It is off unless
 `EXTRACT_ARTIFACTS_RETENTION_DAYS` is set (see the operator guide,
@@ -272,7 +280,8 @@ expectation always wins over a pinned one.
 
 Most of what is worth checking on a QA environment is behind a login, and a
 check's browser starts with no cookies. So one check signs in and saves the
-sign-in, and the others start from it.
+sign-in, and the others start from it. Checks that start signed in are on
+Starter and up.
 
 In the portal, name one under **Checks → Saved sign-ins**, then pick it on the
 new-check form: "signs in and saves to qa-admin" for the check that signs in,
@@ -377,9 +386,12 @@ So does one whose context was deleted.
 
 ## Scheduling
 
-`intervalMinutes` is floored at 5, on a check or a suite. Below that a run has
-not finished before the next is due, and it spends its whole allowance
-overlapping with itself.
+`intervalMinutes` is floored at your plan's fastest schedule, on a check or a
+suite: hourly on Free, every 15 minutes on Starter, every 5 on Team and
+Business. Asking for less is a `400 schedule_too_frequent` that says the
+fastest. A schedule set before a downgrade is kept, but the check runs no
+sooner than the new plan allows. Nothing runs more often than every 5 minutes:
+below that a run has not finished before the next is due.
 
 A check in a suite takes the suite's cadence; changing the suite's moves every
 member with it. Otherwise the number on the group would be a promise some of
@@ -391,11 +403,26 @@ schedule — the next tick picks it up from the database.
 
 ## Limits
 
-| | Free | Hobby | Pro | Scale |
+| | Free | Starter | Team | Business |
 |---|---|---|---|---|
-| Checks | 1 | 5 | 20 | 75 |
-| Runs/mo | 750 | 4,000 | 15,000 | 55,000 |
-| Re-derivations/mo | 10 | 60 | 400 | 2,000 |
+| Checks | 25 | 250 | Unlimited | Unlimited |
+| Runs | 1,000 | 15,000 | 100,000 | 500,000 |
+| Re-derivations | 25 | 200 | 1,000 | 5,000 |
+| Runs at once | 1 | 3 | 10 | 30 |
+| Fastest schedule | hourly | 15 min | 5 min | 5 min |
+| Runs from CI | — | ✓ | ✓ | ✓ |
+| Checks that start signed in | — | ✓ | ✓ | ✓ |
+| A pull request waits for approve-the-fix | — | — | ✓ | ✓ |
+| Tunnel to private sites | — | — | — | ✓ |
+| People | 1 | 3 | 10 | Unlimited |
+
+Runs and re-derivations are counted over **the last 30 days**, rolling, not per
+calendar month: a busy week stops counting thirty days later, whenever in the
+month it was. **Runs from CI** means starting a check or a suite with an API
+key, which is what the [GitHub Action](guide-github-actions.md) and the Azure DevOps
+task do; on Free, checks run on their schedule and from the portal, and an API
+key that starts one gets `403 not_in_plan`. A run is one check opening its
+pages once, whether the schedule, a suite run or the portal started it.
 
 A check that [signs in](#logging-in) for others is not counted in the first row.
 A check you pause gives its place up; one that
@@ -403,9 +430,16 @@ A check you pause gives its place up; one that
 comes back on its own when it passes. Switching a check back on, and importing
 from Azure DevOps, stop at the limit like creating one does.
 
-Runs are sized so every check your tier allows can run **hourly** — 730 a month
-each — and the allowance is a pool, so five checks every fifteen minutes costs
-the same as twenty hourly ones.
+**Runs at once** are a plan's checks running together, however they were
+started. A suite on Starter runs three of its checks at a time; past that a
+run waits its turn, and the scheduler leaves a busy organisation's due checks
+for the next tick rather than queueing them. **People** counts members and
+invitations not yet answered, so an invitation holds its seat until it is
+accepted, revoked or expires.
+
+The runs are a pool. Twenty-five hourly checks on Free use 1,000 runs in under
+two days, and then pause; the same checks daily use 750 in thirty days. On
+Starter, a check every 15 minutes is 2,880 runs in thirty days.
 
 **Re-derivations are capped separately** because they are the only expensive
 part. A run replays steps that are already known; re-deriving runs a language
@@ -415,6 +449,10 @@ existing steps rather than paying to work them out again — which is also the
 honest answer, because something re-deriving that often is being rebuilt faster
 than any check can track it.
 
+If a downgrade leaves a check asking for something the new plan does not have,
+such as starting signed in or a tunnel, its next run says so and the check
+pauses itself rather than spending a run on the same refusal every hour.
+
 ## Going over
 
 **Your checks do not stop when the allowance runs out.** Monitoring that goes
@@ -423,7 +461,7 @@ allowance is where billing starts, not where the product stops:
 
 | | |
 |---|---|
-| Extra check run | €0.01 |
+| Extra check run | €0.004 |
 | Extra re-derivation | €0.05 |
 
 Both are deliberately more than the plan works out at per run — moving up a
@@ -440,13 +478,13 @@ suite run fails while they are paused, because nothing was checked.
 `GET /v1/checks/usage` shows where you are:
 
 ```json
-{ "plan": "Pro", "runsUsed": 15500, "runsIncluded": 15000,
-  "healsUsed": 410, "healsIncluded": 400,
-  "overageMicros": 5500000, "overageCapMicros": 99000000, "overageBilled": true }
+{ "plan": "Starter", "runsUsed": 15500, "runsIncluded": 15000,
+  "healsUsed": 210, "healsIncluded": 200,
+  "overageMicros": 2500000, "overageCapMicros": 49000000, "overageBilled": true }
 ```
 
-Amounts are micro-EUR — €5.50 of overage against a €99.00 ceiling. Cents cannot
-represent a €0.01 charge without rounding a real one to nothing.
+Amounts are micro-EUR — €2.50 of overage against a €49.00 ceiling. Cents cannot
+represent a €0.004 charge without rounding a real one to nothing.
 
 The free plan has nothing to bill against, so there the allowance is still a
 wall: checks pause, and the check is fine — the month is not.
@@ -463,9 +501,11 @@ on the group is the version somebody can read — "Checkout, every 15 minutes,
 seven checks" answers what runs when in one line. A check outside any suite
 keeps its own, because it has no group to inherit from.
 
-Then you can run the whole group at once and get a single result. Only `passed`
-counts as passed: a page that changed and that nobody has approved fails the run,
-and so does a check that left no result.
+Then you can run the whole group at once and get a single result. On Team and
+up only `passed` counts as passed: a page that changed and that nobody has
+approved fails the run. Below Team a `healed` check counts as passed too, and
+the result says so with `"fixesNeedApproval": false`. Either way a check that
+left no result fails it.
 
 ```
 Checkout · 6 passed · 1 failed of 7 · 86%
