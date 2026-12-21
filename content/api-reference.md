@@ -5,7 +5,7 @@ Three surfaces, three hostnames:
 | Host | What lives there |
 |---|---|
 | `api.runbrowser.dev` | [Checks](#checks) and suites, [autopilot](#autopilot), [browser contexts](#browser-contexts) |
-| `connect.runbrowser.dev` | [`POST /screenshot`](#rest-shortcuts), [MCP](#mcp) |
+| `connect.runbrowser.dev` | [`POST /screenshot`](#rest-shortcuts), [MCP](#mcp), [tunnels](#tunnels) |
 | `app.runbrowser.dev` | Dashboard, auth, keys, billing, usage |
 
 Auth everywhere is your API key, as `Authorization: Bearer ab_…`. The
@@ -536,7 +536,10 @@ and how to write a good task are in the [checks guide](guide-checks.md).
 {
   "name": "Checkout still reaches payment",
   "task": "Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option.",
-  "intervalMinutes": 60
+  "intervalMinutes": 60,
+  "contextId": null,
+  "savesContext": false,
+  "tunnel": null
 }
 ```
 
@@ -545,7 +548,8 @@ and how to write a good task are in the [checks guide](guide-checks.md).
   "checkId": "…", "name": "Checkout still reaches payment",
   "task": "…", "intervalMinutes": 60, "enabled": true, "learned": false,
   "lastStatus": null, "lastRunAt": null, "nextRunAt": "2026-08-23T12:00:00Z",
-  "consecutiveFailures": 0, "createdAt": "2026-08-23T12:00:00Z"
+  "consecutiveFailures": 0, "createdAt": "2026-08-23T12:00:00Z",
+  "contextId": null, "savesContext": false, "tunnel": null
 }
 ```
 
@@ -553,18 +557,40 @@ and how to write a good task are in the [checks guide](guide-checks.md).
 has not learned has never been able to fail. `intervalMinutes` is 5 at the
 lowest — below that a run has not finished before the next is due.
 
+`contextId` names a [browser context](#browser-contexts), and every browser the
+check opens starts with its cookies. With `savesContext: true` it is instead
+the check that signs in: it starts signed out, and when a run passes, the
+cookies it ended with replace the context's. One check saves into each context.
+How the two fit together is in [logging in](guide-checks.md#logging-in).
+`savesContext` without `contextId` is `400`, a context that is not this org's
+is `404`, and a second check saving into the same context is `409`.
+A check that saves a sign-in another active check starts from is not counted
+towards the plan's check limit, and one that paused itself is, since it comes
+back on its own. Past that limit, creating a check is `429`.
+
+`tunnel` names a [tunnel](#tunnels), and every page the check opens goes
+through it: for a site only your network reaches. A name that could not name
+one is `400` `invalid_tunnel`; a tunnel that is not connected when the check
+runs makes that run an `error` saying so.
+
 `GET /v1/checks` lists them. `GET /v1/checks/{checkId}` reads one.
-`PATCH /v1/checks/{checkId}` takes `name`, `intervalMinutes` and `enabled`;
-re-enabling clears the failure count. A check you disable stays out of suite
+`PATCH /v1/checks/{checkId}` takes `name`, `intervalMinutes`, `enabled`,
+`contextId` (`""` to start signed out), `savesContext` and `tunnel` (`""` for
+none; the steps stay). Re-enabling clears
+the failure count. Changing where it starts forgets the steps, and the next run
+works them out again. A check you disable stays out of suite
 runs. One that paused itself after repeated failures also reads
 `"enabled": false`, but [stays in and fails](guide-checks.md#a-check-that-paused-itself-still-counts)
-until a run passes. `DELETE /v1/checks/{checkId}` removes it.
+until a run passes. A change that would take the org past its check limit, such
+as switching a check back on, is `429` and applies none of it.
+`DELETE /v1/checks/{checkId}` removes it.
 
 ### `POST /v1/checks/{checkId}/run`
 
 Runs it now rather than waiting for the schedule, and returns the result.
 Synchronous, unlike an autopilot run: a replay is seconds, and "is it working
-right now" is worthless as a promise to answer later.
+right now" is worthless as a promise to answer later. `?tunnel=name` opens its
+pages through that [tunnel](#tunnels) for this run instead of the check's own.
 
 ### `GET /v1/checks/{checkId}/runs`
 
@@ -584,10 +610,10 @@ right now" is worthless as a promise to answer later.
 | Status | Meaning |
 |---|---|
 | `passed` | Every step ran and every assertion held |
-| `failed` | Every step ran and an assertion no longer holds; or the site [answered with an error, or not at all](guide-checks.md#an-error-page-is-a-failure); or the page changed and somebody said that was a bug. **This is a finding** |
+| `failed` | Every step ran and an assertion no longer holds; or the site [answered with an error, or not at all](guide-checks.md#an-error-page-is-a-failure); or it [no longer took the saved sign-in](guide-checks.md#when-the-sign-in-has-expired), and `detail` starts `signed out:`; or the page changed and somebody said that was a bug. **This is a finding** |
 | `drifted` | A step could not be carried out and the journey could not be re-derived |
 | `healed` | A step could not be carried out and another way through was found. **Not a pass**: it waits for a person to say whether the change was meant |
-| `error` | Something on our side, or the allowance is spent |
+| `error` | Something on our side; the allowance is spent; or the browser context it starts from is empty or was deleted |
 
 `healId` and `reviewUrl` are set when a run was about a change like that. Open
 `reviewUrl` signed in to answer
@@ -623,7 +649,8 @@ person paused.
 Runs every check in the suite now and returns the result. This is the call a
 deploy pipeline makes. It is synchronous, and every check runs even after one
 fails; [suites](guide-checks.md#suites-and-running-them-after-a-deploy) says
-why.
+why. Checks with `savesContext` run first and the rest wait for them, so what
+starts signed in starts from a sign-in made for this run.
 
 ```json
 {
@@ -637,6 +664,10 @@ why.
 }
 ```
 
+`?tunnel=name` runs every check of this run through that [tunnel](#tunnels),
+whatever each names itself, and only for this run: how a CI job checks the app
+it just started. See [from a CI job](guide-tunnel.md#from-a-ci-job).
+
 `failed` counts everything that did not pass, including drift, errors and a
 `healed` case nobody has approved; each case says which. The answer is `200`
 when the run worked, whatever it found, so read `run.failed`. `400` means the
@@ -649,7 +680,9 @@ plan; see [going over](guide-checks.md#going-over).
 
 A saved cookie jar, so a run does not have to log in again every time. A
 container is destroyed on release and Chromium's profile goes with it, so
-without one every session starts signed out of everything.
+without one every browser starts signed out of everything. A check names one
+with `contextId`, and one check fills it by signing in; see
+[logging in](guide-checks.md#logging-in).
 
 ### `POST /v1/contexts`
 
@@ -671,7 +704,9 @@ for someone else's site, and only the browser has any use for them.
 `DELETE /v1/contexts/{contextId}` removes one, and is `204` whether or not it
 was there: deleting the same thing twice gets you what you wanted both times.
 
-### Using one
+### Using one with a session
+
+> **Unlisted.** Sessions answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. With checks, use `contextId` and `savesContext` on [`POST /v1/checks`](#post-v1checks) instead.
 
 Pass it at session create:
 
@@ -819,10 +854,41 @@ is no "keep forever".
 
 ---
 
+## Tunnels
+
+On `connect.runbrowser.dev`. An agent you run inside your network holds a
+connection here, and checks that name it open their pages through it. How to
+run one is in the [tunnel guide](guide-tunnel.md).
+
+### `GET /tunnel/agent/{platform}`
+
+The agent itself, for `linux-amd64`, `linux-arm64`, `darwin-amd64`,
+`darwin-arm64` or `windows-amd64`. No key needed.
+
+### `GET /v1/tunnels`
+
+Your organisation's connected tunnels.
+
+```json
+[
+  { "name": "staging", "agents": 1, "connectedAt": "2026-12-21T08:00:00Z",
+    "allow": ["qa.internal", "localhost:3000"], "from": "198.51.100.4" }
+]
+```
+
+`agents` counts the agents connected under that name; the newest is used, and
+`allow` and `from` are its. An empty `allow` means it opens anything its
+machine reaches.
+
+### `GET /v1/tunnel`
+
+The agent's own connection, a websocket. Not for calling by hand.
+
 ## MCP
 
 `POST https://connect.runbrowser.dev/mcp` — Model Context Protocol over
-Streamable HTTP. Twelve `browser_*` tools. `fetch`, `search` and `extract` are
+Streamable HTTP. Twelve `browser_*` tools. `?tunnel=name` opens every page of
+the connection through that [tunnel](#tunnels). `fetch`, `search` and `extract` are
 [unlisted](unlisted.md). See [mcp.md](mcp.md).
 
 ---

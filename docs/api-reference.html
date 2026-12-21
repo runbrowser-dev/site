@@ -43,6 +43,7 @@
         <a class="nav-link " href="/docs/guide-checks">Checks</a>
         <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
         <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
@@ -112,6 +113,14 @@
           </div>
         </div>
         <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
           <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
           
         </div>
@@ -173,7 +182,7 @@
 </tr>
 <tr>
 <td><code>connect.runbrowser.dev</code></td>
-<td><a href="#rest-shortcuts"><code>POST /screenshot</code></a>, <a href="#mcp">MCP</a></td>
+<td><a href="#rest-shortcuts"><code>POST /screenshot</code></a>, <a href="#mcp">MCP</a>, <a href="#tunnels">tunnels</a></td>
 </tr>
 <tr>
 <td><code>app.runbrowser.dev</code></td>
@@ -675,34 +684,62 @@ and how to write a good task are in the <a href="/docs/guide-checks">checks guid
 <div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
   &quot;name&quot;: &quot;Checkout still reaches payment&quot;,
   &quot;task&quot;: &quot;Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option.&quot;,
-  &quot;intervalMinutes&quot;: 60
+  &quot;intervalMinutes&quot;: 60,
+  &quot;contextId&quot;: null,
+  &quot;savesContext&quot;: false,
+  &quot;tunnel&quot;: null
 }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
   <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout still reaches payment"</span><span class="token punctuation">,</span>
   <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option."</span><span class="token punctuation">,</span>
-  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span>
+  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span>
+  <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span>
+  <span class="token property">"savesContext"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  <span class="token property">"tunnel"</span><span class="token operator">:</span> <span class="token null keyword">null</span>
 <span class="token punctuation">}</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
   &quot;checkId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout still reaches payment&quot;,
   &quot;task&quot;: &quot;…&quot;, &quot;intervalMinutes&quot;: 60, &quot;enabled&quot;: true, &quot;learned&quot;: false,
   &quot;lastStatus&quot;: null, &quot;lastRunAt&quot;: null, &quot;nextRunAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
-  &quot;consecutiveFailures&quot;: 0, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot;
+  &quot;consecutiveFailures&quot;: 0, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
+  &quot;contextId&quot;: null, &quot;savesContext&quot;: false, &quot;tunnel&quot;: null
 }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
   <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout still reaches payment"</span><span class="token punctuation">,</span>
   <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span> <span class="token property">"enabled"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"learned"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
   <span class="token property">"lastStatus"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"lastRunAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"nextRunAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
-  <span class="token property">"consecutiveFailures"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span>
+  <span class="token property">"consecutiveFailures"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
+  <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"savesContext"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> <span class="token property">"tunnel"</span><span class="token operator">:</span> <span class="token null keyword">null</span>
 <span class="token punctuation">}</span></code></pre></div><p><code>learned</code> is false until the first run has worked the steps out. A check that
 has not learned has never been able to fail. <code>intervalMinutes</code> is 5 at the
 lowest — below that a run has not finished before the next is due.</p>
+<p><code>contextId</code> names a <a href="#browser-contexts">browser context</a>, and every browser the
+check opens starts with its cookies. With <code>savesContext: true</code> it is instead
+the check that signs in: it starts signed out, and when a run passes, the
+cookies it ended with replace the context&#39;s. One check saves into each context.
+How the two fit together is in <a href="/docs/guide-checks#logging-in">logging in</a>.
+<code>savesContext</code> without <code>contextId</code> is <code>400</code>, a context that is not this org&#39;s
+is <code>404</code>, and a second check saving into the same context is <code>409</code>.
+A check that saves a sign-in another active check starts from is not counted
+towards the plan&#39;s check limit, and one that paused itself is, since it comes
+back on its own. Past that limit, creating a check is <code>429</code>.</p>
+<p><code>tunnel</code> names a <a href="#tunnels">tunnel</a>, and every page the check opens goes
+through it: for a site only your network reaches. A name that could not name
+one is <code>400</code> <code>invalid_tunnel</code>; a tunnel that is not connected when the check
+runs makes that run an <code>error</code> saying so.</p>
 <p><code>GET /v1/checks</code> lists them. <code>GET /v1/checks/{checkId}</code> reads one.
-<code>PATCH /v1/checks/{checkId}</code> takes <code>name</code>, <code>intervalMinutes</code> and <code>enabled</code>;
-re-enabling clears the failure count. A check you disable stays out of suite
+<code>PATCH /v1/checks/{checkId}</code> takes <code>name</code>, <code>intervalMinutes</code>, <code>enabled</code>,
+<code>contextId</code> (<code>&quot;&quot;</code> to start signed out), <code>savesContext</code> and <code>tunnel</code> (<code>&quot;&quot;</code> for
+none; the steps stay). Re-enabling clears
+the failure count. Changing where it starts forgets the steps, and the next run
+works them out again. A check you disable stays out of suite
 runs. One that paused itself after repeated failures also reads
 <code>&quot;enabled&quot;: false</code>, but <a href="/docs/guide-checks#a-check-that-paused-itself-still-counts">stays in and fails</a>
-until a run passes. <code>DELETE /v1/checks/{checkId}</code> removes it.</p>
+until a run passes. A change that would take the org past its check limit, such
+as switching a check back on, is <code>429</code> and applies none of it.
+<code>DELETE /v1/checks/{checkId}</code> removes it.</p>
 <h3 id="post-v1checkscheckidrun"><code>POST /v1/checks/{checkId}/run</code><a class="anchor" href="#post-v1checkscheckidrun" aria-label="Link to this section">#</a></h3>
 <p>Runs it now rather than waiting for the schedule, and returns the result.
 Synchronous, unlike an autopilot run: a replay is seconds, and &quot;is it working
-right now&quot; is worthless as a promise to answer later.</p>
+right now&quot; is worthless as a promise to answer later. <code>?tunnel=name</code> opens its
+pages through that <a href="#tunnels">tunnel</a> for this run instead of the check&#39;s own.</p>
 <h3 id="get-v1checkscheckidruns"><code>GET /v1/checks/{checkId}/runs</code><a class="anchor" href="#get-v1checkscheckidruns" aria-label="Link to this section">#</a></h3>
 <div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[
   {
@@ -732,7 +769,7 @@ right now&quot; is worthless as a promise to answer later.</p>
 </tr>
 <tr>
 <td><code>failed</code></td>
-<td>Every step ran and an assertion no longer holds; or the site <a href="/docs/guide-checks#an-error-page-is-a-failure">answered with an error, or not at all</a>; or the page changed and somebody said that was a bug. <strong>This is a finding</strong></td>
+<td>Every step ran and an assertion no longer holds; or the site <a href="/docs/guide-checks#an-error-page-is-a-failure">answered with an error, or not at all</a>; or it <a href="/docs/guide-checks#when-the-sign-in-has-expired">no longer took the saved sign-in</a>, and <code>detail</code> starts <code>signed out:</code>; or the page changed and somebody said that was a bug. <strong>This is a finding</strong></td>
 </tr>
 <tr>
 <td><code>drifted</code></td>
@@ -744,7 +781,7 @@ right now&quot; is worthless as a promise to answer later.</p>
 </tr>
 <tr>
 <td><code>error</code></td>
-<td>Something on our side, or the allowance is spent</td>
+<td>Something on our side; the allowance is spent; or the browser context it starts from is empty or was deleted</td>
 </tr>
 </tbody></table>
 </div><p><code>healId</code> and <code>reviewUrl</code> are set when a run was about a change like that. Open
@@ -778,7 +815,8 @@ person paused.</p>
 <p>Runs every check in the suite now and returns the result. This is the call a
 deploy pipeline makes. It is synchronous, and every check runs even after one
 fails; <a href="/docs/guide-checks#suites-and-running-them-after-a-deploy">suites</a> says
-why.</p>
+why. Checks with <code>savesContext</code> run first and the rest wait for them, so what
+starts signed in starts from a sign-in made for this run.</p>
 <div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
   &quot;run&quot;: { &quot;suiteRunId&quot;: &quot;…&quot;, &quot;passed&quot;: 6, &quot;failed&quot;: 1, &quot;total&quot;: 7, &quot;passRate&quot;: 86,
            &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 41000 },
@@ -795,7 +833,10 @@ why.</p>
       <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"failed"</span><span class="token punctuation">,</span> <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[…]"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9100</span><span class="token punctuation">,</span>
       <span class="token property">"healId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"reviewUrl"</span><span class="token operator">:</span> <span class="token null keyword">null</span> <span class="token punctuation">}</span>
   <span class="token punctuation">]</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>failed</code> counts everything that did not pass, including drift, errors and a
+<span class="token punctuation">}</span></code></pre></div><p><code>?tunnel=name</code> runs every check of this run through that <a href="#tunnels">tunnel</a>,
+whatever each names itself, and only for this run: how a CI job checks the app
+it just started. See <a href="/docs/guide-tunnel#from-a-ci-job">from a CI job</a>.</p>
+<p><code>failed</code> counts everything that did not pass, including drift, errors and a
 <code>healed</code> case nobody has approved; each case says which. The answer is <code>200</code>
 when the run worked, whatever it found, so read <code>run.failed</code>. <code>400</code> means the
 suite has nothing to run, and <code>404</code> that there is no such suite in this org.</p>
@@ -804,7 +845,9 @@ plan; see <a href="/docs/guide-checks#going-over">going over</a>.</p>
 <h2 id="browser-contexts">Browser contexts<a class="anchor" href="#browser-contexts" aria-label="Link to this section">#</a></h2>
 <p>A saved cookie jar, so a run does not have to log in again every time. A
 container is destroyed on release and Chromium&#39;s profile goes with it, so
-without one every session starts signed out of everything.</p>
+without one every browser starts signed out of everything. A check names one
+with <code>contextId</code>, and one check fills it by signing in; see
+<a href="/docs/guide-checks#logging-in">logging in</a>.</p>
 <h3 id="post-v1contexts"><code>POST /v1/contexts</code><a class="anchor" href="#post-v1contexts" aria-label="Link to this section">#</a></h3>
 <div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;staging-admin&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging-admin"</span> <span class="token punctuation">}</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;contextId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;staging-admin&quot;, &quot;hasState&quot;: false,
   &quot;updatedAt&quot;: null, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging-admin"</span><span class="token punctuation">,</span> <span class="token property">"hasState"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
@@ -815,7 +858,10 @@ for someone else&#39;s site, and only the browser has any use for them.</p>
 <p><code>GET /v1/contexts</code> lists this org&#39;s contexts, newest first.
 <code>DELETE /v1/contexts/{contextId}</code> removes one, and is <code>204</code> whether or not it
 was there: deleting the same thing twice gets you what you wanted both times.</p>
-<h3 id="using-one">Using one<a class="anchor" href="#using-one" aria-label="Link to this section">#</a></h3>
+<h3 id="using-one-with-a-session">Using one with a session<a class="anchor" href="#using-one-with-a-session" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p><strong>Unlisted.</strong> Sessions answer <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. With checks, use <code>contextId</code> and <code>savesContext</code> on <a href="#post-v1checks"><code>POST /v1/checks</code></a> instead.</p>
+</blockquote>
 <p>Pass it at session create:</p>
 <div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;keepAlive&quot;: true, &quot;contextId&quot;: &quot;…&quot;, &quot;persistContext&quot;: true }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"keepAlive"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"persistContext"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><p><code>contextId</code> loads the jar into the browser <strong>before anything navigates</strong>, so
 your first request is already authenticated rather than landing on a login
@@ -929,9 +975,30 @@ a screenshot only appears to.</p>
 touch — where it is enabled, retention is bounded by construction and there
 is no &quot;keep forever&quot;.</p>
 <hr>
+<h2 id="tunnels">Tunnels<a class="anchor" href="#tunnels" aria-label="Link to this section">#</a></h2>
+<p>On <code>connect.runbrowser.dev</code>. An agent you run inside your network holds a
+connection here, and checks that name it open their pages through it. How to
+run one is in the <a href="/docs/guide-tunnel">tunnel guide</a>.</p>
+<h3 id="get-tunnelagentplatform"><code>GET /tunnel/agent/{platform}</code><a class="anchor" href="#get-tunnelagentplatform" aria-label="Link to this section">#</a></h3>
+<p>The agent itself, for <code>linux-amd64</code>, <code>linux-arm64</code>, <code>darwin-amd64</code>,
+<code>darwin-arm64</code> or <code>windows-amd64</code>. No key needed.</p>
+<h3 id="get-v1tunnels"><code>GET /v1/tunnels</code><a class="anchor" href="#get-v1tunnels" aria-label="Link to this section">#</a></h3>
+<p>Your organisation&#39;s connected tunnels.</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[
+  { &quot;name&quot;: &quot;staging&quot;, &quot;agents&quot;: 1, &quot;connectedAt&quot;: &quot;2026-12-21T08:00:00Z&quot;,
+    &quot;allow&quot;: [&quot;qa.internal&quot;, &quot;localhost:3000&quot;], &quot;from&quot;: &quot;198.51.100.4&quot; }
+]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span>
+  <span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging"</span><span class="token punctuation">,</span> <span class="token property">"agents"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"connectedAt"</span><span class="token operator">:</span> <span class="token string">"2026-12-21T08:00:00Z"</span><span class="token punctuation">,</span>
+    <span class="token property">"allow"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"qa.internal"</span><span class="token punctuation">,</span> <span class="token string">"localhost:3000"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"from"</span><span class="token operator">:</span> <span class="token string">"198.51.100.4"</span> <span class="token punctuation">}</span>
+<span class="token punctuation">]</span></code></pre></div><p><code>agents</code> counts the agents connected under that name; the newest is used, and
+<code>allow</code> and <code>from</code> are its. An empty <code>allow</code> means it opens anything its
+machine reaches.</p>
+<h3 id="get-v1tunnel"><code>GET /v1/tunnel</code><a class="anchor" href="#get-v1tunnel" aria-label="Link to this section">#</a></h3>
+<p>The agent&#39;s own connection, a websocket. Not for calling by hand.</p>
 <h2 id="mcp">MCP<a class="anchor" href="#mcp" aria-label="Link to this section">#</a></h2>
 <p><code>POST https://connect.runbrowser.dev/mcp</code> — Model Context Protocol over
-Streamable HTTP. Twelve <code>browser_*</code> tools. <code>fetch</code>, <code>search</code> and <code>extract</code> are
+Streamable HTTP. Twelve <code>browser_*</code> tools. <code>?tunnel=name</code> opens every page of
+the connection through that <a href="#tunnels">tunnel</a>. <code>fetch</code>, <code>search</code> and <code>extract</code> are
 <a href="/docs/unlisted">unlisted</a>. See <a href="/docs/mcp">mcp.md</a>.</p>
 <hr>
 <h2 id="metrics">Metrics<a class="anchor" href="#metrics" aria-label="Link to this section">#</a></h2>
@@ -998,7 +1065,7 @@ waiting out a cache TTL.</p>
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20API%20reference">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-08-23</p>
+    <p class="updated">Last updated 2026-12-20</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
@@ -1031,11 +1098,15 @@ waiting out a cache TTL.</p>
     <a class="toc-3" href="#post-v1suitessuiteidrun">POST /v1/suites/{suiteId}/run</a>
     <a class="toc-2" href="#browser-contexts">Browser contexts</a>
     <a class="toc-3" href="#post-v1contexts">POST /v1/contexts</a>
-    <a class="toc-3" href="#using-one">Using one</a>
+    <a class="toc-3" href="#using-one-with-a-session">Using one with a session</a>
     <a class="toc-2" href="#primitives">Primitives</a>
     <a class="toc-3" href="#post-v1fetch">POST /v1/fetch</a>
     <a class="toc-3" href="#post-v1search">POST /v1/search</a>
     <a class="toc-3" href="#post-v1extract">POST /v1/extract</a>
+    <a class="toc-2" href="#tunnels">Tunnels</a>
+    <a class="toc-3" href="#get-tunnelagentplatform">GET /tunnel/agent/{platform}</a>
+    <a class="toc-3" href="#get-v1tunnels">GET /v1/tunnels</a>
+    <a class="toc-3" href="#get-v1tunnel">GET /v1/tunnel</a>
     <a class="toc-2" href="#mcp">MCP</a>
     <a class="toc-2" href="#metrics">Metrics</a>
     <a class="toc-2" href="#errors">Errors</a>

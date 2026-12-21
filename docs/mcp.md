@@ -36,6 +36,12 @@ Clients with native remote-server support (including Claude Code via
 `claude mcp add --transport http`) can point straight at the URL with the
 same header.
 
+For a site only your network reaches, add `?tunnel=<name>` to the URL
+(`https://connect.example.com/mcp?tunnel=staging`) and run
+[`runbrowser-tunnel`](guide-tunnel.md) where the site can be opened. Every page
+of that connection opens through it, and private addresses such as
+`localhost` and `10.…`, refused otherwise, are allowed.
+
 ## Tools
 
 > **Unlisted.** `fetch`, `search` and `extract` are left out of `tools/list`, and calling one returns "unknown tool", unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). The twelve `browser_*` tools are on every account.
@@ -173,6 +179,35 @@ For code, every tool that looked at a page returns its status in the result's
 `httpStatus` is the document's own, after redirects. `failed` means nothing
 answered, and `httpStatus` is then 0. `wall` names the bot wall in the way,
 such as `Cloudflare` or `DataDome`, and is absent when there is none.
+
+### Alerts, confirm boxes and prompts
+
+A dialog stops the page until it is answered, so every one is answered the
+moment it opens, during the call that set it off, and reported with that
+call's result:
+
+```
+Clicked #delete
+The page showed a confirm box: "Delete this order?". Answered OK. Repeat the action with dialog: "dismiss" to answer Cancel.
+```
+
+The default is what a person who clicked that button means: OK to a confirm
+box, the page's own suggestion to a prompt, and "leave" to a page that asks
+before it is left. `browser_navigate`, `browser_click`, `browser_type`,
+`browser_press_key` and `browser_select_option` take `dialog: "dismiss"` to
+answer a confirm box or prompt with Cancel, and `dialogText` for what to type
+into a prompt:
+
+```json
+{ "name": "browser_click", "arguments": { "selector": "#delete", "dialog": "dismiss" } }
+```
+
+An alert has only one button and is always acknowledged. For code, the dialogs
+are also in `_meta.dialogs`, each with its `type`, `message` and `answer`.
+
+A dialog the page opens on its own between calls, on a timer, cannot be seen
+or answered by anybody, and the page stays stopped. The next call says the page
+is not responding, and `browser_navigate` opens a page again.
 
 ### Multi-step flows
 

@@ -43,6 +43,7 @@
         <a class="nav-link active" href="/docs/guide-checks">Checks</a>
         <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
         <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
@@ -109,6 +110,14 @@
             <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
             <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
             <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -200,7 +209,7 @@ runs are measured in tens — a replay costs browser-seconds, not tokens.</p>
 </tr>
 <tr>
 <td><code>failed</code></td>
-<td>Every step ran, and an assertion no longer holds. Or the site <a href="#an-error-page-is-a-failure">answered with an error</a></td>
+<td>Every step ran, and an assertion no longer holds. Or the site <a href="#an-error-page-is-a-failure">answered with an error</a>, or <a href="#when-the-sign-in-has-expired">no longer took the saved sign-in</a></td>
 <td><strong>Tell you.</strong> The check is left exactly as it is</td>
 </tr>
 <tr>
@@ -264,9 +273,10 @@ worked out again and nobody is asked about it.</p>
 them while they look a visitor over, and then let them in. Every other error is
 reported at once.</li>
 <li><strong>A bot wall still there after the wait is named</strong>, and the run fails with
-<em>&quot;a bot wall (Cloudflare) blocked the check: allowlist our egress IP&quot;</em>. We
-don&#39;t solve walls or route around them, so the way past is for the site to let
-us in.</li>
+<em>&quot;a bot wall (Cloudflare) blocked the check: allowlist our egress IP
+203.0.113.7&quot;</em>, with our real address. We don&#39;t solve walls or route around
+them, so the way past is for the site to let us in: see
+<a href="#letting-our-browsers-in">letting our browsers in</a>.</li>
 <li><strong>It is the page that counts</strong>, not what the page loads. A missing image or a
 failed request from a script does not fail a check by itself.</li>
 <li><strong>The first run is held to the same rule.</strong> If the address in the task answers
@@ -278,6 +288,31 @@ number: <em>&quot;Open shop.example.com/nothing-here and confirm it answers 404 
 a search box.&quot;</em> The same goes for an app whose host serves its inner pages with a
 404. Only the status you name is accepted, and the number does not count as part
 of an address or a price.</p>
+<h2 id="letting-our-browsers-in">Letting our browsers in<a class="anchor" href="#letting-our-browsers-in" aria-label="Link to this section">#</a></h2>
+<p>Every page a check opens is asked for from one IPv4 address, the same for every
+check and every customer. If a bot wall, or the firewall in front of a QA
+environment, stops a check, allowlist that address there.</p>
+<p>You don&#39;t have to look it up when it matters: a check stopped by a wall names it
+in the failure. It is also under <strong>Settings → Endpoints</strong> in the portal, and at
+an address anyone can fetch without a key, for a pipeline that writes firewall
+rules:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl https://api.runbrowser.dev/egress
+# {&quot;ip&quot;:&quot;203.0.113.7&quot;}">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> https://api.runbrowser.dev/egress
+<span class="token comment"># {"ip":"203.0.113.7"}</span></code></pre></div><ul>
+<li><strong>It is IPv4 only.</strong> Our browsers have no IPv6, so a rule for IPv4 covers them.</li>
+<li><strong>It is shared.</strong> Every customer&#39;s checks come from it, so letting it in lets
+in any check pointed at your site, not only yours. Allowlist it on the hosts
+your checks open rather than everywhere.</li>
+<li><strong>Allowlisting reaches a site on the internet.</strong> A QA environment that only
+answers inside your own network is out of reach whatever you allowlist. For
+that, run <a href="/docs/guide-tunnel">the tunnel</a> on a machine inside it.</li>
+</ul>
+<h2 id="sites-only-your-network-reaches">Sites only your network reaches<a class="anchor" href="#sites-only-your-network-reaches" aria-label="Link to this section">#</a></h2>
+<p>A QA environment inside your network, a staging host behind a VPN, the app a CI
+job has just started: run <a href="/docs/guide-tunnel"><code>runbrowser-tunnel</code></a> on a machine
+that can open it, and name that tunnel on the check (<strong>Opens the site from</strong> in
+the portal, <code>&quot;tunnel&quot;</code> in the API). Every page of the check then opens from
+there, and the steps are the same whichever way it opens the site.</p>
 <h2 id="real-bug-or-fine">Real bug, or fine?<a class="anchor" href="#real-bug-or-fine" aria-label="Link to this section">#</a></h2>
 <p>When a step stops working, the cause is either a redesign or a bug. A checkout
 button that moved into a menu and a checkout button that vanished while some
@@ -345,6 +380,12 @@ the header changes there is nothing left to re-derive from.</p>
 <p>Name the thing that must be true. &quot;Confirm the total is €98.44&quot; gives the check
 something to assert; &quot;check the basket page&quot; does not, and a check with no
 assertions can only ever detect a page that fails to load.</p>
+<p><strong>Addresses</strong> can be written with or without <code>https://</code>, and with a port:
+<code>qa.example.com:4599/checkout</code> is opened as it reads. Without a scheme, a
+public name gets <code>https://</code>, and <code>localhost</code>, an IP address or a private name
+(<code>.internal</code>, <code>.local</code>, <code>.test</code>, <code>.lan</code>, <code>.corp</code>) gets <code>http://</code>. Write the
+scheme when that guess is wrong for your site. A private name is only
+reachable through <a href="/docs/guide-tunnel">a tunnel</a> running where it resolves.</p>
 <h2 id="what-it-ends-up-watching">What it ends up watching<a class="anchor" href="#what-it-ends-up-watching" aria-label="Link to this section">#</a></h2>
 <p>You do not have to state an expected value. The first run reads the page, and
 whatever it finds and can <strong>verify against the page</strong> becomes what the check
@@ -403,12 +444,95 @@ anything to look for:</p>
 <a href="/docs/api-reference#post-v1agentsruns"><code>POST /v1/agents/runs</code></a>. A stated
 expectation always wins over a pinned one.</p>
 <h2 id="logging-in">Logging in<a class="anchor" href="#logging-in" aria-label="Link to this section">#</a></h2>
-<p>A check starts signed out. Starting it from a saved sign-in is not built yet:
-a check cannot take a <a href="/docs/api-reference#browser-contexts">browser context</a>.</p>
-<p>Until it is, the task can sign in itself: <em>&quot;Sign in as <a href="mailto:qa@shop.example">qa@shop.example</a> with
-password …, then open the basket and check the total is shown.&quot;</em> Use an account
-made for testing. The task is stored as written, and it is sent to the model
-when the steps are worked out.</p>
+<p>Most of what is worth checking on a QA environment is behind a login, and a
+check&#39;s browser starts with no cookies. So one check signs in and saves the
+sign-in, and the others start from it.</p>
+<p>In the portal, name one under <strong>Checks → Saved sign-ins</strong>, then pick it on the
+new-check form: &quot;signs in and saves to qa-admin&quot; for the check that signs in,
+&quot;starts signed in as qa-admin&quot; for the rest. The panel shows whether anything
+is saved in it yet and when, and which check signs in to it.</p>
+<p>With the API, first make a <a href="/docs/api-reference#browser-contexts">browser context</a> to keep it in:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://api.runbrowser.dev/v1/contexts \
+  -H &quot;Authorization: Bearer ab_…&quot; -H 'Content-Type: application/json' \
+  -d '{&quot;name&quot;: &quot;qa-admin&quot;}'">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/contexts <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer ab_…"</span> <span class="token parameter variable">-H</span> <span class="token string">'Content-Type: application/json'</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-d</span> <span class="token string">'{"name": "qa-admin"}'</span></code></pre></div><p>Then the check that signs in, with <code>savesContext</code>:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
+  &quot;name&quot;: &quot;QA admin can sign in&quot;,
+  &quot;task&quot;: &quot;Go to qa.shop.example/login, sign in as qa-admin@shop.example with password …, and confirm the dashboard greets QA Admin.&quot;,
+  &quot;contextId&quot;: &quot;…&quot;,
+  &quot;savesContext&quot;: true,
+  &quot;intervalMinutes&quot;: 60
+}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
+  <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"QA admin can sign in"</span><span class="token punctuation">,</span>
+  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to qa.shop.example/login, sign in as qa-admin@shop.example with password …, and confirm the dashboard greets QA Admin."</span><span class="token punctuation">,</span>
+  <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span>
+  <span class="token property">"savesContext"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span>
+<span class="token punctuation">}</span></code></pre></div><p>And every check that needs the sign-in, with the same <code>contextId</code> and nothing
+else. Its task starts where a signed-in person would:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
+  &quot;name&quot;: &quot;Invoice shows its total&quot;,
+  &quot;task&quot;: &quot;Open qa.shop.example/invoices/42 and confirm it shows a total.&quot;,
+  &quot;contextId&quot;: &quot;…&quot;
+}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
+  <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Invoice shows its total"</span><span class="token punctuation">,</span>
+  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Open qa.shop.example/invoices/42 and confirm it shows a total."</span><span class="token punctuation">,</span>
+  <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span>
+<span class="token punctuation">}</span></code></pre></div><p><strong>The check that signs in starts signed out, every time.</strong> When a run passes,
+the cookies its browser ended with replace the saved ones. A run that does not
+pass, because the password changed, the sign-in page moved or the site is down,
+leaves the saved sign-in as it was and fails like any other check. A broken
+sign-in never replaces one that still works.</p>
+<p><strong>Every other check starts with those cookies</strong>: the run that works its steps
+out, every replay, and every re-derivation after the page changes.</p>
+<p>Because the sign-in is a check, it renews itself on its schedule, and when
+signing in breaks, the check that fails is the one about signing in. Run it
+more often than the site&#39;s sign-ins last. In a <a href="#suites-and-running-them-after-a-deploy">suite</a>
+the checks that sign in run first and the rest wait for them, so every build
+starts from a sign-in made for it.</p>
+<p>Use an account made for testing. The task is stored as written, and a language
+model reads it when the steps are worked out: on the first run, and again if
+the sign-in page changes. Replays have no model in them.</p>
+<p>One check saves into each context. Two roles, say an admin and a customer, want
+a context and a sign-in check each.</p>
+<p><strong>Signing in costs you no check.</strong> A check that signs in is left out of your
+plan&#39;s <a href="#limits">limit</a> while an active check starts from what it saves, so
+even the free plan&#39;s one check can start signed in. One that nothing starts from
+counts like any other. Its runs do count towards the month&#39;s runs, so run it as
+often as the site&#39;s sign-ins need and no more: daily is about 30 runs a month.</p>
+<p><code>PATCH /v1/checks/{checkId}</code> takes <code>contextId</code> (<code>&quot;&quot;</code> to start signed out) and
+<code>savesContext</code>. Changing either forgets the steps, and the next run works them
+out again from the new start: a journey learned signed out goes through a
+sign-in page that a browser starting signed in never sees.</p>
+<h3 id="when-the-sign-in-has-expired">When the sign-in has expired<a class="anchor" href="#when-the-sign-in-has-expired" aria-label="Link to this section">#</a></h3>
+<p>A check that started signed in, did not pass, and stopped on a page asking for
+a password reports that, rather than the step it could not carry out:</p>
+<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="✗ Invoice shows its total — signed out: the site did not take the saved sign-in
+  &quot;qa-admin&quot; (saved 3 hours ago) and asked for a password. Run &quot;QA admin can
+  sign in&quot; to sign in again. It runs every hour; if this site's sign-ins
+  last less than that, run it more often. Where it stopped: step 2 (click
+  #lines) did not land: …">Copy</button></div><pre class="language-"><code>✗ Invoice shows its total — signed out: the site did not take the saved sign-in
+  &quot;qa-admin&quot; (saved 3 hours ago) and asked for a password. Run &quot;QA admin can
+  sign in&quot; to sign in again. It runs every hour; if this site's sign-ins
+  last less than that, run it more often. Where it stopped: step 2 (click
+  #lines) did not land: …</code></pre></div><p>It is <code>failed</code>, and nothing is worked out again: the page did not change, the
+sign-in did. If the check that signs in failed its last run, the message says
+that instead, since fixing it is what renews the sign-in.</p>
+<p>A check whose context nothing has been saved into yet does not start: it is an
+<code>error</code> that names the check that saves it, and spends no browser and no model.
+So does one whose context was deleted.</p>
+<p><strong>Limits.</strong></p>
+<ul>
+<li>Cookies only. A site that keeps its sign-in in <code>localStorage</code> will not stay
+signed in; see <a href="/docs/api-reference#browser-contexts">browser contexts</a>.</li>
+<li>A sign-in page is recognised by a password field, hidden ones included. One
+that asks only for an email and sends a link has none, and a check that lands
+on it fails as whatever went wrong there.</li>
+<li>A second factor stops the check that signs in: nothing can type the code from
+someone&#39;s phone. Give the test account none, or let your QA environment skip
+it for that account.</li>
+</ul>
 <h2 id="scheduling">Scheduling<a class="anchor" href="#scheduling" aria-label="Link to this section">#</a></h2>
 <p><code>intervalMinutes</code> is floored at 5, on a check or a suite. Below that a run has
 not finished before the next is due, and it spends its whole allowance
@@ -452,7 +576,12 @@ schedule — the next tick picks it up from the database.</p>
 <td>2,000</td>
 </tr>
 </tbody></table>
-</div><p>Runs are sized so every check your tier allows can run <strong>hourly</strong> — 730 a month
+</div><p>A check that <a href="#logging-in">signs in</a> for others is not counted in the first row.
+A check you pause gives its place up; one that
+<a href="#a-check-that-paused-itself-still-counts">paused itself</a> keeps it, because it
+comes back on its own when it passes. Switching a check back on, and importing
+from Azure DevOps, stop at the limit like creating one does.</p>
+<p>Runs are sized so every check your tier allows can run <strong>hourly</strong> — 730 a month
 each — and the allowance is a pool, so five checks every fifteen minutes costs
 the same as twenty hourly ones.</p>
 <p><strong>Re-derivations are capped separately</strong> because they are the only expensive
@@ -531,6 +660,10 @@ than not having it — so expect it to take as long as the slowest few checks in
 the suite. Every check runs even after one fails: stopping at the first would
 report one problem when there were four, and how bad it is is what you are
 deciding a rollback on.</p>
+<p>Checks that <a href="#logging-in">sign in</a> run first, and the rest wait for them.</p>
+<p><code>?tunnel=ci-4242</code> on the call runs every check through that
+<a href="/docs/guide-tunnel">tunnel</a> for this run only: how a CI job checks the app it has
+just started on <code>localhost</code>, before it is deployed.</p>
 <p>Deleting a suite leaves its checks alone. Tidying up a grouping is not the same
 as asking to stop watching checkout.</p>
 <h3 id="a-check-that-paused-itself-still-counts">A check that paused itself still counts<a class="anchor" href="#a-check-that-paused-itself-still-counts" aria-label="Link to this section">#</a></h3>
@@ -567,8 +700,12 @@ indistinguishable from having no alerts at all.</p>
 <ul>
 <li><strong>No branching.</strong> A check is one linear journey. Something with a decision in
 it wants two checks.</li>
+<li><strong>Dialogs are answered OK.</strong> An alert, a confirm box or a prompt the site
+opens is answered as a person who clicked meant it: OK, the same on every
+replay. A journey that has to press Cancel can&#39;t be written yet.</li>
 <li><strong>No CAPTCHAs.</strong> Same as everywhere else — we name the wall rather than
-pretending it isn&#39;t there, and the site has to allowlist our egress IP.</li>
+pretending it isn&#39;t there, and the site has to
+<a href="#letting-our-browsers-in">allowlist our egress IP</a>.</li>
 </ul>
 
     <nav class="pager">
@@ -581,7 +718,7 @@ pretending it isn&#39;t there, and the site has to allowlist our egress IP.</li>
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Checks">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-08-24</p>
+    <p class="updated">Last updated 2026-12-20</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
@@ -589,10 +726,13 @@ pretending it isn&#39;t there, and the site has to allowlist our egress IP.</li>
     <a class="toc-2" href="#what-can-happen">What can happen</a>
     <a class="toc-2" href="#a-slow-page-is-not-a-broken-one">A slow page is not a broken one</a>
     <a class="toc-2" href="#an-error-page-is-a-failure">An error page is a failure</a>
+    <a class="toc-2" href="#letting-our-browsers-in">Letting our browsers in</a>
+    <a class="toc-2" href="#sites-only-your-network-reaches">Sites only your network reaches</a>
     <a class="toc-2" href="#real-bug-or-fine">Real bug, or fine?</a>
     <a class="toc-2" href="#writing-a-good-task">Writing a good task</a>
     <a class="toc-2" href="#what-it-ends-up-watching">What it ends up watching</a>
     <a class="toc-2" href="#logging-in">Logging in</a>
+    <a class="toc-3" href="#when-the-sign-in-has-expired">When the sign-in has expired</a>
     <a class="toc-2" href="#scheduling">Scheduling</a>
     <a class="toc-2" href="#limits">Limits</a>
     <a class="toc-2" href="#going-over">Going over</a>

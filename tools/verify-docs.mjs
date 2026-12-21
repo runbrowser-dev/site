@@ -28,6 +28,7 @@ const PAGES = [
   '/docs/guide-checks',
   '/docs/guide-github-actions',
   '/docs/guide-azure-devops',
+  '/docs/guide-tunnel',
   '/docs/unlisted',
   '/docs/api-reference',
   '/docs/errors',

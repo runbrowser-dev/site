@@ -43,6 +43,7 @@
         <a class="nav-link " href="/docs/guide-checks">Checks</a>
         <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
         <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
@@ -109,6 +110,14 @@
             <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
             <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
             <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -193,6 +202,11 @@ reach a remote server through the <code>mcp-remote</code> bridge:</p>
 <span class="token punctuation">}</span></code></pre></div><p>Clients with native remote-server support (including Claude Code via
 <code>claude mcp add --transport http</code>) can point straight at the URL with the
 same header.</p>
+<p>For a site only your network reaches, add <code>?tunnel=&lt;name&gt;</code> to the URL
+(<code>https://connect.example.com/mcp?tunnel=staging</code>) and run
+<a href="/docs/guide-tunnel"><code>runbrowser-tunnel</code></a> where the site can be opened. Every page
+of that connection opens through it, and private addresses such as
+<code>localhost</code> and <code>10.…</code>, refused otherwise, are allowed.</p>
 <h2 id="tools">Tools<a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
 <blockquote>
 <p><strong>Unlisted.</strong> <code>fetch</code>, <code>search</code> and <code>extract</code> are left out of <code>tools/list</code>, and calling one returns &quot;unknown tool&quot;, unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>. The twelve <code>browser_*</code> tools are on every account.</p>
@@ -355,6 +369,23 @@ An address that opens no page at all is one, with the reason:</p>
 <div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;_meta&quot;: { &quot;page&quot;: { &quot;httpStatus&quot;: 404, &quot;failed&quot;: false } } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"_meta"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"page"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"httpStatus"</span><span class="token operator">:</span> <span class="token number">404</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p><code>httpStatus</code> is the document&#39;s own, after redirects. <code>failed</code> means nothing
 answered, and <code>httpStatus</code> is then 0. <code>wall</code> names the bot wall in the way,
 such as <code>Cloudflare</code> or <code>DataDome</code>, and is absent when there is none.</p>
+<h3 id="alerts-confirm-boxes-and-prompts">Alerts, confirm boxes and prompts<a class="anchor" href="#alerts-confirm-boxes-and-prompts" aria-label="Link to this section">#</a></h3>
+<p>A dialog stops the page until it is answered, so every one is answered the
+moment it opens, during the call that set it off, and reported with that
+call&#39;s result:</p>
+<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Clicked #delete
+The page showed a confirm box: &quot;Delete this order?&quot;. Answered OK. Repeat the action with dialog: &quot;dismiss&quot; to answer Cancel.">Copy</button></div><pre class="language-"><code>Clicked #delete
+The page showed a confirm box: &quot;Delete this order?&quot;. Answered OK. Repeat the action with dialog: &quot;dismiss&quot; to answer Cancel.</code></pre></div><p>The default is what a person who clicked that button means: OK to a confirm
+box, the page&#39;s own suggestion to a prompt, and &quot;leave&quot; to a page that asks
+before it is left. <code>browser_navigate</code>, <code>browser_click</code>, <code>browser_type</code>,
+<code>browser_press_key</code> and <code>browser_select_option</code> take <code>dialog: &quot;dismiss&quot;</code> to
+answer a confirm box or prompt with Cancel, and <code>dialogText</code> for what to type
+into a prompt:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#delete&quot;, &quot;dialog&quot;: &quot;dismiss&quot; } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#delete"</span><span class="token punctuation">,</span> <span class="token property">"dialog"</span><span class="token operator">:</span> <span class="token string">"dismiss"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p>An alert has only one button and is always acknowledged. For code, the dialogs
+are also in <code>_meta.dialogs</code>, each with its <code>type</code>, <code>message</code> and <code>answer</code>.</p>
+<p>A dialog the page opens on its own between calls, on a timer, cannot be seen
+or answered by anybody, and the page stays stopped. The next call says the page
+is not responding, and <code>browser_navigate</code> opens a page again.</p>
 <h3 id="multi-step-flows">Multi-step flows<a class="anchor" href="#multi-step-flows" aria-label="Link to this section">#</a></h3>
 <p>Anything that loads content asynchronously needs <code>browser_wait_for</code> between
 the action and the read — otherwise you are reading whatever happened to be
@@ -437,7 +468,7 @@ teardown.</p>
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20MCP%20server">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-08-23</p>
+    <p class="updated">Last updated 2026-12-20</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
@@ -446,6 +477,7 @@ teardown.</p>
     <a class="toc-3" href="#landing-on-a-page-youve-never-seen">Landing on a page you've never seen</a>
     <a class="toc-3" href="#cookie-banners">Cookie banners</a>
     <a class="toc-3" href="#error-pages">Error pages</a>
+    <a class="toc-3" href="#alerts-confirm-boxes-and-prompts">Alerts, confirm boxes and prompts</a>
     <a class="toc-3" href="#multi-step-flows">Multi-step flows</a>
     <a class="toc-2" href="#how-sessions-work">How sessions work</a>
     <a class="toc-2" href="#errors">Errors</a>

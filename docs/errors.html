@@ -43,6 +43,7 @@
         <a class="nav-link " href="/docs/guide-checks">Checks</a>
         <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
         <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
         <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
         <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
         <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
@@ -109,6 +110,14 @@
             <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
             <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
             <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
+          </div>
+        </div>
+        <div class="nav-cat">
+          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
+          <div class="nav-eps">
+            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
+            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
           </div>
         </div>
         <div class="nav-cat">
@@ -967,6 +976,77 @@ can watch the session.</p>
 <td>The session has ended</td>
 </tr>
 </tbody></table>
+</div><h2 id="a-check-stopped-at-a-bot-wall">A check stopped at a bot wall<a class="anchor" href="#a-check-stopped-at-a-bot-wall" aria-label="Link to this section">#</a></h2>
+<p>A wall still in the way after ten seconds fails the run, and says which wall and
+which address to let in:</p>
+<blockquote>
+<p>step 1 (navigate <a href="https://shop.example.com">https://shop.example.com</a>): a bot wall (Cloudflare) blocked the check: allowlist our egress IP 203.0.113.7</p>
+</blockquote>
+<p>Retrying will not get past it, and neither will rewording the task: the page
+behind the wall was never seen. Allowlist the address in the wall, or in the
+firewall in front of the environment, then run the check again. The same
+address is under <strong>Settings → Endpoints</strong> and at <code>GET https://api.runbrowser.dev/egress</code>;
+see <a href="/docs/guide-checks#letting-our-browsers-in">letting our browsers in</a>.</p>
+<p>Through a <a href="/docs/guide-tunnel">tunnel</a> the wall saw the machine running the
+agent, not us, and the failure says so instead:</p>
+<blockquote>
+<p>a bot wall (Cloudflare) blocked the check: it opened the site through tunnel &quot;staging&quot;, so the site has to let in the machine running it</p>
+</blockquote>
+<h2 id="tunnels">Tunnels<a class="anchor" href="#tunnels" aria-label="Link to this section">#</a></h2>
+<p>What a check, a run or the agent says when a <a href="/docs/guide-tunnel">tunnel</a> is in
+the way:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Message</th>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A check run, <code>error</code></td>
+<td><code>tunnel &quot;staging&quot; is not connected: start runbrowser-tunnel --name staging where the site can be reached</code></td>
+<td>No agent is connected under that name for your organisation. No browser was started</td>
+<td>Start the agent, or check its log for why it stopped</td>
+</tr>
+<tr>
+<td>A check step, <code>failed</code></td>
+<td><code>the page could not be opened through tunnel &quot;staging&quot;: this agent does not allow qa.internal:443 (it allows localhost:3000)</code></td>
+<td>The page, or something it loads, is outside the agent&#39;s <code>--allow</code></td>
+<td>Add it to <code>--allow</code>, if the check should open it</td>
+</tr>
+<tr>
+<td>A check step, <code>failed</code></td>
+<td><code>the page could not be opened through tunnel &quot;staging&quot;: no such host from where the agent runs: qa.internal</code></td>
+<td>The agent&#39;s machine cannot look the name up</td>
+<td>Run the agent where the name resolves, or fix its DNS</td>
+</tr>
+<tr>
+<td>A check step, <code>failed</code></td>
+<td><code>the page could not be opened through tunnel &quot;staging&quot;: connection refused (…)</code></td>
+<td>Nothing listens at that address and port on the agent&#39;s side</td>
+<td>Start the site, or check the port in the task</td>
+</tr>
+<tr>
+<td>API, <code>400</code></td>
+<td><code>invalid_tunnel</code></td>
+<td>A <code>tunnel</code> on a check, or <code>?tunnel=</code> on a run, that could not name one: 1-64 letters, digits, <code>.</code>, <code>-</code> or <code>_</code>, starting with a letter or digit</td>
+<td>Fix the name</td>
+</tr>
+<tr>
+<td>The agent, exits</td>
+<td><code>the gateway did not accept the API key</code></td>
+<td>The key is wrong or was revoked. It stops rather than retrying</td>
+<td>Use a current key</td>
+</tr>
+<tr>
+<td>The agent, exits</td>
+<td><code>this account already has 50 tunnel agents connected; stop one first</code></td>
+<td>The limit is per organisation</td>
+<td>Stop agents you no longer use</td>
+</tr>
+</tbody></table>
 </div><h2 id="blocked-not-broken">Blocked, not broken<a class="anchor" href="#blocked-not-broken" aria-label="Link to this section">#</a></h2>
 <blockquote>
 <p><strong>Unlisted.</strong> <code>/v1/fetch</code> answers <code>404</code>, and the MCP <code>fetch</code> tool is an unknown tool, unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>. A check that meets a wall fails and names it.</p>
@@ -1032,8 +1112,9 @@ when <code>blocked</code> is true</strong>, because not every blocker identifies
 <p>When you hit this, <code>/v1/fetch</code> is the wrong tool: it&#39;s plain HTTP and runs
 no JavaScript. Use a real browser session, optionally with
 <a href="/docs/concepts#device-profile">a coherent device profile</a>. If the wall stops a
-real browser too, the site has to allowlist our egress IP: we don&#39;t solve walls
-or route around them.</p>
+real browser too, the site has to
+<a href="/docs/guide-checks#letting-our-browsers-in">allowlist our egress IP</a>: we don&#39;t
+solve walls or route around them.</p>
 <p>The MCP <code>fetch</code> tool prepends <code>[anti-bot block detected: …]</code> to the text
 for the same reason — so a model doesn&#39;t summarise a block page as
 content.</p>
@@ -1238,7 +1319,7 @@ code, and roughly when it happened, and we&#39;ll look at the actual logs.</p>
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Errors">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-08-23</p>
+    <p class="updated">Last updated 2026-12-20</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
@@ -1255,6 +1336,8 @@ code, and roughly when it happened, and we&#39;ll look at the actual logs.</p>
     <a class="toc-2" href="#v1extract">/v1/extract</a>
     <a class="toc-2" href="#mcp-server">MCP server</a>
     <a class="toc-2" href="#live-viewer">Live viewer</a>
+    <a class="toc-2" href="#a-check-stopped-at-a-bot-wall">A check stopped at a bot wall</a>
+    <a class="toc-2" href="#tunnels">Tunnels</a>
     <a class="toc-2" href="#blocked-not-broken">Blocked, not broken</a>
     <a class="toc-2" href="#quotas-and-limits">Quotas and limits</a>
     <a class="toc-2" href="#a-retry-policy-that-works">A retry policy that works</a>

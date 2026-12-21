@@ -20,6 +20,7 @@ const PUBLIC_DOCS = [
   'guide-checks.md',
   'guide-github-actions.md',
   'guide-azure-devops.md',
+  'guide-tunnel.md',
   'recipes.md',
   'guide-sessions.md',
   'guide-viewer.md',

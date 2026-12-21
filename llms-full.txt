@@ -5,7 +5,7 @@ Three surfaces, three hostnames:
 | Host | What lives there |
 |---|---|
 | `api.runbrowser.dev` | [Checks](#checks) and suites, [autopilot](#autopilot), [browser contexts](#browser-contexts) |
-| `connect.runbrowser.dev` | [`POST /screenshot`](#rest-shortcuts), [MCP](#mcp) |
+| `connect.runbrowser.dev` | [`POST /screenshot`](#rest-shortcuts), [MCP](#mcp), [tunnels](#tunnels) |
 | `app.runbrowser.dev` | Dashboard, auth, keys, billing, usage |
 
 Auth everywhere is your API key, as `Authorization: Bearer ab_…`. The
@@ -536,7 +536,10 @@ and how to write a good task are in the [checks guide](guide-checks.md).
 {
   "name": "Checkout still reaches payment",
   "task": "Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option.",
-  "intervalMinutes": 60
+  "intervalMinutes": 60,
+  "contextId": null,
+  "savesContext": false,
+  "tunnel": null
 }
 ```
 
@@ -545,7 +548,8 @@ and how to write a good task are in the [checks guide](guide-checks.md).
   "checkId": "…", "name": "Checkout still reaches payment",
   "task": "…", "intervalMinutes": 60, "enabled": true, "learned": false,
   "lastStatus": null, "lastRunAt": null, "nextRunAt": "2026-08-23T12:00:00Z",
-  "consecutiveFailures": 0, "createdAt": "2026-08-23T12:00:00Z"
+  "consecutiveFailures": 0, "createdAt": "2026-08-23T12:00:00Z",
+  "contextId": null, "savesContext": false, "tunnel": null
 }
 ```
 
@@ -553,18 +557,40 @@ and how to write a good task are in the [checks guide](guide-checks.md).
 has not learned has never been able to fail. `intervalMinutes` is 5 at the
 lowest — below that a run has not finished before the next is due.
 
+`contextId` names a [browser context](#browser-contexts), and every browser the
+check opens starts with its cookies. With `savesContext: true` it is instead
+the check that signs in: it starts signed out, and when a run passes, the
+cookies it ended with replace the context's. One check saves into each context.
+How the two fit together is in [logging in](guide-checks.md#logging-in).
+`savesContext` without `contextId` is `400`, a context that is not this org's
+is `404`, and a second check saving into the same context is `409`.
+A check that saves a sign-in another active check starts from is not counted
+towards the plan's check limit, and one that paused itself is, since it comes
+back on its own. Past that limit, creating a check is `429`.
+
+`tunnel` names a [tunnel](#tunnels), and every page the check opens goes
+through it: for a site only your network reaches. A name that could not name
+one is `400` `invalid_tunnel`; a tunnel that is not connected when the check
+runs makes that run an `error` saying so.
+
 `GET /v1/checks` lists them. `GET /v1/checks/{checkId}` reads one.
-`PATCH /v1/checks/{checkId}` takes `name`, `intervalMinutes` and `enabled`;
-re-enabling clears the failure count. A check you disable stays out of suite
+`PATCH /v1/checks/{checkId}` takes `name`, `intervalMinutes`, `enabled`,
+`contextId` (`""` to start signed out), `savesContext` and `tunnel` (`""` for
+none; the steps stay). Re-enabling clears
+the failure count. Changing where it starts forgets the steps, and the next run
+works them out again. A check you disable stays out of suite
 runs. One that paused itself after repeated failures also reads
 `"enabled": false`, but [stays in and fails](guide-checks.md#a-check-that-paused-itself-still-counts)
-until a run passes. `DELETE /v1/checks/{checkId}` removes it.
+until a run passes. A change that would take the org past its check limit, such
+as switching a check back on, is `429` and applies none of it.
+`DELETE /v1/checks/{checkId}` removes it.
 
 ### `POST /v1/checks/{checkId}/run`
 
 Runs it now rather than waiting for the schedule, and returns the result.
 Synchronous, unlike an autopilot run: a replay is seconds, and "is it working
-right now" is worthless as a promise to answer later.
+right now" is worthless as a promise to answer later. `?tunnel=name` opens its
+pages through that [tunnel](#tunnels) for this run instead of the check's own.
 
 ### `GET /v1/checks/{checkId}/runs`
 
@@ -584,10 +610,10 @@ right now" is worthless as a promise to answer later.
 | Status | Meaning |
 |---|---|
 | `passed` | Every step ran and every assertion held |
-| `failed` | Every step ran and an assertion no longer holds; or the site [answered with an error, or not at all](guide-checks.md#an-error-page-is-a-failure); or the page changed and somebody said that was a bug. **This is a finding** |
+| `failed` | Every step ran and an assertion no longer holds; or the site [answered with an error, or not at all](guide-checks.md#an-error-page-is-a-failure); or it [no longer took the saved sign-in](guide-checks.md#when-the-sign-in-has-expired), and `detail` starts `signed out:`; or the page changed and somebody said that was a bug. **This is a finding** |
 | `drifted` | A step could not be carried out and the journey could not be re-derived |
 | `healed` | A step could not be carried out and another way through was found. **Not a pass**: it waits for a person to say whether the change was meant |
-| `error` | Something on our side, or the allowance is spent |
+| `error` | Something on our side; the allowance is spent; or the browser context it starts from is empty or was deleted |
 
 `healId` and `reviewUrl` are set when a run was about a change like that. Open
 `reviewUrl` signed in to answer
@@ -623,7 +649,8 @@ person paused.
 Runs every check in the suite now and returns the result. This is the call a
 deploy pipeline makes. It is synchronous, and every check runs even after one
 fails; [suites](guide-checks.md#suites-and-running-them-after-a-deploy) says
-why.
+why. Checks with `savesContext` run first and the rest wait for them, so what
+starts signed in starts from a sign-in made for this run.
 
 ```json
 {
@@ -637,6 +664,10 @@ why.
 }
 ```
 
+`?tunnel=name` runs every check of this run through that [tunnel](#tunnels),
+whatever each names itself, and only for this run: how a CI job checks the app
+it just started. See [from a CI job](guide-tunnel.md#from-a-ci-job).
+
 `failed` counts everything that did not pass, including drift, errors and a
 `healed` case nobody has approved; each case says which. The answer is `200`
 when the run worked, whatever it found, so read `run.failed`. `400` means the
@@ -649,7 +680,9 @@ plan; see [going over](guide-checks.md#going-over).
 
 A saved cookie jar, so a run does not have to log in again every time. A
 container is destroyed on release and Chromium's profile goes with it, so
-without one every session starts signed out of everything.
+without one every browser starts signed out of everything. A check names one
+with `contextId`, and one check fills it by signing in; see
+[logging in](guide-checks.md#logging-in).
 
 ### `POST /v1/contexts`
 
@@ -671,7 +704,9 @@ for someone else's site, and only the browser has any use for them.
 `DELETE /v1/contexts/{contextId}` removes one, and is `204` whether or not it
 was there: deleting the same thing twice gets you what you wanted both times.
 
-### Using one
+### Using one with a session
+
+> **Unlisted.** Sessions answer `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. With checks, use `contextId` and `savesContext` on [`POST /v1/checks`](#post-v1checks) instead.
 
 Pass it at session create:
 
@@ -819,10 +854,41 @@ is no "keep forever".
 
 ---
 
+## Tunnels
+
+On `connect.runbrowser.dev`. An agent you run inside your network holds a
+connection here, and checks that name it open their pages through it. How to
+run one is in the [tunnel guide](guide-tunnel.md).
+
+### `GET /tunnel/agent/{platform}`
+
+The agent itself, for `linux-amd64`, `linux-arm64`, `darwin-amd64`,
+`darwin-arm64` or `windows-amd64`. No key needed.
+
+### `GET /v1/tunnels`
+
+Your organisation's connected tunnels.
+
+```json
+[
+  { "name": "staging", "agents": 1, "connectedAt": "2026-12-21T08:00:00Z",
+    "allow": ["qa.internal", "localhost:3000"], "from": "198.51.100.4" }
+]
+```
+
+`agents` counts the agents connected under that name; the newest is used, and
+`allow` and `from` are its. An empty `allow` means it opens anything its
+machine reaches.
+
+### `GET /v1/tunnel`
+
+The agent's own connection, a websocket. Not for calling by hand.
+
 ## MCP
 
 `POST https://connect.runbrowser.dev/mcp` — Model Context Protocol over
-Streamable HTTP. Twelve `browser_*` tools. `fetch`, `search` and `extract` are
+Streamable HTTP. Twelve `browser_*` tools. `?tunnel=name` opens every page of
+the connection through that [tunnel](#tunnels). `fetch`, `search` and `extract` are
 [unlisted](unlisted.md). See [mcp.md](mcp.md).
 
 ---
@@ -1452,6 +1518,39 @@ can watch the session.
 | 403 | `viewer URL: viewer URL signature invalid` | The URL was altered, or was minted before a gateway restart. Mint a new one |
 | 404 | `session not found` | The session has ended |
 
+## A check stopped at a bot wall
+
+A wall still in the way after ten seconds fails the run, and says which wall and
+which address to let in:
+
+> step 1 (navigate https://shop.example.com): a bot wall (Cloudflare) blocked the check: allowlist our egress IP 203.0.113.7
+
+Retrying will not get past it, and neither will rewording the task: the page
+behind the wall was never seen. Allowlist the address in the wall, or in the
+firewall in front of the environment, then run the check again. The same
+address is under **Settings → Endpoints** and at `GET https://api.runbrowser.dev/egress`;
+see [letting our browsers in](guide-checks.md#letting-our-browsers-in).
+
+Through a [tunnel](guide-tunnel.md) the wall saw the machine running the
+agent, not us, and the failure says so instead:
+
+> a bot wall (Cloudflare) blocked the check: it opened the site through tunnel "staging", so the site has to let in the machine running it
+
+## Tunnels
+
+What a check, a run or the agent says when a [tunnel](guide-tunnel.md) is in
+the way:
+
+| Where | Message | Cause | What to do |
+|---|---|---|---|
+| A check run, `error` | `tunnel "staging" is not connected: start runbrowser-tunnel --name staging where the site can be reached` | No agent is connected under that name for your organisation. No browser was started | Start the agent, or check its log for why it stopped |
+| A check step, `failed` | `the page could not be opened through tunnel "staging": this agent does not allow qa.internal:443 (it allows localhost:3000)` | The page, or something it loads, is outside the agent's `--allow` | Add it to `--allow`, if the check should open it |
+| A check step, `failed` | `the page could not be opened through tunnel "staging": no such host from where the agent runs: qa.internal` | The agent's machine cannot look the name up | Run the agent where the name resolves, or fix its DNS |
+| A check step, `failed` | `the page could not be opened through tunnel "staging": connection refused (…)` | Nothing listens at that address and port on the agent's side | Start the site, or check the port in the task |
+| API, `400` | `invalid_tunnel` | A `tunnel` on a check, or `?tunnel=` on a run, that could not name one: 1-64 letters, digits, `.`, `-` or `_`, starting with a letter or digit | Fix the name |
+| The agent, exits | `the gateway did not accept the API key` | The key is wrong or was revoked. It stops rather than retrying | Use a current key |
+| The agent, exits | `this account already has 50 tunnel agents connected; stop one first` | The limit is per organisation | Stop agents you no longer use |
+
 ## Blocked, not broken
 
 > **Unlisted.** `/v1/fetch` answers `404`, and the MCP `fetch` tool is an unknown tool, unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). A check that meets a wall fails and names it.
@@ -1494,8 +1593,9 @@ when `blocked` is true**, because not every blocker identifies itself.
 When you hit this, `/v1/fetch` is the wrong tool: it's plain HTTP and runs
 no JavaScript. Use a real browser session, optionally with
 [a coherent device profile](concepts.md#device-profile). If the wall stops a
-real browser too, the site has to allowlist our egress IP: we don't solve walls
-or route around them.
+real browser too, the site has to
+[allowlist our egress IP](guide-checks.md#letting-our-browsers-in): we don't
+solve walls or route around them.
 
 The MCP `fetch` tool prepends `[anti-bot block detected: …]` to the text
 for the same reason — so a model doesn't summarise a block page as
@@ -1954,7 +2054,7 @@ runs are measured in tens — a replay costs browser-seconds, not tokens.
 | Status | What happened | What we do |
 |---|---|---|
 | `passed` | Every step ran, every assertion held | Nothing |
-| `failed` | Every step ran, and an assertion no longer holds. Or the site [answered with an error](#an-error-page-is-a-failure) | **Tell you.** The check is left exactly as it is |
+| `failed` | Every step ran, and an assertion no longer holds. Or the site [answered with an error](#an-error-page-is-a-failure), or [no longer took the saved sign-in](#when-the-sign-in-has-expired) | **Tell you.** The check is left exactly as it is |
 | `healed` | A step could not be carried out, and we found another way through | **Ask you: real bug, or fine?** Not a pass until you answer |
 | `drifted` | A step could not be carried out, and we found no other way | **Tell you.** The check keeps its steps |
 
@@ -2015,9 +2115,10 @@ worked out again and nobody is asked about it.
   them while they look a visitor over, and then let them in. Every other error is
   reported at once.
 - **A bot wall still there after the wait is named**, and the run fails with
-  *"a bot wall (Cloudflare) blocked the check: allowlist our egress IP"*. We
-  don't solve walls or route around them, so the way past is for the site to let
-  us in.
+  *"a bot wall (Cloudflare) blocked the check: allowlist our egress IP
+  203.0.113.7"*, with our real address. We don't solve walls or route around
+  them, so the way past is for the site to let us in: see
+  [letting our browsers in](#letting-our-browsers-in).
 - **It is the page that counts**, not what the page loads. A missing image or a
   failed request from a script does not fail a check by itself.
 - **The first run is held to the same rule.** If the address in the task answers
@@ -2029,6 +2130,38 @@ number: *"Open shop.example.com/nothing-here and confirm it answers 404 and show
 a search box."* The same goes for an app whose host serves its inner pages with a
 404. Only the status you name is accepted, and the number does not count as part
 of an address or a price.
+
+## Letting our browsers in
+
+Every page a check opens is asked for from one IPv4 address, the same for every
+check and every customer. If a bot wall, or the firewall in front of a QA
+environment, stops a check, allowlist that address there.
+
+You don't have to look it up when it matters: a check stopped by a wall names it
+in the failure. It is also under **Settings → Endpoints** in the portal, and at
+an address anyone can fetch without a key, for a pipeline that writes firewall
+rules:
+
+```bash
+curl https://api.runbrowser.dev/egress
+# {"ip":"203.0.113.7"}
+```
+
+- **It is IPv4 only.** Our browsers have no IPv6, so a rule for IPv4 covers them.
+- **It is shared.** Every customer's checks come from it, so letting it in lets
+  in any check pointed at your site, not only yours. Allowlist it on the hosts
+  your checks open rather than everywhere.
+- **Allowlisting reaches a site on the internet.** A QA environment that only
+  answers inside your own network is out of reach whatever you allowlist. For
+  that, run [the tunnel](guide-tunnel.md) on a machine inside it.
+
+## Sites only your network reaches
+
+A QA environment inside your network, a staging host behind a VPN, the app a CI
+job has just started: run [`runbrowser-tunnel`](guide-tunnel.md) on a machine
+that can open it, and name that tunnel on the check (**Opens the site from** in
+the portal, `"tunnel"` in the API). Every page of the check then opens from
+there, and the steps are the same whichever way it opens the site.
 
 ## Real bug, or fine?
 
@@ -2091,6 +2224,13 @@ Name the thing that must be true. "Confirm the total is €98.44" gives the chec
 something to assert; "check the basket page" does not, and a check with no
 assertions can only ever detect a page that fails to load.
 
+**Addresses** can be written with or without `https://`, and with a port:
+`qa.example.com:4599/checkout` is opened as it reads. Without a scheme, a
+public name gets `https://`, and `localhost`, an IP address or a private name
+(`.internal`, `.local`, `.test`, `.lan`, `.corp`) gets `http://`. Write the
+scheme when that guess is wrong for your site. A private name is only
+reachable through [a tunnel](guide-tunnel.md) running where it resolves.
+
 ## What it ends up watching
 
 You do not have to state an expected value. The first run reads the page, and
@@ -2151,13 +2291,110 @@ expectation always wins over a pinned one.
 
 ## Logging in
 
-A check starts signed out. Starting it from a saved sign-in is not built yet:
-a check cannot take a [browser context](api-reference.md#browser-contexts).
+Most of what is worth checking on a QA environment is behind a login, and a
+check's browser starts with no cookies. So one check signs in and saves the
+sign-in, and the others start from it.
 
-Until it is, the task can sign in itself: *"Sign in as qa@shop.example with
-password …, then open the basket and check the total is shown."* Use an account
-made for testing. The task is stored as written, and it is sent to the model
-when the steps are worked out.
+In the portal, name one under **Checks → Saved sign-ins**, then pick it on the
+new-check form: "signs in and saves to qa-admin" for the check that signs in,
+"starts signed in as qa-admin" for the rest. The panel shows whether anything
+is saved in it yet and when, and which check signs in to it.
+
+With the API, first make a [browser context](api-reference.md#browser-contexts) to keep it in:
+
+```bash
+curl -X POST https://api.runbrowser.dev/v1/contexts \
+  -H "Authorization: Bearer ab_…" -H 'Content-Type: application/json' \
+  -d '{"name": "qa-admin"}'
+```
+
+Then the check that signs in, with `savesContext`:
+
+```json
+{
+  "name": "QA admin can sign in",
+  "task": "Go to qa.shop.example/login, sign in as qa-admin@shop.example with password …, and confirm the dashboard greets QA Admin.",
+  "contextId": "…",
+  "savesContext": true,
+  "intervalMinutes": 60
+}
+```
+
+And every check that needs the sign-in, with the same `contextId` and nothing
+else. Its task starts where a signed-in person would:
+
+```json
+{
+  "name": "Invoice shows its total",
+  "task": "Open qa.shop.example/invoices/42 and confirm it shows a total.",
+  "contextId": "…"
+}
+```
+
+**The check that signs in starts signed out, every time.** When a run passes,
+the cookies its browser ended with replace the saved ones. A run that does not
+pass, because the password changed, the sign-in page moved or the site is down,
+leaves the saved sign-in as it was and fails like any other check. A broken
+sign-in never replaces one that still works.
+
+**Every other check starts with those cookies**: the run that works its steps
+out, every replay, and every re-derivation after the page changes.
+
+Because the sign-in is a check, it renews itself on its schedule, and when
+signing in breaks, the check that fails is the one about signing in. Run it
+more often than the site's sign-ins last. In a [suite](#suites-and-running-them-after-a-deploy)
+the checks that sign in run first and the rest wait for them, so every build
+starts from a sign-in made for it.
+
+Use an account made for testing. The task is stored as written, and a language
+model reads it when the steps are worked out: on the first run, and again if
+the sign-in page changes. Replays have no model in them.
+
+One check saves into each context. Two roles, say an admin and a customer, want
+a context and a sign-in check each.
+
+**Signing in costs you no check.** A check that signs in is left out of your
+plan's [limit](#limits) while an active check starts from what it saves, so
+even the free plan's one check can start signed in. One that nothing starts from
+counts like any other. Its runs do count towards the month's runs, so run it as
+often as the site's sign-ins need and no more: daily is about 30 runs a month.
+
+`PATCH /v1/checks/{checkId}` takes `contextId` (`""` to start signed out) and
+`savesContext`. Changing either forgets the steps, and the next run works them
+out again from the new start: a journey learned signed out goes through a
+sign-in page that a browser starting signed in never sees.
+
+### When the sign-in has expired
+
+A check that started signed in, did not pass, and stopped on a page asking for
+a password reports that, rather than the step it could not carry out:
+
+```
+✗ Invoice shows its total — signed out: the site did not take the saved sign-in
+  "qa-admin" (saved 3 hours ago) and asked for a password. Run "QA admin can
+  sign in" to sign in again. It runs every hour; if this site's sign-ins
+  last less than that, run it more often. Where it stopped: step 2 (click
+  #lines) did not land: …
+```
+
+It is `failed`, and nothing is worked out again: the page did not change, the
+sign-in did. If the check that signs in failed its last run, the message says
+that instead, since fixing it is what renews the sign-in.
+
+A check whose context nothing has been saved into yet does not start: it is an
+`error` that names the check that saves it, and spends no browser and no model.
+So does one whose context was deleted.
+
+**Limits.**
+
+- Cookies only. A site that keeps its sign-in in `localStorage` will not stay
+  signed in; see [browser contexts](api-reference.md#browser-contexts).
+- A sign-in page is recognised by a password field, hidden ones included. One
+  that asks only for an email and sends a link has none, and a check that lands
+  on it fails as whatever went wrong there.
+- A second factor stops the check that signs in: nothing can type the code from
+  someone's phone. Give the test account none, or let your QA environment skip
+  it for that account.
 
 ## Scheduling
 
@@ -2180,6 +2417,12 @@ schedule — the next tick picks it up from the database.
 | Checks | 1 | 5 | 20 | 75 |
 | Runs/mo | 750 | 4,000 | 15,000 | 55,000 |
 | Re-derivations/mo | 10 | 60 | 400 | 2,000 |
+
+A check that [signs in](#logging-in) for others is not counted in the first row.
+A check you pause gives its place up; one that
+[paused itself](#a-check-that-paused-itself-still-counts) keeps it, because it
+comes back on its own when it passes. Switching a check back on, and importing
+from Azure DevOps, stop at the limit like creating one does.
 
 Runs are sized so every check your tier allows can run **hourly** — 730 a month
 each — and the allowance is a pool, so five checks every fifteen minutes costs
@@ -2269,6 +2512,12 @@ the suite. Every check runs even after one fails: stopping at the first would
 report one problem when there were four, and how bad it is is what you are
 deciding a rollback on.
 
+Checks that [sign in](#logging-in) run first, and the rest wait for them.
+
+`?tunnel=ci-4242` on the call runs every check through that
+[tunnel](guide-tunnel.md) for this run only: how a CI job checks the app it has
+just started on `localhost`, before it is deployed.
+
 Deleting a suite leaves its checks alone. Tidying up a grouping is not the same
 as asking to stop watching checkout.
 
@@ -2319,8 +2568,12 @@ indistinguishable from having no alerts at all.
 
 - **No branching.** A check is one linear journey. Something with a decision in
   it wants two checks.
+- **Dialogs are answered OK.** An alert, a confirm box or a prompt the site
+  opens is answered as a person who clicked meant it: OK, the same on every
+  replay. A journey that has to press Cancel can't be written yet.
 - **No CAPTCHAs.** Same as everywhere else — we name the wall rather than
-  pretending it isn't there, and the site has to allowlist our egress IP.
+  pretending it isn't there, and the site has to
+  [allowlist our egress IP](#letting-our-browsers-in).
 
 ---
 
@@ -2682,6 +2935,10 @@ everything holding.
 | `api-key` | | A RunBrowser API key, from a secret |
 | `api-url` | `https://api.runbrowser.dev` | Only for a self-hosted deployment |
 | `fail-on-check-failure` | `true` | `false` reports failures as warnings and lets the job pass |
+| `start-tunnel` | `false` | `true` starts a [tunnel](guide-tunnel.md) agent in the job, so the checks open the app it started |
+| `tunnel-allow` | | With `start-tunnel`, what the agent may open, like `localhost:3000` |
+| `tunnel` | | A tunnel for every check of this run; with `start-tunnel`, the name it takes |
+| `connect-url` | `https://connect.runbrowser.dev` | Only for a self-hosted deployment |
 
 | Output | |
 |---|---|
@@ -2694,6 +2951,29 @@ everything holding.
 A check visits the address in its task, and the step does not change it. So a
 suite checks one environment: point it at a stable address such as staging. A
 preview deploy at a new address each time is not covered yet.
+
+## Before it is deployed
+
+The app this job started is on `localhost`, which no browser outside the
+runner can open. With `start-tunnel: true` the step starts a
+[tunnel](guide-tunnel.md) agent on the runner and every page of the run opens
+from there:
+
+```yaml
+- run: npm start &          # the app, on localhost:3000
+- name: Run browser checks
+  uses: runbrowser/run-checks@v0
+  with:
+    suite-id: 00000000-0000-0000-0000-000000000000
+    api-key: ${{ secrets.RUNBROWSER_API_KEY }}
+    start-tunnel: true
+    tunnel-allow: localhost:3000
+```
+
+Write those checks against `http://localhost:3000`. The agent connects out, so
+nothing on the runner is opened to the internet, and it is stopped when the
+step ends. `tunnel-allow` keeps the run to the app; without it, a check could
+open anything the runner reaches.
 
 ## Without the action
 
@@ -3171,6 +3451,139 @@ See also: [the live viewer](/docs/guide-viewer) to watch a session run, and the
 
 ---
 
+# Private sites: the tunnel
+
+A QA environment that only answers inside your network, an app a CI job has
+just started on `localhost`, a staging host behind a VPN: our browsers cannot
+reach any of them from the internet, and allowlisting
+[our egress IP](guide-checks.md#letting-our-browsers-in) does not help when
+nothing outside your network gets an answer.
+
+`runbrowser-tunnel` is a small program you run on a machine that *can* open
+the site. It connects out to RunBrowser and holds that connection. A check
+that names the tunnel opens every page through it, so the site sees the
+request come from that machine, as if a person there had opened it in a
+browser. The browser still runs on RunBrowser; only its connections to the
+site go through yours.
+
+```bash
+curl -fsSL https://connect.runbrowser.dev/tunnel/agent/linux-amd64 -o runbrowser-tunnel
+chmod +x runbrowser-tunnel
+RUNBROWSER_API_KEY=ab_… ./runbrowser-tunnel --name staging --allow qa.internal,localhost:3000
+# tunnel "staging" is up; checks that name it open qa.internal, localhost:3000 from here
+```
+
+Then give a check that name, in the portal under **Opens the site from**, or
+through the API:
+
+```json
+{ "name": "Orders list", "task": "Open http://qa.internal/orders and …", "tunnel": "staging" }
+```
+
+## What reaches what
+
+- **The agent connects out, and nothing connects in.** It needs one outgoing
+  HTTPS connection to `connect.runbrowser.dev` (port 443). No port is opened on
+  your side and no firewall rule changes.
+- **Every page of the check goes through it**, the site's own and any other it
+  loads (a font, an analytics script, a payment page). The address of each is
+  looked up and opened by the agent, with your machine's DNS, so a name only
+  your network knows works.
+- **Only your organisation's checks use your tunnels.** A tunnel is known by
+  your organisation and its name; another account's check naming `staging`
+  gets its own `staging`, or none.
+- **`--allow` limits what it opens.** Each entry is a host (`qa.internal`), a
+  host and port (`localhost:3000`), every subdomain of one
+  (`*.corp.example`, the domain itself not included), or a range of IP
+  addresses (`10.20.0.0/16`) for pages opened by address. Anything else is
+  refused, and the check says so. Without
+  `--allow` it opens whatever that machine can reach, which is rarely what you
+  want on a machine inside a company network.
+
+## Running it
+
+| Flag | Environment | |
+|---|---|---|
+| `--key` | `RUNBROWSER_API_KEY` | An API key of the organisation whose checks use it. Prefer the environment: arguments are visible to every process on the machine |
+| `--name` | `RUNBROWSER_TUNNEL` | What checks call it. Letters, digits, `.`, `_` and `-`, up to 64. Defaults to the machine's name |
+| `--allow` | | What it may open, comma separated; repeat the flag to add more |
+| `--server` | `RUNBROWSER_CONNECT_URL` | Only for a self-hosted deployment. Defaults to `https://connect.runbrowser.dev` |
+| `--ready-file` | | A file to write once it is connected, for a script that waits on it |
+| `--verbose` | | Log every connection it opens |
+
+It is one file with no dependencies, built for `linux-amd64`, `linux-arm64`,
+`darwin-amd64`, `darwin-arm64` and `windows-amd64`; put the one you need at
+the end of `https://connect.runbrowser.dev/tunnel/agent/`. It is not yet
+signed, so macOS asks before opening one downloaded with a browser; `curl`
+does not mark it.
+
+If the connection drops it reconnects by itself, waiting a little longer each
+time up to 30 seconds. A key RunBrowser no longer accepts stops it, with that
+reason, rather than trying for ever.
+
+Run it as a service where the site lives, so it is there for scheduled runs.
+Several agents may run under one name, on two machines for instance; a check
+uses the one that connected last, and the others take over when it goes.
+
+`GET https://connect.runbrowser.dev/v1/tunnels` lists your organisation's
+connected tunnels, with what each may open.
+
+With `--allow`, the log may show a few refusals you did not cause, such as
+`accounts.google.com:443` or `update.googleapis.com:443`. That is Chrome asking
+Google about itself, not the check; we turn most of it off, and refusing the
+rest changes nothing about the run.
+
+## From a CI job
+
+The [GitHub Action](guide-github-actions.md#before-it-is-deployed) starts an
+agent in the job, runs the suite through it and stops it, with
+`start-tunnel: true`. That is how a suite tests the app the job just started,
+on `localhost`, before it is deployed anywhere.
+
+In any other CI, it is the same three steps:
+
+```bash
+curl -fsSL https://connect.runbrowser.dev/tunnel/agent/linux-amd64 -o runbrowser-tunnel && chmod +x runbrowser-tunnel
+./runbrowser-tunnel --name "ci-$BUILD_ID" --allow localhost:3000 --ready-file ready &
+until [ -f ready ]; do sleep 0.2; done
+curl -sS --fail-with-body -X POST "https://api.runbrowser.dev/v1/suites/$SUITE_ID/run?tunnel=ci-$BUILD_ID" \
+  -H "Authorization: Bearer $RUNBROWSER_API_KEY" | jq -e '.run.total > 0 and .run.failed == 0'
+```
+
+`?tunnel=` on a run sends every check of that run through the named tunnel,
+whatever tunnel each check names itself; the checks keep their own for the
+next run. Give each job a name of its own, so two jobs at once do not use each
+other's agent.
+
+## When it is not there
+
+A check whose tunnel is not connected does not open a browser at all. The run
+is an `error`, not a failure, since nothing is known about the site, and it
+says what to do:
+
+> tunnel "staging" is not connected: start runbrowser-tunnel --name staging
+> where the site can be reached
+
+A page the agent could not open fails the step with the agent's reason: a
+host its `--allow` does not include, a name its DNS does not know, a port
+nothing listens on.
+
+## With MCP
+
+An agent working through [MCP](mcp.md) names a tunnel when it connects:
+`https://connect.runbrowser.dev/mcp?tunnel=staging`. Every page of that
+connection opens through it, and private addresses (`localhost`, `10.…`,
+`*.internal`), which are refused otherwise, are allowed.
+
+## Bot walls
+
+A site behind a bot wall sees the machine running the agent, not us, so
+allowlisting [our egress IP](guide-checks.md#letting-our-browsers-in) does
+nothing for a check that goes through a tunnel. A check the wall stops says so
+and names the tunnel; let that machine's address in instead.
+
+---
+
 # The live viewer
 
 > **Unlisted.** Minting a viewer link answers `404` unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md).
@@ -3309,6 +3722,12 @@ Clients with native remote-server support (including Claude Code via
 `claude mcp add --transport http`) can point straight at the URL with the
 same header.
 
+For a site only your network reaches, add `?tunnel=<name>` to the URL
+(`https://connect.example.com/mcp?tunnel=staging`) and run
+[`runbrowser-tunnel`](guide-tunnel.md) where the site can be opened. Every page
+of that connection opens through it, and private addresses such as
+`localhost` and `10.…`, refused otherwise, are allowed.
+
 ## Tools
 
 > **Unlisted.** `fetch`, `search` and `extract` are left out of `tools/list`, and calling one returns "unknown tool", unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). The twelve `browser_*` tools are on every account.
@@ -3446,6 +3865,35 @@ For code, every tool that looked at a page returns its status in the result's
 `httpStatus` is the document's own, after redirects. `failed` means nothing
 answered, and `httpStatus` is then 0. `wall` names the bot wall in the way,
 such as `Cloudflare` or `DataDome`, and is absent when there is none.
+
+### Alerts, confirm boxes and prompts
+
+A dialog stops the page until it is answered, so every one is answered the
+moment it opens, during the call that set it off, and reported with that
+call's result:
+
+```
+Clicked #delete
+The page showed a confirm box: "Delete this order?". Answered OK. Repeat the action with dialog: "dismiss" to answer Cancel.
+```
+
+The default is what a person who clicked that button means: OK to a confirm
+box, the page's own suggestion to a prompt, and "leave" to a page that asks
+before it is left. `browser_navigate`, `browser_click`, `browser_type`,
+`browser_press_key` and `browser_select_option` take `dialog: "dismiss"` to
+answer a confirm box or prompt with Cancel, and `dialogText` for what to type
+into a prompt:
+
+```json
+{ "name": "browser_click", "arguments": { "selector": "#delete", "dialog": "dismiss" } }
+```
+
+An alert has only one button and is always acknowledged. For code, the dialogs
+are also in `_meta.dialogs`, each with its `type`, `message` and `answer`.
+
+A dialog the page opens on its own between calls, on a timer, cannot be seen
+or answered by anybody, and the page stays stopped. The next call says the page
+is not responding, and `browser_navigate` opens a page again.
 
 ### Multi-step flows
 

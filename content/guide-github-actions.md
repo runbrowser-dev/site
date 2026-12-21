@@ -59,6 +59,10 @@ everything holding.
 | `api-key` | | A RunBrowser API key, from a secret |
 | `api-url` | `https://api.runbrowser.dev` | Only for a self-hosted deployment |
 | `fail-on-check-failure` | `true` | `false` reports failures as warnings and lets the job pass |
+| `start-tunnel` | `false` | `true` starts a [tunnel](guide-tunnel.md) agent in the job, so the checks open the app it started |
+| `tunnel-allow` | | With `start-tunnel`, what the agent may open, like `localhost:3000` |
+| `tunnel` | | A tunnel for every check of this run; with `start-tunnel`, the name it takes |
+| `connect-url` | `https://connect.runbrowser.dev` | Only for a self-hosted deployment |
 
 | Output | |
 |---|---|
@@ -71,6 +75,29 @@ everything holding.
 A check visits the address in its task, and the step does not change it. So a
 suite checks one environment: point it at a stable address such as staging. A
 preview deploy at a new address each time is not covered yet.
+
+## Before it is deployed
+
+The app this job started is on `localhost`, which no browser outside the
+runner can open. With `start-tunnel: true` the step starts a
+[tunnel](guide-tunnel.md) agent on the runner and every page of the run opens
+from there:
+
+```yaml
+- run: npm start &          # the app, on localhost:3000
+- name: Run browser checks
+  uses: runbrowser/run-checks@v0
+  with:
+    suite-id: 00000000-0000-0000-0000-000000000000
+    api-key: ${{ secrets.RUNBROWSER_API_KEY }}
+    start-tunnel: true
+    tunnel-allow: localhost:3000
+```
+
+Write those checks against `http://localhost:3000`. The agent connects out, so
+nothing on the runner is opened to the internet, and it is stopped when the
+step ends. `tunnel-allow` keeps the run to the app; without it, a check could
+open anything the runner reaches.
 
 ## Without the action
 

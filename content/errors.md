@@ -313,6 +313,39 @@ can watch the session.
 | 403 | `viewer URL: viewer URL signature invalid` | The URL was altered, or was minted before a gateway restart. Mint a new one |
 | 404 | `session not found` | The session has ended |
 
+## A check stopped at a bot wall
+
+A wall still in the way after ten seconds fails the run, and says which wall and
+which address to let in:
+
+> step 1 (navigate https://shop.example.com): a bot wall (Cloudflare) blocked the check: allowlist our egress IP 203.0.113.7
+
+Retrying will not get past it, and neither will rewording the task: the page
+behind the wall was never seen. Allowlist the address in the wall, or in the
+firewall in front of the environment, then run the check again. The same
+address is under **Settings → Endpoints** and at `GET https://api.runbrowser.dev/egress`;
+see [letting our browsers in](guide-checks.md#letting-our-browsers-in).
+
+Through a [tunnel](guide-tunnel.md) the wall saw the machine running the
+agent, not us, and the failure says so instead:
+
+> a bot wall (Cloudflare) blocked the check: it opened the site through tunnel "staging", so the site has to let in the machine running it
+
+## Tunnels
+
+What a check, a run or the agent says when a [tunnel](guide-tunnel.md) is in
+the way:
+
+| Where | Message | Cause | What to do |
+|---|---|---|---|
+| A check run, `error` | `tunnel "staging" is not connected: start runbrowser-tunnel --name staging where the site can be reached` | No agent is connected under that name for your organisation. No browser was started | Start the agent, or check its log for why it stopped |
+| A check step, `failed` | `the page could not be opened through tunnel "staging": this agent does not allow qa.internal:443 (it allows localhost:3000)` | The page, or something it loads, is outside the agent's `--allow` | Add it to `--allow`, if the check should open it |
+| A check step, `failed` | `the page could not be opened through tunnel "staging": no such host from where the agent runs: qa.internal` | The agent's machine cannot look the name up | Run the agent where the name resolves, or fix its DNS |
+| A check step, `failed` | `the page could not be opened through tunnel "staging": connection refused (…)` | Nothing listens at that address and port on the agent's side | Start the site, or check the port in the task |
+| API, `400` | `invalid_tunnel` | A `tunnel` on a check, or `?tunnel=` on a run, that could not name one: 1-64 letters, digits, `.`, `-` or `_`, starting with a letter or digit | Fix the name |
+| The agent, exits | `the gateway did not accept the API key` | The key is wrong or was revoked. It stops rather than retrying | Use a current key |
+| The agent, exits | `this account already has 50 tunnel agents connected; stop one first` | The limit is per organisation | Stop agents you no longer use |
+
 ## Blocked, not broken
 
 > **Unlisted.** `/v1/fetch` answers `404`, and the MCP `fetch` tool is an unknown tool, unless the deployment runs with `RUNBROWSER_SURFACE=full`. See [unlisted endpoints](unlisted.md). A check that meets a wall fails and names it.
@@ -355,8 +388,9 @@ when `blocked` is true**, because not every blocker identifies itself.
 When you hit this, `/v1/fetch` is the wrong tool: it's plain HTTP and runs
 no JavaScript. Use a real browser session, optionally with
 [a coherent device profile](concepts.md#device-profile). If the wall stops a
-real browser too, the site has to allowlist our egress IP: we don't solve walls
-or route around them.
+real browser too, the site has to
+[allowlist our egress IP](guide-checks.md#letting-our-browsers-in): we don't
+solve walls or route around them.
 
 The MCP `fetch` tool prepends `[anti-bot block detected: …]` to the text
 for the same reason — so a model doesn't summarise a block page as

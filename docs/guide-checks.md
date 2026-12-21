@@ -33,7 +33,7 @@ runs are measured in tens — a replay costs browser-seconds, not tokens.
 | Status | What happened | What we do |
 |---|---|---|
 | `passed` | Every step ran, every assertion held | Nothing |
-| `failed` | Every step ran, and an assertion no longer holds. Or the site [answered with an error](#an-error-page-is-a-failure) | **Tell you.** The check is left exactly as it is |
+| `failed` | Every step ran, and an assertion no longer holds. Or the site [answered with an error](#an-error-page-is-a-failure), or [no longer took the saved sign-in](#when-the-sign-in-has-expired) | **Tell you.** The check is left exactly as it is |
 | `healed` | A step could not be carried out, and we found another way through | **Ask you: real bug, or fine?** Not a pass until you answer |
 | `drifted` | A step could not be carried out, and we found no other way | **Tell you.** The check keeps its steps |
 
@@ -94,9 +94,10 @@ worked out again and nobody is asked about it.
   them while they look a visitor over, and then let them in. Every other error is
   reported at once.
 - **A bot wall still there after the wait is named**, and the run fails with
-  *"a bot wall (Cloudflare) blocked the check: allowlist our egress IP"*. We
-  don't solve walls or route around them, so the way past is for the site to let
-  us in.
+  *"a bot wall (Cloudflare) blocked the check: allowlist our egress IP
+  203.0.113.7"*, with our real address. We don't solve walls or route around
+  them, so the way past is for the site to let us in: see
+  [letting our browsers in](#letting-our-browsers-in).
 - **It is the page that counts**, not what the page loads. A missing image or a
   failed request from a script does not fail a check by itself.
 - **The first run is held to the same rule.** If the address in the task answers
@@ -108,6 +109,38 @@ number: *"Open shop.example.com/nothing-here and confirm it answers 404 and show
 a search box."* The same goes for an app whose host serves its inner pages with a
 404. Only the status you name is accepted, and the number does not count as part
 of an address or a price.
+
+## Letting our browsers in
+
+Every page a check opens is asked for from one IPv4 address, the same for every
+check and every customer. If a bot wall, or the firewall in front of a QA
+environment, stops a check, allowlist that address there.
+
+You don't have to look it up when it matters: a check stopped by a wall names it
+in the failure. It is also under **Settings → Endpoints** in the portal, and at
+an address anyone can fetch without a key, for a pipeline that writes firewall
+rules:
+
+```bash
+curl https://api.runbrowser.dev/egress
+# {"ip":"203.0.113.7"}
+```
+
+- **It is IPv4 only.** Our browsers have no IPv6, so a rule for IPv4 covers them.
+- **It is shared.** Every customer's checks come from it, so letting it in lets
+  in any check pointed at your site, not only yours. Allowlist it on the hosts
+  your checks open rather than everywhere.
+- **Allowlisting reaches a site on the internet.** A QA environment that only
+  answers inside your own network is out of reach whatever you allowlist. For
+  that, run [the tunnel](guide-tunnel.md) on a machine inside it.
+
+## Sites only your network reaches
+
+A QA environment inside your network, a staging host behind a VPN, the app a CI
+job has just started: run [`runbrowser-tunnel`](guide-tunnel.md) on a machine
+that can open it, and name that tunnel on the check (**Opens the site from** in
+the portal, `"tunnel"` in the API). Every page of the check then opens from
+there, and the steps are the same whichever way it opens the site.
 
 ## Real bug, or fine?
 
@@ -170,6 +203,13 @@ Name the thing that must be true. "Confirm the total is €98.44" gives the chec
 something to assert; "check the basket page" does not, and a check with no
 assertions can only ever detect a page that fails to load.
 
+**Addresses** can be written with or without `https://`, and with a port:
+`qa.example.com:4599/checkout` is opened as it reads. Without a scheme, a
+public name gets `https://`, and `localhost`, an IP address or a private name
+(`.internal`, `.local`, `.test`, `.lan`, `.corp`) gets `http://`. Write the
+scheme when that guess is wrong for your site. A private name is only
+reachable through [a tunnel](guide-tunnel.md) running where it resolves.
+
 ## What it ends up watching
 
 You do not have to state an expected value. The first run reads the page, and
@@ -230,13 +270,110 @@ expectation always wins over a pinned one.
 
 ## Logging in
 
-A check starts signed out. Starting it from a saved sign-in is not built yet:
-a check cannot take a [browser context](api-reference.md#browser-contexts).
+Most of what is worth checking on a QA environment is behind a login, and a
+check's browser starts with no cookies. So one check signs in and saves the
+sign-in, and the others start from it.
 
-Until it is, the task can sign in itself: *"Sign in as qa@shop.example with
-password …, then open the basket and check the total is shown."* Use an account
-made for testing. The task is stored as written, and it is sent to the model
-when the steps are worked out.
+In the portal, name one under **Checks → Saved sign-ins**, then pick it on the
+new-check form: "signs in and saves to qa-admin" for the check that signs in,
+"starts signed in as qa-admin" for the rest. The panel shows whether anything
+is saved in it yet and when, and which check signs in to it.
+
+With the API, first make a [browser context](api-reference.md#browser-contexts) to keep it in:
+
+```bash
+curl -X POST https://api.runbrowser.dev/v1/contexts \
+  -H "Authorization: Bearer ab_…" -H 'Content-Type: application/json' \
+  -d '{"name": "qa-admin"}'
+```
+
+Then the check that signs in, with `savesContext`:
+
+```json
+{
+  "name": "QA admin can sign in",
+  "task": "Go to qa.shop.example/login, sign in as qa-admin@shop.example with password …, and confirm the dashboard greets QA Admin.",
+  "contextId": "…",
+  "savesContext": true,
+  "intervalMinutes": 60
+}
+```
+
+And every check that needs the sign-in, with the same `contextId` and nothing
+else. Its task starts where a signed-in person would:
+
+```json
+{
+  "name": "Invoice shows its total",
+  "task": "Open qa.shop.example/invoices/42 and confirm it shows a total.",
+  "contextId": "…"
+}
+```
+
+**The check that signs in starts signed out, every time.** When a run passes,
+the cookies its browser ended with replace the saved ones. A run that does not
+pass, because the password changed, the sign-in page moved or the site is down,
+leaves the saved sign-in as it was and fails like any other check. A broken
+sign-in never replaces one that still works.
+
+**Every other check starts with those cookies**: the run that works its steps
+out, every replay, and every re-derivation after the page changes.
+
+Because the sign-in is a check, it renews itself on its schedule, and when
+signing in breaks, the check that fails is the one about signing in. Run it
+more often than the site's sign-ins last. In a [suite](#suites-and-running-them-after-a-deploy)
+the checks that sign in run first and the rest wait for them, so every build
+starts from a sign-in made for it.
+
+Use an account made for testing. The task is stored as written, and a language
+model reads it when the steps are worked out: on the first run, and again if
+the sign-in page changes. Replays have no model in them.
+
+One check saves into each context. Two roles, say an admin and a customer, want
+a context and a sign-in check each.
+
+**Signing in costs you no check.** A check that signs in is left out of your
+plan's [limit](#limits) while an active check starts from what it saves, so
+even the free plan's one check can start signed in. One that nothing starts from
+counts like any other. Its runs do count towards the month's runs, so run it as
+often as the site's sign-ins need and no more: daily is about 30 runs a month.
+
+`PATCH /v1/checks/{checkId}` takes `contextId` (`""` to start signed out) and
+`savesContext`. Changing either forgets the steps, and the next run works them
+out again from the new start: a journey learned signed out goes through a
+sign-in page that a browser starting signed in never sees.
+
+### When the sign-in has expired
+
+A check that started signed in, did not pass, and stopped on a page asking for
+a password reports that, rather than the step it could not carry out:
+
+```
+✗ Invoice shows its total — signed out: the site did not take the saved sign-in
+  "qa-admin" (saved 3 hours ago) and asked for a password. Run "QA admin can
+  sign in" to sign in again. It runs every hour; if this site's sign-ins
+  last less than that, run it more often. Where it stopped: step 2 (click
+  #lines) did not land: …
+```
+
+It is `failed`, and nothing is worked out again: the page did not change, the
+sign-in did. If the check that signs in failed its last run, the message says
+that instead, since fixing it is what renews the sign-in.
+
+A check whose context nothing has been saved into yet does not start: it is an
+`error` that names the check that saves it, and spends no browser and no model.
+So does one whose context was deleted.
+
+**Limits.**
+
+- Cookies only. A site that keeps its sign-in in `localStorage` will not stay
+  signed in; see [browser contexts](api-reference.md#browser-contexts).
+- A sign-in page is recognised by a password field, hidden ones included. One
+  that asks only for an email and sends a link has none, and a check that lands
+  on it fails as whatever went wrong there.
+- A second factor stops the check that signs in: nothing can type the code from
+  someone's phone. Give the test account none, or let your QA environment skip
+  it for that account.
 
 ## Scheduling
 
@@ -259,6 +396,12 @@ schedule — the next tick picks it up from the database.
 | Checks | 1 | 5 | 20 | 75 |
 | Runs/mo | 750 | 4,000 | 15,000 | 55,000 |
 | Re-derivations/mo | 10 | 60 | 400 | 2,000 |
+
+A check that [signs in](#logging-in) for others is not counted in the first row.
+A check you pause gives its place up; one that
+[paused itself](#a-check-that-paused-itself-still-counts) keeps it, because it
+comes back on its own when it passes. Switching a check back on, and importing
+from Azure DevOps, stop at the limit like creating one does.
 
 Runs are sized so every check your tier allows can run **hourly** — 730 a month
 each — and the allowance is a pool, so five checks every fifteen minutes costs
@@ -348,6 +491,12 @@ the suite. Every check runs even after one fails: stopping at the first would
 report one problem when there were four, and how bad it is is what you are
 deciding a rollback on.
 
+Checks that [sign in](#logging-in) run first, and the rest wait for them.
+
+`?tunnel=ci-4242` on the call runs every check through that
+[tunnel](guide-tunnel.md) for this run only: how a CI job checks the app it has
+just started on `localhost`, before it is deployed.
+
 Deleting a suite leaves its checks alone. Tidying up a grouping is not the same
 as asking to stop watching checkout.
 
@@ -398,5 +547,9 @@ indistinguishable from having no alerts at all.
 
 - **No branching.** A check is one linear journey. Something with a decision in
   it wants two checks.
+- **Dialogs are answered OK.** An alert, a confirm box or a prompt the site
+  opens is answered as a person who clicked meant it: OK, the same on every
+  replay. A journey that has to press Cancel can't be written yet.
 - **No CAPTCHAs.** Same as everywhere else — we name the wall rather than
-  pretending it isn't there, and the site has to allowlist our egress IP.
+  pretending it isn't there, and the site has to
+  [allowlist our egress IP](#letting-our-browsers-in).

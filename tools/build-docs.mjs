@@ -36,6 +36,7 @@ const NAV = [
   ['guide-checks', 'Checks'],
   ['guide-github-actions', 'GitHub Actions'],
   ['guide-azure-devops', 'Azure DevOps'],
+  ['guide-tunnel', 'Private sites'],
   ['guide-autopilot', 'Autopilot'],
   ['concepts', 'Concepts'],
   ['guide-capture', 'Screenshots'],
@@ -58,6 +59,7 @@ const GUIDES = [
   ['guide-checks', 'Checks'],
   ['guide-github-actions', 'GitHub Actions'],
   ['guide-azure-devops', 'Azure DevOps'],
+  ['guide-tunnel', 'Private sites'],
   ['guide-autopilot', 'Autopilot'],
   ['guide-capture', 'Screenshots'],
   ['guide-device-profile', 'Device profiles'],
@@ -543,6 +545,7 @@ const cards = [
   ['guide-checks', 'Checks', 'How a check is worked out once, replayed without a model, and repaired when the page moves.'],
   ['guide-github-actions', 'GitHub Actions', 'Run a suite after every deploy and fail the job when a check breaks.'],
   ['guide-azure-devops', 'Azure DevOps', 'The same in a pipeline, and the test plans you already have turned into checks.'],
+  ['guide-tunnel', 'Private sites', 'Check a site only your network reaches, or the app a CI job just started on localhost.'],
   ['guide-autopilot', 'Autopilot', 'Describe a task in plain language and watch a real browser work through it.'],
   ['api-reference', 'API reference', 'Every endpoint, with request and response shapes.'],
   ['mcp', 'MCP server', 'Browser tools for Claude, Cursor, or anything that speaks MCP.'],
@@ -600,6 +603,7 @@ const BLURB = {
   'guide-azure-devops': 'Run checks from an Azure pipeline, and turn existing Test Plans into checks — including what cannot be automated and why.',
   'guide-checks': 'Scheduled browser journeys that heal themselves when a site is rebuilt and report when it actually breaks.',
   'guide-github-actions': 'Run a suite from a GitHub workflow after every deploy, and fail the job when a check does not hold.',
+  'guide-tunnel': 'Run a small agent inside your network so checks can open sites only it reaches: a QA environment, staging behind a VPN, or localhost in CI.',
   unlisted: 'Routes a RunBrowser account does not get (they answer 404), kept for self-hosted deployments with RUNBROWSER_SURFACE=full.',
 }
 
