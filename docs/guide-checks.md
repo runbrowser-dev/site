@@ -26,7 +26,8 @@ So it only runs once. The first execution of a check works the journey out and
 stores it: the actual selectors that worked, and the assertions it established
 along the way. Every run after that replays them with no model involved. That
 is why check runs are measured in tens of thousands per month while autopilot
-runs are measured in tens — a replay costs browser-seconds, not tokens.
+runs are measured in tens — a replay costs a few seconds of browser, not
+tokens.
 
 ## What can happen
 

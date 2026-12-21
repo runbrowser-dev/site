@@ -245,7 +245,7 @@ not your billing date.
 | Limit | Behaviour at the limit |
 |---|---|
 | Browsers at once | Requests **wait ~20 seconds** for a free slot, then `429`. A short burst usually resolves itself |
-| Monthly browser-seconds | `429 monthly_quota_exceeded` with `used_seconds`/`limit_seconds` |
+| Monthly browser-seconds | `429 monthly_quota_exceeded` with `used_seconds`/`limit_seconds`. Check and autopilot runs are not counted toward it |
 | Fleet capacity | `503` with `Retry-After: 30` |
 
 The difference between `429` and `503` is worth keeping straight: `429`
