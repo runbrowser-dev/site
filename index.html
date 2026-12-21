@@ -747,7 +747,7 @@
           <ul>
             <li><span class="d">›</span><span><b>25</b> checks</span></li>
             <li><span class="d">›</span><span><b>1,000</b> runs / mo</span></li>
-            <li><span class="d">›</span><span><b>25</b> re-derivations / mo</span></li>
+            <li><span class="d">›</span><span><b>50</b> AI learnings / mo</span></li>
             <li><span class="d">›</span><span><b>1</b> at once, <b>hourly</b></span></li>
             <li><span class="d">›</span><span><b>1</b> person</span></li>
           </ul>
@@ -757,7 +757,7 @@
           <ul>
             <li><span class="d">›</span><span><b>250</b> checks</span></li>
             <li><span class="d">›</span><span><b>15,000</b> runs / mo</span></li>
-            <li><span class="d">›</span><span><b>200</b> re-derivations / mo</span></li>
+            <li><span class="d">›</span><span><b>500</b> AI learnings / mo</span></li>
             <li><span class="d">›</span><span><b>3</b> at once, every <b>15&nbsp;min</b></span></li>
             <li><span class="d">›</span><span>runs from <b>CI</b></span></li>
             <li><span class="d">›</span><span>checks that start <b>signed in</b></span></li>
@@ -770,7 +770,7 @@
           <ul>
             <li><span class="d">›</span><span><b>unlimited</b> checks</span></li>
             <li><span class="d">›</span><span><b>100,000</b> runs / mo</span></li>
-            <li><span class="d">›</span><span><b>1,000</b> re-derivations / mo</span></li>
+            <li><span class="d">›</span><span><b>2,500</b> AI learnings / mo</span></li>
             <li><span class="d">›</span><span><b>10</b> at once, every <b>5&nbsp;min</b></span></li>
             <li><span class="d">›</span><span>a PR waits for <b>approve-the-fix</b></span></li>
             <li><span class="d">›</span><span>run <b>recordings</b></span></li>
@@ -782,7 +782,7 @@
           <ul>
             <li><span class="d">›</span><span><b>unlimited</b> checks</span></li>
             <li><span class="d">›</span><span><b>500,000</b> runs / mo</span></li>
-            <li><span class="d">›</span><span><b>5,000</b> re-derivations / mo</span></li>
+            <li><span class="d">›</span><span><b>8,000</b> AI learnings / mo</span></li>
             <li><span class="d">›</span><span><b>30</b> at once, every <b>5&nbsp;min</b></span></li>
             <li><span class="d">›</span><span><b>tunnel</b> to private sites</span></li>
             <li><span class="d">›</span><span>run <b>recordings</b></span></li>
@@ -804,12 +804,13 @@
         Runs are the number to look at. A run is one check opening its pages once, and there is no language
         model in it — working out a journey costs tokens, repeating it costs browser-seconds — so runs are
         cheap to give. They are a pool for the month, <b>reset at 00:00 UTC on the 1st</b>, spent however your schedules
-        and CI spend them: on Starter, a check every 15 minutes is about 2,900 runs, and five of them fit. Re-deriving
-        a journey after a redesign does run a model, so those are counted separately at a level a real suite
-        never reaches. <b>Runs from CI</b> means starting checks with an API key, which is what the GitHub
+        and CI spend them: on Starter, a check every 15 minutes is about 2,900 runs, and five of them fit.
+        Working a journey out does run a model, so that is counted separately, in <b>AI learnings</b>: one each
+        time a check is learned, the first time or again after a page changed, and more for a very long journey.
+        <b>Runs from CI</b> means starting checks with an API key, which is what the GitHub
         Action and the Azure DevOps task do; on Free, checks run on their schedule and from the portal.
         <b>Going over does not stop your checks</b> on a paid plan — monitoring that goes quiet when you grow
-        goes quiet exactly when you need it. Extra runs are &euro;0.004 and extra re-derivations &euro;0.05,
+        goes quiet exactly when you need it. Extra runs are &euro;0.004 and extra AI learnings &euro;0.05,
         both above what any plan works out at, so once you regularly need the next tier's runs, moving up
         is cheaper than paying overage. Overage is capped at your own plan price by default, so it can never more than double a
         bill — set it to zero and it is refused entirely. On Free the allowance is a wall: checks pause until
@@ -848,7 +849,7 @@
         </details>
         <details>
           <summary>What does the language model cost us?</summary>
-          <div class="a">It is in the plan. A model runs when a check is first learned, and again only when the page changes and the check has to find a new way through. Those re-derivations have their own allowance on every plan. Every other run is a replay with no model in it, which is why a check every fifteen minutes is affordable.</div>
+          <div class="a">It is in the plan. A model runs when a check is first learned, and again only when the page changes and the check has to find a new way through. Each time is an AI learning, and every plan includes a monthly number of them, from 50 on Free to 8,000 on Business. You are told at 80%, and when they run out the checks you have go on running. Every other run is a replay with no model in it, which is why a check every fifteen minutes is affordable.</div>
         </details>
       </div>
     </div>

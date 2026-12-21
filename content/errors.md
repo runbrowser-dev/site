@@ -211,7 +211,7 @@ content.
 ### Checks
 
 What a plan includes for checks is in
-[the checks guide](guide-checks.md#limits). Their runs and re-derivations are
+[the checks guide](guide-checks.md#limits). Their runs and AI learnings are
 counted by month, and reset at 00:00 UTC on the 1st. A run refused for the
 allowance says the date it starts again.
 
@@ -228,7 +228,12 @@ status and message below, and nothing is returned as an error:
 |---|---|---|---|
 | `error` | `this month's allowance of 1000 runs is used up, and this plan does not bill overage (it starts again on …)` | Free has no overage. The check pauses itself | Move up a tier, or resume it after the 1st |
 | `error` | `this month's overage ceiling of €49.00 is reached — raise it, or move up a tier (it starts again on …)` | A paid plan past its allowance bills overage, up to a ceiling. The check pauses itself. A ceiling of zero says `overage is switched off for this org` instead | Raise the ceiling, or move up a tier, and resume it |
-| `drifted` | `the page changed, and this month's re-derivation budget is spent: …` | The page changed and there is no re-derivation left to work the steps out again. The check keeps its old steps | Raise the ceiling, move up a tier, or wait for the 1st |
+| `error` | `the steps could not be worked out: this month's allowance of 50 AI learnings is used up, …` | A new check, or one whose task you changed, and there are no [AI learnings](guide-checks.md#limits) left. Checks that are already learned go on running | Raise the ceiling, move up a tier, or wait for the 1st |
+| `drifted` | `the page changed and the steps could not be worked out again: this month's allowance of 50 AI learnings is used up, …` | The page changed and there is no AI learning left to work the steps out again. The check keeps its old steps | The same |
+| `error` or `drifted` | `… it needed more AI work than one task may use, so it was stopped: split it into shorter tasks` | The journey is too long, or keeps going in circles. One check may use up to nine AI learnings at a time | Split the task into checks that each do one thing |
+| `error` or `drifted` | `… and extra usage waits until an unpaid invoice is settled` | The card was refused for an earlier month's extra usage. What the plan includes goes on as before | Pay it under **Plan & billing → Manage payment & invoices**; extra usage starts again by itself |
+| `error` or `drifted` | `… your organisation has reached its AI limit for this month …` | A safety limit on what one organisation's AI work may cost us, well above what a plan includes | Contact us to raise it |
+| `error` or `drifted` | `… AI work is paused on our side until 00:00 UTC` | A safety stop for the whole service. Nothing is wrong with the check, and learned checks go on running | Run it again after 00:00 UTC |
 
 A check a downgrade left asking for something its plan no longer has (starting
 signed in, a tunnel) records an `error` saying which, and pauses itself.
@@ -590,6 +595,6 @@ can watch the session.
 
 ## Next
 
-- [Concepts](concepts.md) — how checks work: runs, re-derivations, suites, sign-ins, tunnels, plans
+- [Concepts](concepts.md) — how checks work: runs, AI learnings, suites, sign-ins, tunnels, plans
 - [API reference](api-reference.md) — every endpoint
 - [Quickstart](quickstart.md) — your first check, suite run and CI step

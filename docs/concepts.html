@@ -229,7 +229,8 @@ run that passes, or resuming it, puts it back on its schedule.</p>
 <h2 id="re-derivations-and-real-bug-or-fine">Re-derivations, and &quot;real bug, or fine?&quot;<a class="anchor" href="#re-derivations-and-real-bug-or-fine" aria-label="Link to this section">#</a></h2>
 <p>When a step can no longer be carried out, the usual cause is that the markup
 moved. The check works the journey out again with the model. That is a
-<strong>re-derivation</strong>, and when it finds a way through, the run is <code>healed</code>.</p>
+<strong>re-derivation</strong>, and when it finds a way through, the run is <code>healed</code>. It uses
+an <a href="#plans-and-the-month">AI learning</a>, as the first time did.</p>
 <p>A heal is a <strong>question</strong>, never a silent fix. Somebody in your organisation is
 asked &quot;real bug, or fine?&quot;, with the page before and after, the old steps
 beside the new ones, and anything the check would stop looking for:</p>
@@ -295,7 +296,11 @@ destroyed when the run ends. See <a href="/docs/guide-device-profile">device pro
 how our browsers present themselves.</p>
 <h2 id="plans-and-the-month">Plans and the month<a class="anchor" href="#plans-and-the-month" aria-label="Link to this section">#</a></h2>
 <p>Plans are priced by <strong>runs</strong>. A run replays known steps, so runs are cheap to
-give. A <strong>re-derivation</strong> runs a model, so it has its own, smaller allowance.</p>
+give. Working a check&#39;s steps out runs a model, so that has its own, smaller
+allowance, counted in <strong>AI learnings</strong>: one each time a check is learned, the
+first time or again after a page changed. A very long journey takes more than
+one, up to nine. A replay takes none, and an attempt that finds no way through
+counts too, because the model did the work.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -328,11 +333,11 @@ give. A <strong>re-derivation</strong> runs a model, so it has its own, smaller 
 <td>500,000</td>
 </tr>
 <tr>
-<td>Re-derivations a month</td>
-<td>25</td>
-<td>200</td>
-<td>1,000</td>
-<td>5,000</td>
+<td>AI learnings a month</td>
+<td>50</td>
+<td>500</td>
+<td>2,500</td>
+<td>8,000</td>
 </tr>
 <tr>
 <td>Runs at once</td>
@@ -397,7 +402,7 @@ an SLA and a DPA. Email <a href="mailto:sales@runbrowser.dev">sales@runbrowser.d
 <li><strong>The month is a calendar month.</strong> Allowances reset at 00:00 UTC on the
 1st, which is also when a paid plan bills.</li>
 <li><strong>Going over doesn&#39;t stop your checks on a paid plan.</strong> Extra runs are
-€0.004 and extra re-derivations €0.05, up to a ceiling that defaults to your
+€0.004 and extra AI learnings €0.05, up to a ceiling that defaults to your
 plan&#39;s price. Set it under <strong>Plan &amp; billing → Limits &amp; caps</strong>; set it to zero
 and going over is refused. On Free the allowance is a hard limit: checks
 pause until the 1st. See <a href="/docs/guide-checks#going-over">going over</a>.</li>

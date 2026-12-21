@@ -415,7 +415,7 @@ schedule — the next tick picks it up from the database.
 |---|---|---|---|---|
 | Checks | 25 | 250 | Unlimited | Unlimited |
 | Runs a month | 1,000 | 15,000 | 100,000 | 500,000 |
-| Re-derivations a month | 25 | 200 | 1,000 | 5,000 |
+| AI learnings a month | 50 | 500 | 2,500 | 8,000 |
 | Runs at once | 1 | 3 | 10 | 30 |
 | Fastest schedule | hourly | 15 min | 5 min | 5 min |
 | Runs from CI | — | ✓ | ✓ | ✓ |
@@ -424,7 +424,7 @@ schedule — the next tick picks it up from the database.
 | Tunnel to private sites | — | — | — | ✓ |
 | People | 1 | 3 | 10 | Unlimited |
 
-Runs and re-derivations are counted by calendar month: **the allowance resets
+Runs and AI learnings are counted by calendar month: **the allowance resets
 at 00:00 UTC on the 1st**, which is also when a paid plan bills. **Runs from CI** means starting a check or a suite with an API
 key, which is what the [GitHub Action](guide-github-actions.md) and the Azure DevOps
 task do; on Free, checks run on their schedule and from the portal, and an API
@@ -448,13 +448,24 @@ The runs are a pool. Twenty-five hourly checks on Free use 1,000 runs in under
 two days, and then pause until the 1st; the same checks daily use about 750 a
 month. On Starter, a check every 15 minutes is about 2,900 runs a month.
 
-**Re-derivations are capped separately** because they are the only expensive
-part. A run replays steps that are already known; re-deriving runs a language
-model, which is around a hundred times the price. A real suite never meets
-these numbers. Past the cap, a drifting check reports the drift and keeps its
-existing steps rather than paying to work them out again — which is also the
-honest answer, because something re-deriving that often is being rebuilt faster
-than any check can track it.
+**AI learnings are counted separately** because they are the only expensive
+part. A run replays steps that are already known; learning a check runs a
+language model, which is around a hundred times the price. What counts:
+
+- **Every time a check's steps are worked out**: the first time, after you
+  change its task, and again when a page changed. That includes a time that
+  finds no way through, because the model did the work either way.
+- **Most take one.** A very long journey takes two or more, and none takes more
+  than nine: past that the check stops and says to split the task into shorter
+  ones. A run in the list says how many it used.
+- **Replays take none**, and neither does a run that asks "real bug, or fine?"
+  again.
+- **Deleting a check does not give its learnings or runs back.**
+
+When none are left, checks that are already learned go on running. A new check
+cannot be learned, and one whose page changed reports the drift and keeps its
+steps. Something learned again so often that this happens is being rebuilt
+faster than any check can track it.
 
 If a downgrade leaves a check asking for something the new plan does not have,
 such as starting signed in or a tunnel, its next run says so and the check
@@ -469,25 +480,35 @@ allowance is where billing starts, not where the product stops:
 | | |
 |---|---|
 | Extra check run | €0.004 |
-| Extra re-derivation | €0.05 |
+| Extra AI learning | €0.05 |
 
 Both are deliberately more than any plan works out at per run, so once you
 regularly need the next tier's runs, moving up is cheaper than paying overage on
-the one below. Re-derivations
-cost more because they cost *us* more in kind: a run replays steps that are
-already known, a re-derivation runs a language model.
+the one below. A learning
+costs more because it costs *us* more in kind: a run replays steps that are
+already known, a learning runs a language model.
+
+**Owners get an email at 80%** of the runs, the AI learnings and the ceiling
+below, once a month for each, saying what happens next.
+
+**Extra usage is invoiced once the month is over**, on the 1st, as an invoice of
+its own to the card the plan is paid with. It says how many of what, and at
+which price. If you changed plan during the month, it is worked out by the
+better of the two. While such an invoice is unpaid, no more extra usage is run:
+the plan and its allowances go on as before.
 
 **There is a ceiling, and it defaults to your own plan price.** Overage cannot
 more than double your bill unless you deliberately raise it. Set it to zero and
 overage is refused entirely — your checks pause at the allowance and the bill
-is fixed to the cent, which is the right answer if you need to predict it. A
+is fixed to the cent, which is the right answer if you need to predict it.
+Lowering it stops what comes after; what was already used is still billed. A
 suite run fails while they are paused, because nothing was checked.
 
 `GET /v1/checks/usage` shows where you are:
 
 ```json
 { "plan": "Starter", "runsUsed": 15500, "runsIncluded": 15000,
-  "healsUsed": 210, "healsIncluded": 200,
+  "learningsUsed": 510, "learningsIncluded": 500,
   "overageMicros": 2500000, "overageCapMicros": 49000000, "overageBilled": true }
 ```
 

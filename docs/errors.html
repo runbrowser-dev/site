@@ -519,7 +519,7 @@ content.</p>
 <h2 id="quotas-and-limits">Quotas and limits<a class="anchor" href="#quotas-and-limits" aria-label="Link to this section">#</a></h2>
 <h3 id="checks">Checks<a class="anchor" href="#checks" aria-label="Link to this section">#</a></h3>
 <p>What a plan includes for checks is in
-<a href="/docs/guide-checks#limits">the checks guide</a>. Their runs and re-derivations are
+<a href="/docs/guide-checks#limits">the checks guide</a>. Their runs and AI learnings are
 counted by month, and reset at 00:00 UTC on the 1st. A run refused for the
 allowance says the date it starts again.</p>
 <div class="table-wrap"><table>
@@ -574,10 +574,40 @@ status and message below, and nothing is returned as an error:</p>
 <td>Raise the ceiling, or move up a tier, and resume it</td>
 </tr>
 <tr>
-<td><code>drifted</code></td>
-<td><code>the page changed, and this month&#39;s re-derivation budget is spent: …</code></td>
-<td>The page changed and there is no re-derivation left to work the steps out again. The check keeps its old steps</td>
+<td><code>error</code></td>
+<td><code>the steps could not be worked out: this month&#39;s allowance of 50 AI learnings is used up, …</code></td>
+<td>A new check, or one whose task you changed, and there are no <a href="/docs/guide-checks#limits">AI learnings</a> left. Checks that are already learned go on running</td>
 <td>Raise the ceiling, move up a tier, or wait for the 1st</td>
+</tr>
+<tr>
+<td><code>drifted</code></td>
+<td><code>the page changed and the steps could not be worked out again: this month&#39;s allowance of 50 AI learnings is used up, …</code></td>
+<td>The page changed and there is no AI learning left to work the steps out again. The check keeps its old steps</td>
+<td>The same</td>
+</tr>
+<tr>
+<td><code>error</code> or <code>drifted</code></td>
+<td><code>… it needed more AI work than one task may use, so it was stopped: split it into shorter tasks</code></td>
+<td>The journey is too long, or keeps going in circles. One check may use up to nine AI learnings at a time</td>
+<td>Split the task into checks that each do one thing</td>
+</tr>
+<tr>
+<td><code>error</code> or <code>drifted</code></td>
+<td><code>… and extra usage waits until an unpaid invoice is settled</code></td>
+<td>The card was refused for an earlier month&#39;s extra usage. What the plan includes goes on as before</td>
+<td>Pay it under <strong>Plan &amp; billing → Manage payment &amp; invoices</strong>; extra usage starts again by itself</td>
+</tr>
+<tr>
+<td><code>error</code> or <code>drifted</code></td>
+<td><code>… your organisation has reached its AI limit for this month …</code></td>
+<td>A safety limit on what one organisation&#39;s AI work may cost us, well above what a plan includes</td>
+<td>Contact us to raise it</td>
+</tr>
+<tr>
+<td><code>error</code> or <code>drifted</code></td>
+<td><code>… AI work is paused on our side until 00:00 UTC</code></td>
+<td>A safety stop for the whole service. Nothing is wrong with the check, and learned checks go on running</td>
+<td>Run it again after 00:00 UTC</td>
 </tr>
 </tbody></table>
 </div><p>A check a downgrade left asking for something its plan no longer has (starting
@@ -1497,7 +1527,7 @@ can watch the session.</p>
 </tbody></table>
 </div><h2 id="next">Next<a class="anchor" href="#next" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><a href="/docs/concepts">Concepts</a> — how checks work: runs, re-derivations, suites, sign-ins, tunnels, plans</li>
+<li><a href="/docs/concepts">Concepts</a> — how checks work: runs, AI learnings, suites, sign-ins, tunnels, plans</li>
 <li><a href="/docs/api-reference">API reference</a> — every endpoint</li>
 <li><a href="/docs/quickstart">Quickstart</a> — your first check, suite run and CI step</li>
 </ul>
