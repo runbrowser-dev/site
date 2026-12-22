@@ -64,18 +64,18 @@ instead. Owners get an email at 80%.
 
 **On Free, checks pause.** Plans bought through Azure Marketplace work the same way.
 
-**A paused check doesn't start again by itself.** On the 1st, or once you move up
-or raise the limit, press **Resume** on it.
+**They start again by themselves**, on their usual schedule: on the 1st, or within
+five minutes of moving up or raising the limit.
 
 **Out of AI learnings?** Paid plans buy extra ones, up to your limit. Without
 them, checks that know their steps keep running, but new and changed ones fail
-and, after three tries, pause.
+until you have learnings again.
 
 ## If you move down a plan
 
 The smaller allowance counts at once, for the whole month. A check that needs
-something the new plan lacks says so and pauses. One with a faster schedule runs
-as often as the new plan allows.
+something the new plan lacks says so and pauses until you move up again. One with
+a faster schedule runs as often as the new plan allows.
 
 ## People
 

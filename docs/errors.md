@@ -63,12 +63,12 @@ Open the run to see its message.
 | `signed out: …` | The saved sign-in expired | Run the check that signs in, then resume this one if it paused |
 | `the site is not the way this check says it must be` | On the first run, the page did not match your task | Fix the site or the task |
 | `could not see everything this check is for` | An imported test case expects something no page shows | Write what the page shows, and import again |
-| `this month's allowance of … runs is used up` | Free has no extra runs | Move up or wait for the 1st, then resume the check |
-| `this month's overage ceiling of … is reached` | Your spending limit | Raise it, or move up, then resume the check |
+| `this month's allowance of … runs is used up` | Free has no extra runs | Move up, or wait for the 1st. The check starts again by itself |
+| `this month's overage ceiling of … is reached` | Your spending limit | Raise it, or move up. The check starts again by itself |
 | `overage is switched off for this org` | Your spending limit is zero | The same |
-| `… AI learnings is used up` | None left to work out the steps. Other checks keep running | Move up, raise the limit, or wait for the 1st. Then resume the check if it paused |
+| `… AI learnings is used up` | None left to work out the steps. Other checks keep running | Move up, raise the limit, or wait for the 1st |
 | `it needed more AI work than one task may use` | The task is too long | Split it into shorter ones |
-| `extra usage waits until an unpaid invoice is settled` | A card payment failed | Pay under **Plan & billing**, then resume the check |
+| `extra usage waits until an unpaid invoice is settled` | A card payment failed | Pay under **Plan & billing**. The check starts again by itself |
 | `your organisation has reached its AI limit for this month` | A safety limit of ours | [Write to us](mailto:hi@runbrowser.dev) |
 | `AI work is paused on our side until 00:00 UTC` | A safety stop of ours. Other checks keep running | Run it again tomorrow |
 

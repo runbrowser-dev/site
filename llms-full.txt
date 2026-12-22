@@ -38,7 +38,7 @@ It answers with the check:
 ```json
 {
   "checkId": "…", "name": "Checkout reaches payment", "task": "…",
-  "intervalMinutes": 60, "enabled": true, "learned": false,
+  "intervalMinutes": 60, "enabled": true, "waitsForPlan": false, "learned": false,
   "lastStatus": null, "lastRunAt": null, "nextRunAt": "2026-08-23T12:00:00Z",
   "consecutiveFailures": 0, "createdAt": "2026-08-23T12:00:00Z",
   "suiteId": null, "contextId": null, "savesContext": false, "tunnel": null
@@ -46,6 +46,8 @@ It answers with the check:
 ```
 
 `learned` turns `true` once the first run has worked out the steps.
+`waitsForPlan` is `true` while the check is paused because of
+[your plan](plans.md#when-you-go-over), and it starts again by itself.
 
 ### `GET /v1/checks`
 
@@ -375,12 +377,12 @@ Open the run to see its message.
 | `signed out: …` | The saved sign-in expired | Run the check that signs in, then resume this one if it paused |
 | `the site is not the way this check says it must be` | On the first run, the page did not match your task | Fix the site or the task |
 | `could not see everything this check is for` | An imported test case expects something no page shows | Write what the page shows, and import again |
-| `this month's allowance of … runs is used up` | Free has no extra runs | Move up or wait for the 1st, then resume the check |
-| `this month's overage ceiling of … is reached` | Your spending limit | Raise it, or move up, then resume the check |
+| `this month's allowance of … runs is used up` | Free has no extra runs | Move up, or wait for the 1st. The check starts again by itself |
+| `this month's overage ceiling of … is reached` | Your spending limit | Raise it, or move up. The check starts again by itself |
 | `overage is switched off for this org` | Your spending limit is zero | The same |
-| `… AI learnings is used up` | None left to work out the steps. Other checks keep running | Move up, raise the limit, or wait for the 1st. Then resume the check if it paused |
+| `… AI learnings is used up` | None left to work out the steps. Other checks keep running | Move up, raise the limit, or wait for the 1st |
 | `it needed more AI work than one task may use` | The task is too long | Split it into shorter ones |
-| `extra usage waits until an unpaid invoice is settled` | A card payment failed | Pay under **Plan & billing**, then resume the check |
+| `extra usage waits until an unpaid invoice is settled` | A card payment failed | Pay under **Plan & billing**. The check starts again by itself |
 | `your organisation has reached its AI limit for this month` | A safety limit of ours | [Write to us](mailto:hi@runbrowser.dev) |
 | `AI work is paused on our side until 00:00 UTC` | A safety stop of ours. Other checks keep running | Run it again tomorrow |
 
@@ -1950,18 +1952,18 @@ instead. Owners get an email at 80%.
 
 **On Free, checks pause.** Plans bought through Azure Marketplace work the same way.
 
-**A paused check doesn't start again by itself.** On the 1st, or once you move up
-or raise the limit, press **Resume** on it.
+**They start again by themselves**, on their usual schedule: on the 1st, or within
+five minutes of moving up or raising the limit.
 
 **Out of AI learnings?** Paid plans buy extra ones, up to your limit. Without
 them, checks that know their steps keep running, but new and changed ones fail
-and, after three tries, pause.
+until you have learnings again.
 
 ## If you move down a plan
 
 The smaller allowance counts at once, for the whole month. A check that needs
-something the new plan lacks says so and pauses. One with a faster schedule runs
-as often as the new plan allows.
+something the new plan lacks says so and pauses until you move up again. One with
+a faster schedule runs as often as the new plan allows.
 
 ## People
 
