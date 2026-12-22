@@ -226,6 +226,8 @@ status and message below, and nothing is returned as an error:
 
 | Run status | Message | Cause | What to do |
 |---|---|---|---|
+| `failed` | `the site is not the way this check says it must be: …` | The first run found something other than what the task says must be true, such as another price. Nothing was learned, so it is not held to the wrong value | Fix the site, or the task if that is what is wrong, and run it again |
+| `error` | `could not see everything this check is for: …` | An imported test case has an expected result that nothing on the pages it opened shows | Say in the test case what the page prints, and import the suite again |
 | `error` | `this month's allowance of 1000 runs is used up, and this plan does not bill overage (it starts again on …)` | Free has no overage. The check pauses itself | Move up a tier, or resume it after the 1st |
 | `error` | `this month's overage ceiling of €49.00 is reached — raise it, or move up a tier (it starts again on …)` | A paid plan past its allowance bills overage, up to a ceiling. The check pauses itself. A ceiling of zero says `overage is switched off for this org` instead | Raise the ceiling, or move up a tier, and resume it |
 | `error` | `the steps could not be worked out: this month's allowance of 50 AI learnings is used up, …` | A new check, or one whose task you changed, and there are no [AI learnings](guide-checks.md#limits) left. Checks that are already learned go on running | Raise the ceiling, move up a tier, or wait for the 1st |

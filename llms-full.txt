@@ -1450,6 +1450,8 @@ status and message below, and nothing is returned as an error:
 
 | Run status | Message | Cause | What to do |
 |---|---|---|---|
+| `failed` | `the site is not the way this check says it must be: …` | The first run found something other than what the task says must be true, such as another price. Nothing was learned, so it is not held to the wrong value | Fix the site, or the task if that is what is wrong, and run it again |
+| `error` | `could not see everything this check is for: …` | An imported test case has an expected result that nothing on the pages it opened shows | Say in the test case what the page prints, and import the suite again |
 | `error` | `this month's allowance of 1000 runs is used up, and this plan does not bill overage (it starts again on …)` | Free has no overage. The check pauses itself | Move up a tier, or resume it after the 1st |
 | `error` | `this month's overage ceiling of €49.00 is reached — raise it, or move up a tier (it starts again on …)` | A paid plan past its allowance bills overage, up to a ceiling. The check pauses itself. A ceiling of zero says `overage is switched off for this org` instead | Raise the ceiling, or move up a tier, and resume it |
 | `error` | `the steps could not be worked out: this month's allowance of 50 AI learnings is used up, …` | A new check, or one whose task you changed, and there are no [AI learnings](guide-checks.md#limits) left. Checks that are already learned go on running | Raise the ceiling, move up a tier, or wait for the 1st |
@@ -1998,14 +2000,18 @@ tunnel on the checks.
 
 ## Import test plans
 
-> **Coming to the portal.** The import is built, but the screen under
-> **Settings** that connects a project has not shipped yet. This section
-> describes how the import works.
+Connect a project under **Settings → Azure DevOps**:
 
-Connect a project under **Settings → Azure DevOps** with a personal access
-token carrying **Test Management (read & write)** and **Work Items (read)**.
+| | |
+|---|---|
+| Organisation address | `https://dev.azure.com/your-organisation`, or the older `https://your-organisation.visualstudio.com` |
+| Project | Its name, as Azure DevOps shows it |
+| Personal access token | With **Test Management (read & write)** and **Work Items (read)**. It is stored encrypted and never shown again |
+| Where your app runs | The address every imported check starts from |
+
 The token is checked when you save it, so a typo is caught then rather than by
-a scheduled import failing quietly at 3am.
+results that never arrive. Then choose a test plan, a suite and how often it
+runs, and import it.
 
 A manual test case is already the shape a check takes:
 
@@ -2020,10 +2026,14 @@ A manual test case is already the shape a check takes:
 That checklist is better than what a check normally gets. Left alone, a check
 pins whatever the first run could verify on the page. An imported case states
 what a person decided ought to be true — the difference between "the page still
-says this" and "the page says the right thing".
+says this" and "the page says the right thing". A case passes only when the site
+agrees with every expected result: another price fails, and one that nothing on
+the page shows is an error.
 
-Results are posted back as a Test Run, so outcomes land on the plan your team
-already looks at rather than in a second tool.
+Results are posted back as a Test Run on the plan's own test points, so outcomes
+land on the plan your team already looks at rather than in a second tool. If they
+cannot be sent, because the token expired for example, **Settings → Azure
+DevOps** says why.
 
 ### What gets skipped, and why
 
@@ -2034,6 +2044,8 @@ a green that proves nothing. These are skipped, and each one is named:
   database row, phoning someone.
 - **No expected results anywhere** — there would be nothing to check.
 - **No steps at all** — a title is not a test case.
+- **More than ten expected results** — more than one check can watch. Split the
+  case.
 
 A skipped case is reported as skipped. It is never imported and quietly passed.
 
@@ -2041,7 +2053,8 @@ A case we ran but could not carry out comes back to Azure as **NotApplicable**,
 not Failed. It did not find a bug, and one red case for something your software
 did correctly is enough for a team to stop believing the rest of the run.
 
-A case waiting for somebody to approve a changed page comes back as **Blocked**.
+On Team and up, a case waiting for somebody to approve a changed page comes back
+as **Blocked**. On Free and Starter it comes back as Passed, as it does here.
 
 ### Things worth knowing
 
@@ -2050,8 +2063,13 @@ A case waiting for somebody to approve a changed page comes back as **Blocked**.
 - A case that depends on state left by an earlier case will not work alone.
 - Parameterised cases import as one check against the first iteration.
   Data-driven expansion is not done yet.
-- Re-importing a suite **updates** rather than duplicates, and re-derives the
-  steps: a case whose wording changed is a case whose journey may have.
+- Each new check uses an [AI learning](guide-checks.md#limits) the first time it
+  runs.
+- Importing a suite again **updates** rather than duplicates. A case whose wording
+  changed is learned again, because its journey may have changed too; the others
+  keep their steps. The suite keeps the schedule it has here.
+- One project can be connected at a time. To use a new token, disconnect the
+  project and connect it again; the checks stay.
 
 ## Buying through Azure
 
@@ -2060,6 +2078,10 @@ yet. For most enterprises that matters more than it sounds: marketplace-billed
 SaaS is MACC-eligible, so the purchase draws down an Azure commitment your
 organisation has already made rather than needing a new supplier and a new
 budget line.
+
+A plan bought there is billed by Microsoft. Changing, suspending or cancelling it
+in the Azure portal takes effect here by itself. It has no
+[extra usage](guide-checks.md#limits): checks pause when the allowance runs out.
 
 ---
 
@@ -2390,7 +2412,13 @@ Operational` — and every run after that re-checks them. Ask for a price and it
 pins the price. This is a regression check: the question is not "is this value
 correct" but "does the page still say what it said when this passed".
 
-Two consequences worth knowing.
+**If you do state one, the site has to agree from the start.** *"Confirm the Pro
+plan costs €99"* on a page that says €89 is not learned as €89. The first run
+fails and says what the page shows, and nothing is kept until a run finds the
+two agree. The comparison is by meaning, so *"99 euros"* and `€99` are the same.
+It happens when steps are worked out, not on every run.
+
+A few consequences worth knowing.
 
 **It watches the element, not the words.** A value is tied to the element it
 was read from — the status beside the row labelled *Claude Code*, say — and
@@ -2643,6 +2671,9 @@ its own to the card the plan is paid with. It says how many of what, and at
 which price. If you changed plan during the month, each part of it goes by the
 plan you had then. While such an invoice is unpaid, no more extra usage is run:
 the plan and its allowances go on as before.
+
+A plan bought through Azure Marketplace has no extra usage: checks pause at the
+allowance until the 1st, or until you move up a tier in the Azure portal.
 
 **There is a ceiling, and it defaults to your own plan price.** Overage cannot
 more than double your bill unless you deliberately raise it. Set it to zero and

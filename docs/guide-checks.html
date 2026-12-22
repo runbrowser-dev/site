@@ -406,7 +406,12 @@ watches from then on.</p>
 Operational&quot;</em> pins the words that were actually there — <code>All Systems Operational</code> — and every run after that re-checks them. Ask for a price and it
 pins the price. This is a regression check: the question is not &quot;is this value
 correct&quot; but &quot;does the page still say what it said when this passed&quot;.</p>
-<p>Two consequences worth knowing.</p>
+<p><strong>If you do state one, the site has to agree from the start.</strong> <em>&quot;Confirm the Pro
+plan costs €99&quot;</em> on a page that says €89 is not learned as €89. The first run
+fails and says what the page shows, and nothing is kept until a run finds the
+two agree. The comparison is by meaning, so <em>&quot;99 euros&quot;</em> and <code>€99</code> are the same.
+It happens when steps are worked out, not on every run.</p>
+<p>A few consequences worth knowing.</p>
 <p><strong>It watches the element, not the words.</strong> A value is tied to the element it
 was read from — the status beside the row labelled <em>Claude Code</em>, say — and
 every run finds that element again in the page&#39;s accessibility structure and
@@ -710,6 +715,8 @@ its own to the card the plan is paid with. It says how many of what, and at
 which price. If you changed plan during the month, each part of it goes by the
 plan you had then. While such an invoice is unpaid, no more extra usage is run:
 the plan and its allowances go on as before.</p>
+<p>A plan bought through Azure Marketplace has no extra usage: checks pause at the
+allowance until the 1st, or until you move up a tier in the Azure portal.</p>
 <p><strong>There is a ceiling, and it defaults to your own plan price.</strong> Overage cannot
 more than double your bill unless you deliberately raise it. Set it to zero and
 overage is refused entirely — your checks pause at the allowance and the bill

@@ -51,14 +51,18 @@ tunnel on the checks.
 
 ## Import test plans
 
-> **Coming to the portal.** The import is built, but the screen under
-> **Settings** that connects a project has not shipped yet. This section
-> describes how the import works.
+Connect a project under **Settings → Azure DevOps**:
 
-Connect a project under **Settings → Azure DevOps** with a personal access
-token carrying **Test Management (read & write)** and **Work Items (read)**.
+| | |
+|---|---|
+| Organisation address | `https://dev.azure.com/your-organisation`, or the older `https://your-organisation.visualstudio.com` |
+| Project | Its name, as Azure DevOps shows it |
+| Personal access token | With **Test Management (read & write)** and **Work Items (read)**. It is stored encrypted and never shown again |
+| Where your app runs | The address every imported check starts from |
+
 The token is checked when you save it, so a typo is caught then rather than by
-a scheduled import failing quietly at 3am.
+results that never arrive. Then choose a test plan, a suite and how often it
+runs, and import it.
 
 A manual test case is already the shape a check takes:
 
@@ -73,10 +77,14 @@ A manual test case is already the shape a check takes:
 That checklist is better than what a check normally gets. Left alone, a check
 pins whatever the first run could verify on the page. An imported case states
 what a person decided ought to be true — the difference between "the page still
-says this" and "the page says the right thing".
+says this" and "the page says the right thing". A case passes only when the site
+agrees with every expected result: another price fails, and one that nothing on
+the page shows is an error.
 
-Results are posted back as a Test Run, so outcomes land on the plan your team
-already looks at rather than in a second tool.
+Results are posted back as a Test Run on the plan's own test points, so outcomes
+land on the plan your team already looks at rather than in a second tool. If they
+cannot be sent, because the token expired for example, **Settings → Azure
+DevOps** says why.
 
 ### What gets skipped, and why
 
@@ -87,6 +95,8 @@ a green that proves nothing. These are skipped, and each one is named:
   database row, phoning someone.
 - **No expected results anywhere** — there would be nothing to check.
 - **No steps at all** — a title is not a test case.
+- **More than ten expected results** — more than one check can watch. Split the
+  case.
 
 A skipped case is reported as skipped. It is never imported and quietly passed.
 
@@ -94,7 +104,8 @@ A case we ran but could not carry out comes back to Azure as **NotApplicable**,
 not Failed. It did not find a bug, and one red case for something your software
 did correctly is enough for a team to stop believing the rest of the run.
 
-A case waiting for somebody to approve a changed page comes back as **Blocked**.
+On Team and up, a case waiting for somebody to approve a changed page comes back
+as **Blocked**. On Free and Starter it comes back as Passed, as it does here.
 
 ### Things worth knowing
 
@@ -103,8 +114,13 @@ A case waiting for somebody to approve a changed page comes back as **Blocked**.
 - A case that depends on state left by an earlier case will not work alone.
 - Parameterised cases import as one check against the first iteration.
   Data-driven expansion is not done yet.
-- Re-importing a suite **updates** rather than duplicates, and re-derives the
-  steps: a case whose wording changed is a case whose journey may have.
+- Each new check uses an [AI learning](guide-checks.md#limits) the first time it
+  runs.
+- Importing a suite again **updates** rather than duplicates. A case whose wording
+  changed is learned again, because its journey may have changed too; the others
+  keep their steps. The suite keeps the schedule it has here.
+- One project can be connected at a time. To use a new token, disconnect the
+  project and connect it again; the checks stay.
 
 ## Buying through Azure
 
@@ -113,3 +129,7 @@ yet. For most enterprises that matters more than it sounds: marketplace-billed
 SaaS is MACC-eligible, so the purchase draws down an Azure commitment your
 organisation has already made rather than needing a new supplier and a new
 budget line.
+
+A plan bought there is billed by Microsoft. Changing, suspending or cancelling it
+in the Azure portal takes effect here by itself. It has no
+[extra usage](guide-checks.md#limits): checks pause when the allowance runs out.
