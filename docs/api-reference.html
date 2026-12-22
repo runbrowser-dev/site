@@ -366,7 +366,10 @@ starts signed in starts from a sign-in made for this run.</p>
       <span class="token property">"healId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"reviewUrl"</span><span class="token operator">:</span> <span class="token null keyword">null</span> <span class="token punctuation">}</span>
   <span class="token punctuation">]</span><span class="token punctuation">,</span>
   <span class="token property">"fixesNeedApproval"</span><span class="token operator">:</span> <span class="token boolean">true</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>?tunnel=name</code> runs every check of this run through that <a href="#tunnels">tunnel</a>,
+<span class="token punctuation">}</span></code></pre></div><p><code>POST /v1/suites/run?name=Smoke</code> is the same run, for the suite with that name;
+upper and lower case are the same. When two suites share the name it answers
+<code>409 ambiguous_suite</code> and runs neither.</p>
+<p><code>?tunnel=name</code> runs every check of this run through that <a href="#tunnels">tunnel</a>,
 whatever each names itself, and only for this run: how a CI job checks the app
 it just started. See <a href="/docs/guide-tunnel#from-a-ci-job">from a CI job</a>.</p>
 <p><code>failed</code> counts everything that did not pass, including drift and errors; each

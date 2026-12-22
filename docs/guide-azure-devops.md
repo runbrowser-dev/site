@@ -8,13 +8,15 @@ test plans you already have into checks.
 ```yaml
 - task: RunBrowserChecks@0
   inputs:
-    suiteId: '00000000-0000-0000-0000-000000000000'
+    suite: 'Smoke'
     apiKey: '$(RUNBROWSER_API_KEY)'   # a secret variable, never inline
 ```
 
-Copy the suite id from the suite's header on the **Checks** page, and keep the
-key in a secret variable. Runs started with an API key are on Starter and up; on
-Free the step fails with `403 not_in_plan`.
+`suite` is the suite's name as the **Checks** page shows it; upper and lower case
+are the same. If two suites share a name the step fails and says so: rename one,
+or use the suite's id from its header. Keep the key in a secret variable. Runs
+started with an API key are on Starter and up; on Free the step fails with
+`403 not_in_plan`.
 
 The step runs every check in the suite against the deployed site and fails the
 build if one does not hold. It is synchronous, so it takes as long as the
@@ -40,7 +42,7 @@ build goes on; the question is still asked in the portal.
 
 | Input | Default | |
 |---|---|---|
-| `suiteId` | | The suite to run |
+| `suite` | | The suite to run, by its name or its id |
 | `apiKey` | | A RunBrowser API key, from a secret variable |
 | `apiUrl` | `https://api.runbrowser.dev` | Only for a self-hosted deployment |
 | `failOnCheckFailure` | `true` | `false` reports the results without failing the build |

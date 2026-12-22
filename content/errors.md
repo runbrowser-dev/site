@@ -98,13 +98,14 @@ does not include is under [Quotas and limits](#checks); a
 
 | Status | `error` | Cause | What to do |
 |---|---|---|---|
-| 400 | `invalid_request` | Failed validation — `fields` names which. A blank `name` or `task`, an `intervalMinutes` under 5 or over 10080 | Fix the body |
+| 400 | `invalid_request` | Failed validation — `fields` names which. A blank `name` or `task`, an `intervalMinutes` under 5 or over 10080, an id in the address that is not one, or `/v1/suites/run` without a `name` | Fix the request |
 | 400 | `context_required` | `savesContext: true` with no `contextId`, or with `contextId: ""`. The message: `savesContext needs a contextId: the browser context to save the sign-in into. Make one with POST /v1/contexts` | Make a context, and send its id with `savesContext` |
 | 400 | `invalid_context` | `contextId is not a browser context id: …`. It is not a context id at all | Send the `id` that `POST /v1/contexts` returned |
 | 404 | `not_found` | `no browser context … in this org`: a well-formed id that is not one of your contexts, or one that was deleted | Check the id |
 | 409 | `context_has_a_saver` | `the check "…" already saves into this context. One check signs in; the others start from what it saved` | Leave `savesContext` off on this check, so it starts from what the other saves. Or turn it off on the other check first |
-| 400 | `empty_suite` | `this suite has no enabled checks in it`, from `POST /v1/suites/{suiteId}/run` | Add a check to the suite, or resume one that paused itself |
-| 404 | `not_found` | `no such check`, `no such suite`: not in your org | Check the id |
+| 400 | `empty_suite` | `this suite has no enabled checks in it`, from `POST /v1/suites/{suiteId}/run` or `/v1/suites/run` | Add a check to the suite, or resume one that paused itself |
+| 404 | `not_found` | `no such check`, `no such suite`, `no suite here is called "…"`: not in your org | Check the id or the name |
+| 409 | `ambiguous_suite` | `2 suites are called "…"`, from `POST /v1/suites/run?name=…`. None of them was run | Rename all but one, or run the one you mean by its id |
 
 A run that starts and then fails is not an error status.
 `POST /v1/checks/{checkId}/run` and `POST /v1/suites/{suiteId}/run` answer

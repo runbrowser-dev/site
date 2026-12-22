@@ -167,13 +167,15 @@ test plans you already have into checks.</p>
 <h2 id="run-checks-from-a-pipeline">Run checks from a pipeline<a class="anchor" href="#run-checks-from-a-pipeline" aria-label="Link to this section">#</a></h2>
 <div class="code-block"><div class="code-bar"><span class="code-lang">yaml</span><button class="copy" type="button" data-code="- task: RunBrowserChecks@0
   inputs:
-    suiteId: '00000000-0000-0000-0000-000000000000'
+    suite: 'Smoke'
     apiKey: '$(RUNBROWSER_API_KEY)'   # a secret variable, never inline">Copy</button></div><pre class="language-yaml"><code>- task: RunBrowserChecks@0
   inputs:
-    suiteId: '00000000-0000-0000-0000-000000000000'
-    apiKey: '$(RUNBROWSER_API_KEY)'   # a secret variable, never inline</code></pre></div><p>Copy the suite id from the suite&#39;s header on the <strong>Checks</strong> page, and keep the
-key in a secret variable. Runs started with an API key are on Starter and up; on
-Free the step fails with <code>403 not_in_plan</code>.</p>
+    suite: 'Smoke'
+    apiKey: '$(RUNBROWSER_API_KEY)'   # a secret variable, never inline</code></pre></div><p><code>suite</code> is the suite&#39;s name as the <strong>Checks</strong> page shows it; upper and lower case
+are the same. If two suites share a name the step fails and says so: rename one,
+or use the suite&#39;s id from its header. Keep the key in a secret variable. Runs
+started with an API key are on Starter and up; on Free the step fails with
+<code>403 not_in_plan</code>.</p>
 <p>The step runs every check in the suite against the deployed site and fails the
 build if one does not hold. It is synchronous, so it takes as long as the
 slowest few checks and there is nothing to poll — a step that returned
@@ -198,9 +200,9 @@ build goes on; the question is still asked in the portal.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>suiteId</code></td>
+<td><code>suite</code></td>
 <td></td>
-<td>The suite to run</td>
+<td>The suite to run, by its name or its id</td>
 </tr>
 <tr>
 <td><code>apiKey</code></td>
@@ -341,7 +343,7 @@ in the Azure portal takes effect here by itself. It has no
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Azure%20DevOps">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-12-21</p>
+    <p class="updated">Last updated 2026-12-22</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

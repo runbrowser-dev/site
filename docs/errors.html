@@ -304,8 +304,8 @@ does not include is under <a href="#checks">Quotas and limits</a>; a
 <tbody><tr>
 <td>400</td>
 <td><code>invalid_request</code></td>
-<td>Failed validation — <code>fields</code> names which. A blank <code>name</code> or <code>task</code>, an <code>intervalMinutes</code> under 5 or over 10080</td>
-<td>Fix the body</td>
+<td>Failed validation — <code>fields</code> names which. A blank <code>name</code> or <code>task</code>, an <code>intervalMinutes</code> under 5 or over 10080, an id in the address that is not one, or <code>/v1/suites/run</code> without a <code>name</code></td>
+<td>Fix the request</td>
 </tr>
 <tr>
 <td>400</td>
@@ -334,14 +334,20 @@ does not include is under <a href="#checks">Quotas and limits</a>; a
 <tr>
 <td>400</td>
 <td><code>empty_suite</code></td>
-<td><code>this suite has no enabled checks in it</code>, from <code>POST /v1/suites/{suiteId}/run</code></td>
+<td><code>this suite has no enabled checks in it</code>, from <code>POST /v1/suites/{suiteId}/run</code> or <code>/v1/suites/run</code></td>
 <td>Add a check to the suite, or resume one that paused itself</td>
 </tr>
 <tr>
 <td>404</td>
 <td><code>not_found</code></td>
-<td><code>no such check</code>, <code>no such suite</code>: not in your org</td>
-<td>Check the id</td>
+<td><code>no such check</code>, <code>no such suite</code>, <code>no suite here is called &quot;…&quot;</code>: not in your org</td>
+<td>Check the id or the name</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>ambiguous_suite</code></td>
+<td><code>2 suites are called &quot;…&quot;</code>, from <code>POST /v1/suites/run?name=…</code>. None of them was run</td>
+<td>Rename all but one, or run the one you mean by its id</td>
 </tr>
 </tbody></table>
 </div><p>A run that starts and then fails is not an error status.

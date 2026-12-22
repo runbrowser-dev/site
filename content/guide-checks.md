@@ -564,6 +564,8 @@ curl -X POST https://api.runbrowser.dev/v1/suites/{suiteId}/run \
   -H "Authorization: Bearer ab_…"
 ```
 
+Or by its name: `POST /v1/suites/run?name=Smoke`.
+
 That is the call a deploy pipeline makes. It is **synchronous** — a step that
 returns immediately and passes is a step that can never fail, which is worse
 than not having it — so expect it to take as long as the slowest few checks in
