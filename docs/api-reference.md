@@ -180,6 +180,10 @@ starts signed in starts from a sign-in made for this run.
 }
 ```
 
+`POST /v1/suites/run?name=Smoke` is the same run, for the suite with that name;
+upper and lower case are the same. When two suites share the name it answers
+`409 ambiguous_suite` and runs neither.
+
 `?tunnel=name` runs every check of this run through that [tunnel](#tunnels),
 whatever each names itself, and only for this run: how a CI job checks the app
 it just started. See [from a CI job](guide-tunnel.md#from-a-ci-job).
