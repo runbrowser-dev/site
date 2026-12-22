@@ -1,0 +1,119 @@
+/* The home page. The example check is the only loud thing on it. */
+
+.site-header, main, .site-footer { max-width: 1120px; margin: 0 auto; }
+.site-header nav { display: flex; gap: 28px; margin-left: auto; font-size: 16px; }
+main { padding: 0 32px; }
+section { margin-bottom: 128px; scroll-margin-top: 24px; }
+h2 { margin: 0 0 14px; font-size: 30px; }
+h3 { margin: 0 0 4px; font-size: 18px; }
+
+/* A heading on the left, what it is about on the right. */
+.split { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px 72px; }
+
+/* ---------- hero ---------- */
+.hero { padding-top: 72px; }
+h1 { max-width: 15em; margin: 0 0 16px; font-size: clamp(36px, 5.2vw, 58px); line-height: 1.08; letter-spacing: -0.03em; }
+.lead { margin: 0 0 44px; font-size: 21px; color: var(--soft); }
+.start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 32px 0 0; }
+.start span { color: var(--soft); font-size: 15px; }
+
+/* ---------- the example check ---------- */
+@property --mark { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
+.demo { padding: 44px 48px 24px; background: var(--tint); border-radius: 20px; }
+.task { max-width: 24em; margin: 0 0 28px; font-size: clamp(24px, 3.3vw, 36px); line-height: 1.5; letter-spacing: -0.012em; text-wrap: wrap; }
+
+.stroke {
+  --mark: var(--passed);
+  padding: 0.04em 0.2em; margin: 0 -0.1em; border-radius: 0.4em 0.18em 0.35em 0.15em;
+  background: linear-gradient(var(--mark) 0 0) no-repeat 0 0 / 100% 100%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: --mark 0.25s;
+  animation: draw 0.45s ease-out backwards;
+}
+.stroke:nth-of-type(1) { animation-delay: 0.3s; }
+.stroke:nth-of-type(2) { animation-delay: 0.75s; }
+.stroke:nth-of-type(3) { animation-delay: 1.2s; }
+.stroke:nth-of-type(4) { animation-delay: 1.65s; }
+@keyframes draw { from { background-size: 0 100%; } }
+
+.demo:has(#case-renamed:checked) .at-checkout { --mark: var(--asked); }
+.demo:has(#case-renamed:checked):has(#answer-fine:checked) .at-checkout { --mark: var(--passed); }
+.demo:has(#case-renamed:checked):has(#answer-bug:checked) .at-checkout,
+.demo:has(#case-price:checked) .at-total { --mark: var(--failed); }
+
+/* All outcomes share one place, so choosing one never moves the page. */
+.verdicts { display: grid; min-height: 114px; padding-top: 22px; border-top: 1px solid var(--line); }
+.verdicts > * { grid-area: 1 / 1; }
+.verdicts p { margin: 0; }
+.when-renamed, .when-price,
+.demo:has(#case-renamed:checked) .when-same,
+.demo:has(#case-price:checked) .when-same { visibility: hidden; }
+.demo:has(#case-renamed:checked) .when-renamed,
+.demo:has(#case-price:checked) .when-price { visibility: visible; }
+
+.said-fine, .said-bug,
+.demo:has(#answer-fine:checked) .unanswered,
+.demo:has(#answer-bug:checked) .unanswered { display: none; }
+.demo:has(#answer-fine:checked) .said-fine,
+.demo:has(#answer-bug:checked) .said-bug { display: block; }
+
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.demo legend { padding: 0; margin-bottom: 10px; color: var(--soft); font-size: 15px; }
+.cases { margin-bottom: 16px; }
+.demo input, .demo legend.unseen { position: absolute; opacity: 0; pointer-events: none; }
+.demo label {
+  display: inline-block; margin: 0 6px 8px 0; padding: 8px 16px; border-radius: 99px;
+  background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.5; cursor: pointer;
+}
+.demo label:hover { text-decoration: underline; }
+.demo input:checked + label { background: var(--ink); color: var(--paper); }
+.demo input:focus-visible + label { outline: 3px solid var(--link); outline-offset: 2px; }
+.answers { margin-top: 12px; }
+.answers label { padding: 5px 14px; }
+
+/* ---------- facts ---------- */
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; margin: 4px 0 0; }
+.facts dt { font-weight: 650; font-size: 18px; }
+.facts dd { margin: 4px 0 0; color: var(--soft); }
+
+/* ---------- in a build ---------- */
+.build pre { font-size: 15px; }
+.results { list-style: none; margin: 24px 0 0; padding: 0; }
+.results li { margin-bottom: 10px; }
+.results span { margin-right: 6px; }
+
+/* ---------- pricing ---------- */
+.plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin: 28px 0 0; }
+.price { margin: 0 0 16px; font-size: 32px; font-weight: 650; letter-spacing: -0.02em; }
+.price span { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+.plan ul { list-style: none; margin: 0; padding: 0; }
+.plan li { margin-bottom: 6px; }
+.start + .small-print { margin-top: 24px; }
+.small-print { margin: 0 0 6px; color: var(--soft); font-size: 16px; }
+
+.questions p { margin: 0 0 28px; color: var(--soft); }
+
+.site-footer { display: flex; flex-wrap: wrap; gap: 6px 32px; padding: 0 32px 48px; font-size: 15px; color: var(--soft); }
+.site-footer p { margin: 0; }
+.site-footer p:last-child { margin-left: auto; }
+
+@media (max-width: 860px) {
+  section { margin-bottom: 88px; }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .plans { grid-template-columns: 1fr 1fr; gap: 40px 24px; }
+}
+@media (max-width: 640px) {
+  .site-header nav { gap: 18px; }
+  .site-header .wide { display: none; }
+  main { padding: 0 20px; }
+  .hero { padding-top: 36px; }
+  h2 { font-size: 26px; }
+  .lead { margin-bottom: 28px; font-size: 19px; }
+  .demo { margin: 0 -8px; padding: 26px 22px 16px; border-radius: 16px; }
+  .verdicts { min-height: 150px; }
+  .facts { grid-template-columns: 1fr; gap: 22px; }
+  .build pre { font-size: 13px; }
+  .site-footer { padding: 0 20px 40px; }
+  .site-footer p:last-child { margin-left: 0; }
+}

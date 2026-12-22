@@ -1,0 +1,102 @@
+/* What the home page and the docs share: colours, type, header, buttons, code.
+
+   The idea behind the look is a written test script that somebody has gone
+   through with a marker pen. So: paper, ink, and three highlighters that mean
+   the same thing everywhere. Green passed, red failed, yellow is a question
+   for you. Nothing else on the site is coloured, except links.
+
+   System fonts on purpose: they are the ones a reader's eyes already know, and
+   there is nothing to download before the first word shows. */
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --tint: #f3f6f4;
+  --line: #dde5e0;
+  --ink: #18231e;
+  --soft: #53615a;
+  --link: #0a7044;
+  --button: #0a7044;
+  --button-ink: #ffffff;
+  --passed: #c4f0d7;
+  --failed: #ffd2cc;
+  --asked: #ffe58a;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Soft grey, not black: white text on black glows at the edges. */
+    --paper: #1c2220;
+    --tint: #262d2a;
+    --line: #38413d;
+    --ink: #e2e8e4;
+    --soft: #a9b5af;
+    --link: #7fdcab;
+    --button: #7fdcab;
+    --button-ink: #10241a;
+    --passed: #27573f;
+    --failed: #7a3a34;
+    --asked: #6b5615;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+}
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.015em; font-weight: 650; text-wrap: balance; }
+p { text-wrap: pretty; }
+code, pre, kbd { font-family: var(--mono); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.site-header {
+  display: flex; align-items: center; gap: 28px;
+  height: 64px; padding: 0 32px;
+}
+.site-header a { color: var(--ink); text-decoration: none; }
+.site-header a:hover { text-decoration: underline; }
+.site-header .logo { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+.site-header .logo:hover { text-decoration: none; }
+.site-header .logo img { display: block; }
+
+.button {
+  display: inline-block; padding: 11px 20px; border-radius: 8px;
+  background: var(--button); color: var(--button-ink);
+  font-weight: 600; text-decoration: none;
+}
+.button:hover { filter: brightness(1.08); }
+
+/* A stroke of the marker. Uneven ends, because a pen's are. */
+.mark-passed, .mark-failed, .mark-asked {
+  color: inherit; padding: 0.08em 0.25em; margin: 0 -0.12em;
+  border-radius: 0.5em 0.25em 0.45em 0.2em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.mark-passed { background: var(--passed); }
+.mark-failed { background: var(--failed); }
+.mark-asked { background: var(--asked); }
+
+pre {
+  margin: 0; padding: 18px 20px; overflow-x: auto;
+  background: var(--tint); border-radius: 10px;
+  font-size: 14px; line-height: 1.65; tab-size: 2;
+}
+/* Three quiet inks are enough to read code by. */
+.token.comment, .token.punctuation, .token.operator { color: var(--soft); }
+.token.string, .token.attr-value { color: var(--link); }
+.token.keyword, .token.function, .token.property, .token.atrule, .token.key { font-weight: 600; }
+
+@media (max-width: 640px) {
+  .site-header { padding: 0 20px; gap: 18px; }
+  pre { font-size: 13px; padding: 16px; }
+}

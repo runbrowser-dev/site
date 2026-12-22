@@ -2,887 +2,147 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RunBrowser — the tests you never wrote, running every hour</title>
-<meta name="description" content="Describe what your site should do in a sentence. We work out how once on real Chrome, replay it on a schedule and after every deploy with no model in the loop, and ask you before trusting a page that changed. EU-hosted. Free tier, no card.">
-<meta property="og:title" content="RunBrowser — the tests you never wrote, running every hour">
-<meta property="og:description" content="Describe what your site should do in a sentence. We work out how once on real Chrome, replay it on a schedule and after every deploy with no model in the loop, and ask you before trusting a page that changed. EU-hosted. Free tier, no card.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RunBrowser: the tests you never wrote, running every hour</title>
+<meta name="description" content="Write what your site should do in one sentence. A real browser checks it, on a schedule and after every deploy.">
+<meta property="og:title" content="RunBrowser: the tests you never wrote, running every hour">
+<meta property="og:description" content="Write what your site should do in one sentence. A real browser checks it, on a schedule and after every deploy.">
 <meta property="og:url" content="https://runbrowser.dev">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#08090b">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c2220" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/home.css">
 </head>
 <body>
-<style>
-  /* Committed single-world "console" identity: a dark developer surface.
-     Every colour and the background are painted explicitly so the page holds
-     on any host ground. */
-  :root {
-    --ground:      #08090b;
-    --surface:     #0d0f12;
-    --surface-2:   #121519;
-    --panel:       #0b0d10;
-    --border:      #1c2127;
-    --border-lit:  #2b323b;
-    --text:        #e7eae6;
-    --muted:       #99a09a;
-    --faint:       #626a64;
-    --live:        #00d26a;
-    --live-soft:   rgba(0, 210, 106, 0.12);
-    --live-line:   rgba(0, 210, 106, 0.30);
-    --stream:      #74d0ff;   /* only the streamed-frame element; ties the 2nd hue to a meaning */
-    --stream-soft: rgba(116, 208, 255, 0.10);
-    --amber:       #ffcf6b;   /* per-second / billing signal, used once */
-
-    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
-
-    --max: 1120px;
-    --r: 10px;
-  }
-
-  * { box-sizing: border-box; }
-  /* Belt-and-suspenders against a stray wide child ever scrolling the page
-     sideways on a phone. Wide content (code, tables) scrolls inside its own
-     container, so nothing legitimate needs the body to scroll horizontally. */
-  html, body { max-width: 100%; overflow-x: hidden; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--ground);
-    color: var(--text);
-    font-family: var(--sans);
-    font-size: 16px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    /* faint console grid, painted not linked */
-    background-image:
-      radial-gradient(1200px 600px at 78% -8%, rgba(0,210,106,0.05), transparent 60%),
-      linear-gradient(var(--border) 1px, transparent 1px),
-      linear-gradient(90deg, var(--border) 1px, transparent 1px);
-    background-size: auto, 46px 46px, 46px 46px;
-    background-position: 0 0, 0 0, 0 0;
-  }
-  body::before {
-    /* darken the grid so it's a whisper, not a graph */
-    content: "";
-    position: fixed; inset: 0; z-index: -1;
-    background: radial-gradient(120% 90% at 50% 0%, transparent 40%, var(--ground) 82%);
-    pointer-events: none;
-  }
-
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: var(--live); color: #04120a; }
-
-  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
-
-  /* ---- structural type ---- */
-  .eyebrow {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--faint);
-    display: inline-flex; align-items: center; gap: 8px;
-  }
-  .eyebrow .tick { color: var(--live); }
-  h1, h2, h3 { font-family: var(--mono); font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-
-  /* ---- header ---- */
-  header {
-    position: sticky; top: 0; z-index: 50;
-    backdrop-filter: blur(10px);
-    background: color-mix(in oklab, var(--ground) 78%, transparent);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-weight: 600; letter-spacing: -0.01em; }
-  .brand .glyph {
-    width: 24px; height: 24px; border-radius: 6px; flex: none;
-    background: linear-gradient(160deg, #0f2a1c, #071b12);
-    border: 1px solid var(--border-lit);
-    display: grid; place-items: center;
-    box-shadow: 0 0 0 1px rgba(0,210,106,0.10) inset, 0 0 18px rgba(0,210,106,0.18);
-  }
-  .brand .glyph svg { display: block; }
-  .nav-right { display: flex; align-items: center; gap: 22px; }
-  .nav-link { color: var(--muted); font-size: 14px; }
-  .nav-link:hover { color: var(--text); }
-  .nav-cta {
-    font-family: var(--mono); font-size: 13px;
-    color: var(--live); border: 1px solid var(--live-line);
-    padding: 7px 13px; border-radius: 7px;
-    background: var(--live-soft);
-    transition: background .15s, border-color .15s;
-  }
-  .nav-cta:hover { background: rgba(0,210,106,0.18); border-color: var(--live); }
-  /* Controlled by class, not an inline style — an inline display:flex would
-     beat this media query and leave the links overflowing the header on
-     phones, which is what dragged the whole page into a sideways scroll. */
-  .nav-links { display: flex; gap: 22px; }
-  @media (max-width: 720px) { .nav-links { display: none; } }
-
-  .code-note {
-    margin: 14px 2px 0; font-size: 13.5px; line-height: 1.6; color: var(--faint);
-  }
-  .code-note code {
-    font-family: var(--mono); font-size: 12.5px; color: var(--muted);
-    background: rgba(255,255,255,0.05); padding: 1px 5px; border-radius: 4px;
-  }
-  .code-note a { color: var(--live); text-decoration: none; }
-  .code-note a:hover { text-decoration: underline; }
-
-  /* ---- hero ---- */
-  .hero { padding: 70px 0 40px; }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 54px; align-items: center; }
-  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
-
-  .hero h1 {
-    font-size: clamp(30px, 4.6vw, 52px);
-    line-height: 1.04;
-    margin: 18px 0 0;
-  }
-  .hero h1 .lit { color: var(--live); }
-  .hero .lede {
-    color: var(--muted); font-size: 17px; line-height: 1.62;
-    max-width: 34em; margin: 20px 0 0;
-  }
-  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-  .btn {
-    font-family: var(--mono); font-size: 14px;
-    display: inline-flex; align-items: center; gap: 9px;
-    padding: 11px 18px; border-radius: 8px;
-    border: 1px solid var(--border-lit); color: var(--text);
-    transition: transform .12s, border-color .15s, background .15s;
-  }
-  .btn .arr { transition: transform .18s; }
-  .btn:hover { border-color: var(--faint); }
-  .btn:hover .arr { transform: translateX(3px); }
-  .btn.primary {
-    background: var(--live); color: #04120a; border-color: var(--live);
-    font-weight: 600;
-    box-shadow: 0 8px 30px -10px rgba(0,210,106,0.6);
-  }
-  .btn.primary:hover { background: #12de79; }
-  .hero-note { font-family: var(--mono); font-size: 12.5px; color: var(--faint); margin-top: 20px; }
-  .hero-note b { color: var(--muted); font-weight: 500; }
-
-  /* The hero panel: a board of checks and their last result. It replaced a
-     generic browser mock, which showed that we have a browser — true of every
-     competitor — instead of showing what we do with it. A reader who takes one
-     look should come away knowing the product runs repeatedly, reports per
-     assertion, and repairs itself. */
-  .board { border: 1px solid var(--border-lit); border-radius: var(--r); overflow: hidden; background: var(--panel); }
-  .board-bar { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--surface); font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-  .board-bar .spacer { flex: 1; }
-  .board-bar .cadence { color: var(--faint); }
-  .chk { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: baseline; padding: 13px 14px; border-bottom: 1px solid var(--border); }
-  .chk:last-child { border-bottom: 0; }
-  .chk .mark { font-family: var(--mono); font-size: 12px; line-height: 1.2; }
-  .chk .nm { font-size: 13.5px; color: var(--text); }
-  .chk .when { font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: nowrap; }
-  .chk.ok .mark { color: var(--live); }
-  .chk.bad { background: rgba(255,120,120,0.05); }
-  .chk.bad .mark { color: #ff8a8a; }
-  .chk.heal .mark { color: var(--stream); }
-  /* The evidence line is the argument: a failure that names the assertion, what
-     was wanted and what the page actually says is the difference between a
-     check and a red light. */
-  .chk .why { grid-column: 2 / -1; margin-top: 6px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-  .chk .why b { color: #ff8a8a; font-weight: 500; }
-  .chk .why i { color: var(--live); font-style: normal; }
-  .chk .why .sep { color: var(--faint); padding: 0 6px; }
-  .board-foot { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface); font-family: var(--mono); font-size: 11px; color: var(--faint); }
-  .board-foot .spacer { flex: 1; }
-  .board-foot .zero { color: var(--amber); }
-
-  /* Two small in-cell mocks. Both replace a generic browser mock that showed
-     we have a browser rather than what we do with it — and in a cell whose
-     whole claim is "we tell you exactly what changed", a vague picture was
-     arguing against the copy beside it. */
-  .diff, .evi { margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--panel); font-family: var(--mono); font-size: 11.5px; }
-  .diff .row2 { display: grid; grid-template-columns: 38px 1fr; gap: 10px; padding: 9px 12px; }
-  .diff .row2 + .row2 { border-top: 1px solid var(--border); }
-  .lab2 { color: var(--faint); }
-  .diff .was { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); overflow-wrap: anywhere; }
-  .diff .now { color: var(--live); overflow-wrap: anywhere; }
-  .diff .note { padding: 8px 12px; border-top: 1px solid var(--border); background: var(--surface); color: var(--faint); font-size: 11px; }
-
-  .evi .hd { display: flex; gap: 8px; align-items: baseline; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
-  .evi .hd .x { color: #ff8a8a; }
-  .evi .hd .key { color: var(--text); }
-  .evi .row2 { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 7px 12px; }
-  .evi .want { color: var(--live); }
-  .evi .got  { color: #ff8a8a; }
-  .evi .where { color: var(--muted); }
-
-  /* Cells with more than one paragraph ran them together. */
-  .cell p + p { margin-top: 11px; }
-
-  .compat { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 46px; }
-  .compat .row { display: flex; align-items: center; gap: 18px 26px; flex-wrap: wrap; padding: 20px 0; }
-  .compat .lab { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
-  .compat .mcp { margin-left: auto; }
-  /* When the row wraps on a phone, margin-left:auto would shove the MCP label
-     past the right edge; drop it so the labels simply flow. */
-  @media (max-width: 640px) { .compat .mcp { margin-left: 0; } }
-  .compat .name { font-family: var(--mono); font-size: 14px; color: var(--muted); }
-  .compat .name:hover { color: var(--text); }
-
-  /* ---- generic section ---- */
-  section.block { padding: 74px 0; }
-  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 30px; }
-  .sec-head h2 { font-size: clamp(20px, 2.6vw, 27px); margin: 0; }
-  .sec-head .idx { font-family: var(--mono); font-size: 12px; color: var(--faint); }
-
-  /* ---- code panel ---- */
-  .codewrap { border: 1px solid var(--border-lit); border-radius: 12px; overflow: hidden; background: var(--panel); }
-  .code-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
-  .code-top .file { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
-  .code-top .ep { font-family: var(--mono); font-size: 12px; color: var(--live); }
-  pre {
-    margin: 0; padding: 22px 22px; overflow-x: auto;
-    font-family: var(--mono); font-size: 13.5px; line-height: 1.7; color: #cdd3cd;
-    tab-size: 2;
-  }
-  pre .c { color: var(--faint); }
-  pre .k { color: #ff9d6b; }
-  pre .s { color: var(--live); }
-  pre .swap { background: var(--live-soft); border-radius: 4px; padding: 1px 4px; color: var(--live); }
-
-  /* ---- bento features ---- */
-  .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
-  .cell { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 22px; position: relative; overflow: hidden; transition: border-color .18s, transform .18s; }
-  .cell:hover { border-color: var(--border-lit); }
-  .cell .ic { color: var(--live); margin-bottom: 14px; }
-  .cell h3 { font-size: 16px; margin: 0 0 7px; letter-spacing: -0.01em; }
-  .cell p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.58; }
-  .cell.wide { grid-column: span 3; }
-  .cell.third { grid-column: span 2; }
-  .cell.half { grid-column: span 3; }
-  .cell.feature { grid-column: span 3; background: linear-gradient(180deg, var(--surface-2), var(--surface)); }
-  @media (max-width: 860px) {
-    .bento { grid-template-columns: repeat(2, 1fr); }
-    .cell.wide, .cell.third, .cell.half, .cell.feature { grid-column: span 1; }
-  }
-  @media (max-width: 520px) { .bento { grid-template-columns: 1fr; } }
-
-  /* ---- comparison ---- */
-  .cmp { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .cmp table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  .cmp th, .cmp td { text-align: left; padding: 15px 20px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  .cmp thead th { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); background: var(--surface); }
-  .cmp thead th.us { color: var(--live); }
-  .cmp td.q { color: var(--muted); font-family: var(--mono); font-size: 13px; }
-  .cmp td.us { color: var(--text); }
-  .cmp td.them { color: var(--faint); }
-  .cmp tr:last-child td { border-bottom: none; }
-  .cmp td .yes { color: var(--live); }
-  .cmp-wrap { overflow-x: auto; }
-
-  /* ---- pricing ---- */
-  .plans { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
-  @media (max-width: 1100px) { .plans { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 900px) { .plans { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .plans { grid-template-columns: 1fr; } }
-  .plan { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 22px; display: flex; flex-direction: column; gap: 4px; }
-  .plan.hot { border-color: var(--live-line); box-shadow: 0 0 0 1px var(--live-line), 0 30px 60px -40px rgba(0,210,106,0.5); position: relative; }
-  .plan.hot .tag { position: absolute; top: -10px; right: 16px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #04120a; background: var(--live); padding: 3px 8px; border-radius: 5px; }
-  .plan .pn { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
-  .plan .pp { font-size: 30px; font-family: var(--mono); font-weight: 600; letter-spacing: -0.02em; margin-top: 4px; }
-  .plan .pp small { font-size: 13px; color: var(--faint); font-weight: 400; }
-  .plan .pp-word { font-size: 22px; color: var(--muted); }
-  .plan ul { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-  .plan li { font-size: 13.5px; color: var(--muted); display: flex; gap: 9px; align-items: baseline; font-variant-numeric: tabular-nums; }
-  .plan li b { color: var(--text); font-weight: 600; font-family: var(--mono); }
-  .plan li .d { color: var(--live); flex: none; }
-  /* Enterprise is quoted, so its card ends on a mail link rather than a
-     button — pushed to the bottom so the cards line up along their last row. */
-  .plan .plan-cta { margin-top: auto; padding-top: 18px; font-family: var(--mono); font-size: 12.5px; color: var(--live); text-decoration: none; border-bottom: none; }
-  .plan .plan-cta:hover { text-decoration: underline; }
-  .price-note { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 26px auto 0; max-width: 74ch; }
-  .price-note b { color: var(--text); font-weight: 600; }
-  .price-note .amber, .plan .amber { color: var(--amber); }
-
-  /* ---- the four things a run can meet, under the code panel ---- */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
-  @media (max-width: 960px) { .steps { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
-  .step { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 18px; }
-  .step .n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
-  .step h3 { font-size: 14.5px; margin: 8px 0 6px; }
-  .step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
-  .step.ok h3 { color: var(--live); }
-  .step.ask h3 { color: var(--stream); }
-  .step.bad h3 { color: #ff8a8a; }
-
-  /* ---- CI section: the workflow beside what it buys ---- */
-  .ci-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start; }
-  @media (max-width: 900px) { .ci-grid { grid-template-columns: 1fr; } }
-  .ci-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-  .ci-points li { color: var(--muted); font-size: 14.5px; line-height: 1.6; padding-left: 18px; position: relative; }
-  .ci-points li::before { content: "›"; position: absolute; left: 0; color: var(--live); font-family: var(--mono); }
-  .ci-points b { color: var(--text); font-weight: 600; }
-  .ci-points code { font-family: var(--mono); font-size: 12.5px; color: var(--text); background: rgba(255,255,255,0.05); padding: 1px 5px; border-radius: 4px; }
-  .ci-ann { margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-family: var(--mono); font-size: 11.5px; padding: 10px 12px; color: var(--muted); overflow-wrap: anywhere; }
-  .ci-ann .x { color: #ff8a8a; } .ci-ann .q { color: var(--stream); }
-  .ci-ann div + div { margin-top: 6px; }
-
-  /* ---- FAQ ---- */
-  .faq { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .faq details { border-bottom: 1px solid var(--border); background: var(--surface); }
-  .faq details:last-child { border-bottom: 0; }
-  .faq summary { cursor: pointer; list-style: none; padding: 17px 20px; font-family: var(--mono); font-size: 14px; color: var(--text); display: flex; gap: 12px; align-items: baseline; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::before { content: "+"; color: var(--live); flex: none; width: 10px; }
-  .faq details[open] summary::before { content: "−"; }
-  .faq summary:hover { background: var(--surface-2); }
-  .faq .a { padding: 0 20px 18px 42px; color: var(--muted); font-size: 14.5px; line-height: 1.62; max-width: 78ch; }
-  .faq .a a { color: var(--live); }
-  .faq .a a:hover { text-decoration: underline; }
-
-  /* ---- final cta ---- */
-  .final { border: 1px solid var(--border-lit); border-radius: 16px; background: linear-gradient(180deg, var(--surface-2), var(--panel)); padding: 46px; text-align: center; position: relative; overflow: hidden; }
-  .final::before { content:""; position:absolute; inset:0; background: radial-gradient(600px 200px at 50% 0%, rgba(0,210,106,0.10), transparent 70%); pointer-events:none; }
-  .final h2 { font-size: clamp(22px, 3vw, 32px); margin: 0 0 12px; }
-  .final p { color: var(--muted); max-width: 52ch; margin: 0 auto 26px; }
-
-  /* ---- footer ---- */
-  footer { border-top: 1px solid var(--border); margin-top: 20px; }
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 26px 0; font-family: var(--mono); font-size: 12.5px; color: var(--faint); }
-  .foot a { color: var(--muted); } .foot a:hover { color: var(--text); }
-  .foot .sep { color: var(--border-lit); }
-
-  /* ---- phones: tighten the gutter and vertical rhythm ---- */
-  @media (max-width: 640px) {
-    .wrap { padding: 0 18px; }
-
-    /* The console grid was tuned for a wide desktop. On a phone its big empty
-       squares are the loudest thing on screen and make the page feel bare, so
-       shrink the cell and let the radial mask swallow it faster. */
-    body { background-size: auto, 30px 30px, 30px 30px; }
-    body::before { background: radial-gradient(150% 55% at 50% 0%, transparent 20%, var(--ground) 62%); }
-
-    /* Tighter vertical rhythm — desktop section spacing reads as dead air here. */
-    .hero { padding: 34px 0 24px; }
-    section.block { padding: 44px 0; }
-    .sec-head { margin-bottom: 22px; }
-    .compat { margin-top: 34px; }
-
-    /* Headline down a notch; lede narrower so lines aren't too long. */
-    .hero h1 { font-size: 34px; line-height: 1.06; }
-    .hero .lede { font-size: 16px; }
-
-    /* Two hero buttons go full-width and stack, easier to tap. */
-    .hero .cta-row { flex-direction: column; align-items: stretch; }
-    .hero .cta-row .btn { justify-content: center; }
-
-    /* Compat strip: smaller, tighter, no dead columns. */
-    .compat .row { gap: 10px 18px; padding: 16px 0; }
-    .compat .lab, .compat .name { font-size: 11px; }
-
-    /* Code WRAPS on a phone instead of scrolling sideways. A horizontal
-       scroll region chops every long line at the panel's right edge — the
-       "cut" that looked broken. Wrapping shows every character; the one long
-       string (the wss:// URL) breaks anywhere rather than forcing an overflow. */
-    pre { font-size: 12px; line-height: 1.6; padding: 18px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .code-top { padding: 9px 12px; }
-    .code-top .file, .code-top .ep { font-size: 11px; }
-    .code-top .ep { max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    /* Comparison table: three columns don't fit 390px comfortably. Drop the
-       empty spacer header, tighten padding, shrink type, and let the cells
-       wrap so nothing is cut. */
-    .cmp th, .cmp td { padding: 11px 12px; font-size: 12.5px; }
-    .cmp thead th { font-size: 10.5px; letter-spacing: 0.04em; }
-    .cmp td.q { font-size: 11.5px; }
-
-    /* Section index numbers add clutter at this size. */
-    .sec-head .idx { display: none; }
-
-    .cell { padding: 18px; }
-    .faq summary { padding: 15px 16px; font-size: 13px; }
-    .faq .a { padding: 0 16px 16px 38px; font-size: 14px; }
-    .final { padding: 30px 20px; border-radius: 14px; }
-    /* Clear the iOS Safari bottom toolbar so the footer isn't tucked under it. */
-    .foot { justify-content: flex-start; gap: 8px 16px; padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
-  }
-
-  @media (max-width: 380px) {
-    .hero h1 { font-size: 30px; }
-  }
-</style>
-
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="RunBrowser">
-      <span class="glyph" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="0.6" y="0.6" width="12.8" height="12.8" rx="3" stroke="#00d26a" stroke-width="1.1"/><path d="M4 5.2 L6.4 7 L4 8.8" stroke="#00d26a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><line x1="7.4" y1="8.8" x2="10" y2="8.8" stroke="#00d26a" stroke-width="1.1" stroke-linecap="round"/></svg>
-      </span>
-      <span>runbrowser</span>
-    </a>
-    <nav class="nav-right">
-      <span class="nav-links">
-        <a class="nav-link" href="#how">How it works</a>
-        <a class="nav-link" href="#features">Features</a>
-        <a class="nav-link" href="#ci">CI</a>
-        <a class="nav-link" href="#pricing">Pricing</a>
-        <a class="nav-link" href="/docs/">Docs</a>
-      </span>
-      <a class="nav-cta" href="#start">Start checking &rarr;</a>
-    </nav>
-  </div>
+<header class="site-header">
+  <a class="logo" href="/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser</a>
+  <nav aria-label="Main">
+    <a class="wide" href="/docs/concepts">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="/docs/">Docs</a>
+  </nav>
 </header>
 
-<main id="top">
-  <!-- HERO -->
+<main>
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <span class="eyebrow"><span class="tick">●</span> browser checks · self-healing · eu-hosted</span>
-        <h1>The tests you<br>never wrote,<br><span class="lit">running every hour.</span></h1>
-        <p class="lede">
-          You know what your site is supposed to do. Writing a browser test that
-          proves it — and rewriting it every time a class name changes — is the
-          part nobody has time for. So write the sentence instead. We work out
-          how once, replay it on real Chrome on a schedule and after every
-          deploy, find a new way through when your UI moves, and ask you before
-          trusting it.
-        </p>
-        <div class="cta-row">
-          <a class="btn primary" href="#start">Start checking <span class="arr">&rarr;</span></a>
-          <a class="btn" href="/docs/guide-checks">How it works <span class="arr">&rarr;</span></a>
+    <h1>The tests you never wrote, running every hour.</h1>
+    <p class="lead">Write what your site should do. A real browser checks it.</p>
+
+    <!-- The product in one sentence: pick what happened to the site, and see
+         which part of the test it touches. Radio buttons and CSS, no script. -->
+    <form class="demo" autocomplete="off" aria-label="Try an example check">
+      <p class="task"><span class="stroke">Open shop.example.com,</span> <span class="stroke">add the desk lamp to the basket,</span> <span class="stroke at-checkout">go to checkout,</span> and confirm <span class="stroke at-total">the total is €49.90.</span></p>
+
+      <fieldset class="cases">
+        <legend>What happened to the site?</legend>
+        <input type="radio" name="case" id="case-same" checked><label for="case-same">Nothing</label>
+        <input type="radio" name="case" id="case-renamed"><label for="case-renamed">A button was renamed</label>
+        <input type="radio" name="case" id="case-price"><label for="case-price">The price is wrong</label>
+      </fieldset>
+
+      <div class="verdicts" aria-live="polite">
+        <p class="when-same"><strong>Passed.</strong> Every step still works.</p>
+        <div class="when-renamed">
+          <p class="unanswered"><strong>A question for you.</strong> “Checkout” is now “Pay now”. We found it anyway. Real bug, or fine?</p>
+          <p class="said-fine"><strong>Passed.</strong> The check uses “Pay now” from here on.</p>
+          <p class="said-bug"><strong>Failed.</strong> It stays red until “Checkout” is back.</p>
+          <fieldset class="answers">
+            <legend class="unseen">Your answer</legend>
+            <input type="radio" name="answer" id="answer-fine"><label for="answer-fine">It's fine</label>
+            <input type="radio" name="answer" id="answer-bug"><label for="answer-bug">It's a real bug</label>
+          </fieldset>
         </div>
-        <p class="hero-note">Free tier, no card. <b>No selectors to write</b>, no runners to host, no tests to fix after a redesign.</p>
+        <p class="when-price"><strong>Failed.</strong> The page says €59.90. We never change your test to match.</p>
       </div>
+    </form>
 
-      <!-- The thesis, in one panel: it repeats, it says WHY, and it repairs. -->
-      <div class="board" aria-label="Checks and their most recent result">
-        <div class="board-bar">
-          <span>example.com</span>
-          <span class="spacer"></span>
-          <span class="cadence">every 15 min</span>
-        </div>
+    <p class="start">
+      <a class="button" href="mailto:hi@runbrowser.dev?subject=Early%20access">Get early access</a>
+      <span>Opens an email to us. The Free plan needs no card.</span>
+    </p>
+  </section>
 
-        <div class="chk ok">
-          <span class="mark" aria-hidden="true">✓</span>
-          <span class="nm">Checkout reaches the payment step</span>
-          <span class="when">2 min ago</span>
-        </div>
+  <section class="split">
+    <h2>What you get</h2>
+    <dl class="facts">
+      <div><dt><a href="/docs/concepts">AI, only once</a></dt><dd>It works out the steps. Every later run repeats them without AI, so results don't change by chance.</dd></div>
+      <div><dt><a href="/docs/guide-sign-in">Behind a login</a></dt><dd>One check signs in. The others start signed in.</dd></div>
+      <div><dt><a href="/docs/guide-tunnel">Inside your network</a></dt><dd>A small program lets us open private sites. You open no ports.</dd></div>
+      <div><dt><a href="/docs/guide-azure-devops">From your test plans</a></dt><dd>Import them from Azure DevOps. Results go back there.</dd></div>
+      <div><dt><a href="/docs/guide-checks#alerts">Told once</a></dt><dd>By email, Slack or Teams, when it breaks and when it works again.</dd></div>
+      <div><dt><a href="/docs/concepts#where-it-runs">In the EU</a></dt><dd>Browsers, pictures and results stay there.</dd></div>
+    </dl>
+  </section>
 
-        <div class="chk bad">
-          <span class="mark" aria-hidden="true">✗</span>
-          <span class="nm">Pricing page shows the Pro plan at &euro;99</span>
-          <span class="when">2 min ago</span>
-          <span class="why">
-            total<span class="sep">·</span>expected <i>&euro;99</i><span class="sep">·</span>page says <b>&euro;109</b>
-          </span>
-        </div>
-
-        <div class="chk heal">
-          <span class="mark" aria-hidden="true">↻</span>
-          <span class="nm">Search returns results</span>
-          <span class="when">2 min ago</span>
-          <span class="why">the markup moved<span class="sep">·</span>new route found<span class="sep">·</span>waiting for your OK</span>
-        </div>
-
-        <div class="chk ok">
-          <span class="mark" aria-hidden="true">✓</span>
-          <span class="nm">Signup accepts a new email address</span>
-          <span class="when">2 min ago</span>
-        </div>
-
-        <div class="board-foot">
-          <span>96 runs today</span>
-          <span class="spacer"></span>
-          <span class="zero">&euro;0.00 in model spend</span>
-        </div>
-      </div>
+  <section class="split">
+    <div>
+      <h2>After every deploy</h2>
+      <p>Add one step. The build fails when a check fails, and says why.</p>
+      <p><a href="/docs/guide-github-actions">GitHub Actions</a><br><a href="/docs/guide-azure-devops">Azure DevOps</a><br><a href="/docs/quickstart#3-run-it-after-every-deploy">Anything else</a></p>
     </div>
-
-    <!-- What people actually point these at. Concrete beats abstract: a reader
-         recognising their own worry is worth more than another adjective. -->
-    <div class="compat">
-      <div class="wrap row">
-        <span class="lab">People check</span>
-        <span class="name">Can they still check out?</span>
-        <span class="name">Does login work?</span>
-        <span class="name">Is the price right?</span>
-        <span class="name">Did signup break?</span>
-        <span class="name">Is the status page honest?</span>
-      </div>
+    <div class="build">
+<pre><code>- uses: runbrowser-dev/run-checks@v0
+  with:
+    suite-id: 00000000-0000-0000-0000-000000000000
+    api-key: ${{ secrets.RUNBROWSER_API_KEY }}</code></pre>
+      <ul class="results">
+        <li><span class="mark-passed">Passed</span> Sign-up accepts a new email</li>
+        <li><span class="mark-failed">Failed</span> Checkout reaches payment: the server answered HTTP 500</li>
+        <li><span class="mark-asked">Your call</span> Search shows results: the page changed</li>
+      </ul>
     </div>
   </section>
 
-  <!-- HOW IT WORKS -->
-  <section class="block" id="how">
-    <div class="wrap">
-      <div class="sec-head"><span class="idx">01</span><h2>one sentence, not one script</h2></div>
-      <div class="codewrap">
-        <div class="code-top"><span class="file">create-a-check</span><span class="ep">api.runbrowser.dev/v1/checks</span></div>
-<pre><span class="c">// No selectors. No runner. No CI minutes.</span>
-<span class="c">// Say what should be true, and how often to look.</span>
-
-{
-  <span class="s">"name"</span>: <span class="s">"Checkout reaches the payment step"</span>,
-  <span class="s">"task"</span>: <span class="swap">"Go to example.com, add the first product to the
-           basket, open checkout, and confirm the page
-           shows a total and a card payment option."</span>,
-  <span class="s">"intervalMinutes"</span>: <span class="k">15</span>
-}</pre>
+  <section id="pricing">
+    <h2>Pricing</h2>
+    <div class="plans">
+      <div class="plan" data-plan="Free">
+        <h3>Free</h3>
+        <p class="price">€0</p>
+        <ul><li>25 checks</li><li>1,000 runs a month</li><li>Every hour</li><li>1 person</li></ul>
       </div>
-      <p class="code-note">
-        The first run works out how — which links, which buttons, which words prove it
-        worked. Every run after that repeats those steps with no language model involved,
-        which is why one check every fifteen minutes is roughly three thousand runs a
-        month and still costs less than the coffee you drank writing this sentence.
-        <a href="/docs/guide-checks">How checks work &rarr;</a>
-      </p>
-
-      <!-- The whole discipline in four cards: what the model does once, what
-           every run does, and the two kinds of change kept apart. -->
-      <div class="steps">
-        <div class="step">
-          <span class="n">first run</span>
-          <h3>Learn it once</h3>
-          <p>A model works the journey out on real Chrome, then replays it at once and keeps only what read the same both times.</p>
-        </div>
-        <div class="step ok">
-          <span class="n">every run after</span>
-          <h3>Replay, no model</h3>
-          <p>The same steps, the same checks, every time. Browser-seconds, not tokens, and nothing that guesses differently on a Tuesday.</p>
-        </div>
-        <div class="step ask">
-          <span class="n">the markup moved</span>
-          <h3>Find a way, then ask</h3>
-          <p>A step can't be carried out, so we find another way through and ask you once, with the page before and after. Nothing changes until you say so.</p>
-        </div>
-        <div class="step bad">
-          <span class="n">the page is wrong</span>
-          <h3>That's the failure</h3>
-          <p>Every step ran and the page says something else. We change nothing: you get the assertion, the page's own words and a replay.</p>
-        </div>
+      <div class="plan" data-plan="Starter">
+        <h3>Starter</h3>
+        <p class="price">€49 <span>a month</span></p>
+        <ul><li>250 checks</li><li>15,000 runs a month</li><li>Every 15 minutes</li><li>3 people</li><li>In your build</li><li>Behind a login</li></ul>
+      </div>
+      <div class="plan" data-plan="Team">
+        <h3>Team</h3>
+        <p class="price">€249 <span>a month</span></p>
+        <ul><li>Unlimited checks</li><li>100,000 runs a month</li><li>Every 5 minutes</li><li>10 people</li><li>Builds wait for your answer</li><li>Recordings</li></ul>
+      </div>
+      <div class="plan" data-plan="Business">
+        <h3>Business</h3>
+        <p class="price">€799 <span>a month</span></p>
+        <ul><li>Unlimited checks</li><li>500,000 runs a month</li><li>Every 5 minutes</li><li>Unlimited people</li><li>Inside your network</li></ul>
       </div>
     </div>
+    <p class="start"><a class="button" href="mailto:hi@runbrowser.dev?subject=Early%20access">Get early access</a></p>
+    <p class="small-print">Each plan includes everything in the one before it. A run is one check, once. <a href="/docs/plans">All limits, and what happens when you go over</a>.</p>
+    <p class="small-print">Need more? Enterprise starts at €2,000 a month: <a href="mailto:sales@runbrowser.dev?subject=RunBrowser%20Enterprise">sales@runbrowser.dev</a>.</p>
   </section>
 
-  <!-- FEATURES (bento) -->
-  <section class="block" id="features">
-    <div class="wrap">
-      <div class="sec-head"><span class="idx">02</span><h2>what makes it hold up</h2></div>
-      <div class="bento">
-
-        <div class="cell feature">
-          <div class="ic" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M22 8.5A9.5 9.5 0 1 0 23 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M22.5 3.5V9H17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 13.2l2.6 2.6 5-5.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </div>
-          <h3>It repairs itself. It never covers for you.</h3>
-          <p>
-            Nine times out of ten a broken test means somebody renamed a div. When a step
-            can no longer be carried out, we work out a new way through and ask you once,
-            with the page before and after: real bug, or fine? It's one click, and the
-            check keeps its own steps until you answer.
-          </p>
-          <p>
-            But when every step still works and the page simply <em>says something
-            else</em>, we change nothing and tell you. That is the whole discipline. A
-            check that quietly adapted to the new number would go green over your
-            regression, and you would believe it, because it is a check.
-          </p>
-          <div class="diff" aria-hidden="true">
-            <div class="row2"><span class="lab2">was</span><span class="was">button.btn-primary.checkout</span></div>
-            <div class="row2"><span class="lab2">now</span><span class="now">button[data-test="to-payment"]</span></div>
-            <div class="note">re-derived after a redesign &middot; assertions unchanged &middot; one question asked</div>
-          </div>
-        </div>
-
-        <div class="cell half">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 3h9l5 5v13H5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.5 13h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
-          <h3>A failure that tells you what happened</h3>
-          <p>
-            Not "red". Which assertion, what it expected, and the words that are on the
-            page instead, with the URL it read them from (and on Team and up, a replay
-            of the browser getting there). Enough to know whether to page someone
-            before you open a laptop.
-          </p>
-          <div class="evi" aria-hidden="true">
-            <div class="hd"><span class="x">✗</span><span class="key">plan_price</span></div>
-            <div class="row2"><span class="lab2">expected</span><span class="want">&euro;99</span></div>
-            <div class="row2"><span class="lab2">page says</span><span class="got">&euro;109</span></div>
-            <div class="row2"><span class="lab2">read from</span><span class="where">/pricing &middot; 14:02:11</span></div>
-            <div class="row2"><span class="lab2">replay</span><span class="where">4.2s &middot; 38 frames</span></div>
-          </div>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4.5" width="19" height="15" rx="2" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></div>
-          <h3>Watch the one that failed</h3>
-          <p>On Team and up every run is recorded, so a failed one can be replayed frame by frame afterwards — for the 3am break with nobody at a screen.</p>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="10.5" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg></div>
-          <h3>Behind the login</h3>
-          <p>Most of what matters is past a sign-in. One check signs in and saves the session, and every other check starts already signed in: the test password lives in one check, not twenty.</p>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.3" stroke="currentColor" stroke-width="1.4"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.6 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.6-3.8-9S9.5 5.4 12 3z" stroke="currentColor" stroke-width="1.4"/></svg></div>
-          <h3>Inside your network</h3>
-          <p>A QA environment behind a VPN, or the app a CI job has just started: run our small tunnel program where the site opens, and the check's pages open from there. Nothing to expose to the internet.</p>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
-          <h3>No model in the loop</h3>
-          <p>A language model works the journey out once. After that it is gone, so a run is deterministic and costs browser-seconds. That is why hourly checks are priced like a rounding error.</p>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2 3 6v6c0 5 3.8 8.4 9 10 5.2-1.6 9-5 9-10V6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.5 12l2.4 2.4L16 9.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <h3>EU, always</h3>
-          <p>Browsers, screenshots and results stay inside the European Union. If your checks run against a product handling personal data, that is one conversation you do not have to have.</p>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 9h18" stroke="currentColor" stroke-width="1.4"/><path d="M8 14h8M8 17h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
-          <h3>In every pull request</h3>
-          <p>Run a suite after each deploy from the GitHub Action or the Azure DevOps task, and the build fails with what broke and why. A changed page waits for someone to say whether it was meant.</p>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3 2.5 20h19z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="17.2" r="0.9" fill="currentColor"/></svg></div>
-          <h3>Errors and walls fail, by name</h3>
-          <p>A 404 or a 500 fails the check at once. A bot wall is named in the failure, with the one fixed address to allowlist. We don't try to sneak past your own protection.</p>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.3" stroke="currentColor" stroke-width="1.4"/><path d="M12 7v5.2l3.4 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <h3>Slow is not broken</h3>
-          <p>Nothing is judged while the page is still loading, so a slow page is not a red one. A confirm box is answered OK, or Cancel when your sentence says so.</p>
-        </div>
-
-        <div class="cell third">
-          <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
-          <h3>Your test plans, imported</h3>
-          <p>Azure DevOps test plans become checks, and each suite run goes back to the plan as a Test Run. A case that can't become a check is skipped and named, with the reason.</p>
-        </div>
-
-      </div>
+  <section class="split">
+    <h2>Questions</h2>
+    <div class="questions">
+      <h3>Do we write any code?</h3>
+      <p>No. You write the sentence.</p>
+      <h3>Our site blocks bots. Will it work?</h3>
+      <p>Yes, once you let us in. All our browsers use <a href="/docs/guide-checks#letting-our-browsers-in">one fixed address</a>.</p>
+      <h3>Can the AI approve its own changes?</h3>
+      <p>No. Only a signed-in person can.</p>
     </div>
   </section>
-
-  <!-- CI -->
-  <section class="block" id="ci">
-    <div class="wrap">
-      <div class="sec-head"><span class="idx">03</span><h2>after every deploy</h2></div>
-      <div class="ci-grid">
-        <div class="codewrap">
-          <div class="code-top"><span class="file">.github/workflows/deploy.yml</span><span class="ep">runbrowser-dev/run-checks</span></div>
-<pre><span class="c"># … the steps that deploy to staging …</span>
-- <span class="s">name</span>: Run browser checks
-  <span class="s">uses</span>: runbrowser-dev/run-checks@v0
-  <span class="s">with</span>:
-    <span class="s">suite-id</span>: <span class="k">00000000-0000-0000-0000-000000000000</span>
-    <span class="s">api-key</span>: ${{ secrets.RUNBROWSER_API_KEY }}</pre>
-        </div>
-        <div>
-          <ul class="ci-points">
-            <li><b>One step, synchronous.</b> Every check in the suite runs against what you just deployed, and the job fails with what broke and why. There is nothing to poll.</li>
-            <li><b>A changed page holds the pull request</b> on Team and up, until someone answers "real bug, or fine?". The fix is a click, not a commit.</li>
-            <li><b>Not deployed yet?</b> With <code>start-tunnel: true</code> the checks open the app this job started on <code>localhost</code>, and nothing is opened to the internet.</li>
-          </ul>
-          <div class="ci-ann" aria-hidden="true">
-            <div><span class="x">✗</span> Checkout reaches payment — step 3 (click #pay): the server answered HTTP 500</div>
-            <div><span class="q">?</span> Search returns results — the page changed and a new way through was found</div>
-          </div>
-        </div>
-      </div>
-      <p class="code-note">
-        Azure DevOps has a pipeline task that does the same, and any other CI can make the one call itself.
-        <a href="/docs/guide-github-actions">GitHub Actions guide &rarr;</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- COMPARISON -->
-  <section class="block">
-    <div class="wrap">
-      <div class="sec-head"><span class="idx">04</span><h2>versus writing the tests</h2></div>
-      <div class="cmp">
-        <div class="cmp-wrap">
-        <table>
-          <thead><tr><th>&nbsp;</th><th class="us">RunBrowser</th><th>An end-to-end suite</th></tr></thead>
-          <tbody>
-            <tr><td class="q">To add one</td><td class="us"><span class="yes">A sentence</span></td><td class="them">An afternoon, and a selector strategy</td></tr>
-            <tr><td class="q">When the UI changes</td><td class="us"><span class="yes">Re-derived, and you are asked once</span></td><td class="them">Red until someone fixes it</td></tr>
-            <tr><td class="q">When it really breaks</td><td class="us">The assertion, the page's own words, a replay</td><td class="them">A stack trace and a screenshot</td></tr>
-            <tr><td class="q">When it runs</td><td class="us">After every deploy, and on a schedule</td><td class="them">After every push, while someone keeps it green</td></tr>
-            <tr><td class="q">So it catches</td><td class="us"><span class="yes">A bad deploy, and a live site that broke at 3am</span></td><td class="them">A bad change, if the suite is still trusted</td></tr>
-            <tr><td class="q">Infrastructure</td><td class="us">None, or one small tunnel program for a private QA environment</td><td class="them">Runners, browsers, minutes, a queue</td></tr>
-            <tr><td class="q">Data residency</td><td class="us"><span class="yes">EU, always</span></td><td class="them">Wherever the runner is</td></tr>
-          </tbody>
-        </table>
-        </div>
-        <p class="code-note" style="margin-top:22px">
-          Not a replacement for unit tests: those tell you a function is wrong. This sits
-          where an end-to-end suite sits, after a deploy to QA, without the suite to
-          maintain, and it keeps going where a suite stops: on a schedule against the
-          live site, which is where your customers meet the failure.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section class="block" id="pricing">
-    <div class="wrap">
-      <div class="sec-head"><span class="idx">05</span><h2>pricing</h2></div>
-      <div class="plans">
-        <div class="plan">
-          <span class="pn">Free</span><span class="pp">&euro;0</span>
-          <ul>
-            <li><span class="d">›</span><span><b>25</b> checks</span></li>
-            <li><span class="d">›</span><span><b>1,000</b> runs / mo</span></li>
-            <li><span class="d">›</span><span><b>50</b> AI learnings / mo</span></li>
-            <li><span class="d">›</span><span><b>1</b> at once, <b>hourly</b></span></li>
-            <li><span class="d">›</span><span><b>1</b> person</span></li>
-          </ul>
-        </div>
-        <div class="plan">
-          <span class="pn">Starter</span><span class="pp">&euro;49 <small>/mo</small></span>
-          <ul>
-            <li><span class="d">›</span><span><b>250</b> checks</span></li>
-            <li><span class="d">›</span><span><b>15,000</b> runs / mo</span></li>
-            <li><span class="d">›</span><span><b>500</b> AI learnings / mo</span></li>
-            <li><span class="d">›</span><span><b>3</b> at once, every <b>15&nbsp;min</b></span></li>
-            <li><span class="d">›</span><span>runs from <b>CI</b></span></li>
-            <li><span class="d">›</span><span>checks that start <b>signed in</b></span></li>
-            <li><span class="d">›</span><span><b>3</b> people</span></li>
-          </ul>
-        </div>
-        <div class="plan hot">
-          <span class="tag">for teams</span>
-          <span class="pn">Team</span><span class="pp">&euro;249 <small>/mo</small></span>
-          <ul>
-            <li><span class="d">›</span><span><b>unlimited</b> checks</span></li>
-            <li><span class="d">›</span><span><b>100,000</b> runs / mo</span></li>
-            <li><span class="d">›</span><span><b>2,500</b> AI learnings / mo</span></li>
-            <li><span class="d">›</span><span><b>10</b> at once, every <b>5&nbsp;min</b></span></li>
-            <li><span class="d">›</span><span>a PR waits for <b>approve-the-fix</b></span></li>
-            <li><span class="d">›</span><span>run <b>recordings</b></span></li>
-            <li><span class="d">›</span><span><b>10</b> people</span></li>
-          </ul>
-        </div>
-        <div class="plan">
-          <span class="pn">Business</span><span class="pp">&euro;799 <small>/mo</small></span>
-          <ul>
-            <li><span class="d">›</span><span><b>unlimited</b> checks</span></li>
-            <li><span class="d">›</span><span><b>500,000</b> runs / mo</span></li>
-            <li><span class="d">›</span><span><b>8,000</b> AI learnings / mo</span></li>
-            <li><span class="d">›</span><span><b>30</b> at once, every <b>5&nbsp;min</b></span></li>
-            <li><span class="d">›</span><span><b>tunnel</b> to private sites</span></li>
-            <li><span class="d">›</span><span>run <b>recordings</b></span></li>
-            <li><span class="d">›</span><span><b>unlimited</b> people</span></li>
-          </ul>
-        </div>
-        <div class="plan">
-          <span class="pn">Enterprise</span><span class="pp pp-word">from &euro;2,000</span>
-          <ul>
-            <li><span class="d">›</span><span>allowances sized to you</span></li>
-            <li><span class="d">›</span><span>dedicated egress IP or region</span></li>
-            <li><span class="d">›</span><span>SLA, DPA, security review</span></li>
-            <li><span class="d">›</span><span>SSO <span class="amber">(coming)</span></span></li>
-          </ul>
-          <a class="plan-cta" href="mailto:sales@runbrowser.dev?subject=RunBrowser%20Enterprise">sales@runbrowser.dev</a>
-        </div>
-      </div>
-      <p class="price-note">
-        Runs are the number to look at. A run is one check opening its pages once, and there is no language
-        model in it — working out a journey costs tokens, repeating it costs browser-seconds — so runs are
-        cheap to give. They are a pool for the month, <b>reset at 00:00 UTC on the 1st</b>, spent however your schedules
-        and CI spend them: on Starter, a check every 15 minutes is about 2,900 runs, and five of them fit.
-        Working a journey out does run a model, so that is counted separately, in <b>AI learnings</b>: one each
-        time a check is learned, the first time or again after a page changed, and more for a very long journey.
-        <b>Runs from CI</b> means starting checks with an API key, which is what the GitHub
-        Action and the Azure DevOps task do; on Free, checks run on their schedule and from the portal.
-        <b>Going over does not stop your checks</b> on a paid plan — monitoring that goes quiet when you grow
-        goes quiet exactly when you need it. Extra runs are &euro;0.004 and extra AI learnings &euro;0.05,
-        both above what any plan works out at, so once you regularly need the next tier's runs, moving up
-        is cheaper than paying overage. Overage is capped at your own plan price by default, so it can never more than double a
-        bill — set it to zero and it is refused entirely. On Free the allowance is a wall: checks pause until
-        the 1st.
-        Every plan, the free one included, gets evidence on every failure and real Chrome; recordings of every run come with Team and up.
-        <span class="amber">Keeping run history longer on bigger plans is coming</span> (7 days on Free, up
-        to a year on Business); today every plan keeps the same.
-      </p>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="block" id="faq">
-    <div class="wrap">
-      <div class="sec-head"><span class="idx">06</span><h2>questions people ask</h2></div>
-      <div class="faq">
-        <details>
-          <summary>Do we write selectors, or any code?</summary>
-          <div class="a">No. You write the sentence. The first run works out the steps, and they are shown on the check's page: what it clicks, what it types, and what it watches.</div>
-        </details>
-        <details>
-          <summary>What happens when we redesign a page?</summary>
-          <div class="a">A step that can no longer be carried out makes the check look for another way through. If it finds one, you get one question with the page before and after: real bug, or fine? Say fine and the new steps become the check. Say it's a bug and the check keeps failing until the old way works again. Either way it never quietly accepts a page that now says something else. <a href="/docs/guide-checks#real-bug-or-fine">How the question works</a></div>
-        </details>
-        <details>
-          <summary>Our QA environment isn't on the internet.</summary>
-          <div class="a">Run our small tunnel program anywhere that can open the site: a machine in your network, or the CI job itself. It connects out to us, so nothing is opened inbound, and the checks that name it open their pages from there. The tunnel is on Business and up. <a href="/docs/guide-tunnel">Private sites</a></div>
-        </details>
-        <details>
-          <summary>Our site blocks bots.</summary>
-          <div class="a">Then a check fails and names the wall, with the one fixed address our browsers leave from. Allowlist that address and the check runs. We don't solve CAPTCHAs or try to get round a wall, because a check that slips past your own protection proves nothing about your site. <a href="/docs/guide-checks#letting-our-browsers-in">Letting our browsers in</a></div>
-        </details>
-        <details>
-          <summary>Can a check start signed in?</summary>
-          <div class="a">Yes, on Starter and up. One check signs in with a test account and saves the sign-in; the others start from it, so the password is in one check and the rest never see the login page. When the saved sign-in expires, the checks fail as "signed out" instead of reporting a broken page. <a href="/docs/guide-checks#logging-in">Logging in</a></div>
-        </details>
-        <details>
-          <summary>What does the language model cost us?</summary>
-          <div class="a">It is in the plan. A model runs when a check is first learned, and again only when the page changes and the check has to find a new way through. Each time is an AI learning, and every plan includes a monthly number of them, from 50 on Free to 8,000 on Business. You are told at 80%, and when they run out the checks you have go on running. Every other run is a replay with no model in it, which is why a check every fifteen minutes is affordable.</div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="block" id="start">
-    <div class="wrap">
-      <div class="final">
-        <h2>start checking</h2>
-        <p>Free tier at launch, no card. Write one sentence about your site, watch a real browser prove it, and leave it running.</p>
-        <div class="cta-row" style="justify-content:center">
-          <a class="btn primary" href="mailto:hi@runbrowser.dev?subject=Early%20access%20-%20runbrowser">Email us <span class="arr">&rarr;</span></a>
-          <a class="btn" href="/docs/">Read the docs <span class="arr">&rarr;</span></a>
-          <a class="btn" href="/docs/guide-checks">How checks work <span class="arr">&rarr;</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <div class="wrap foot">
-      <span>© 2026 runbrowser <span class="sep">·</span> hosted in the EU</span>
-      <span>
-        <a href="mailto:hi@runbrowser.dev">hi@runbrowser.dev</a>
-        <span class="sep">·</span>
-        <a href="mailto:abuse@runbrowser.dev">abuse@runbrowser.dev</a>
-        <span class="sep">·</span>
-        <a href="/docs/">docs</a>
-      </span>
-    </div>
-  </footer>
 </main>
 
+<footer class="site-footer">
+  <p><a href="mailto:hi@runbrowser.dev">hi@runbrowser.dev</a></p>
+  <p>Our browsers bother your site? <a href="mailto:abuse@runbrowser.dev">abuse@runbrowser.dev</a></p>
+  <p>© 2026 RunBrowser, hosted in the EU</p>
+</footer>
 </body>
 </html>
