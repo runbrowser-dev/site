@@ -38,7 +38,7 @@ It answers with the check:
 ```json
 {
   "checkId": "…", "name": "Checkout reaches payment", "task": "…",
-  "intervalMinutes": 60, "enabled": true, "learned": false,
+  "intervalMinutes": 60, "enabled": true, "waitsForPlan": false, "learned": false,
   "lastStatus": null, "lastRunAt": null, "nextRunAt": "2026-08-23T12:00:00Z",
   "consecutiveFailures": 0, "createdAt": "2026-08-23T12:00:00Z",
   "suiteId": null, "contextId": null, "savesContext": false, "tunnel": null
@@ -46,6 +46,8 @@ It answers with the check:
 ```
 
 `learned` turns `true` once the first run has worked out the steps.
+`waitsForPlan` is `true` while the check is paused because of
+[your plan](plans.md#when-you-go-over), and it starts again by itself.
 
 ### `GET /v1/checks`
 
