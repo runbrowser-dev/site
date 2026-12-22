@@ -12,18 +12,22 @@
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -32,66 +36,56 @@
     <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
     <div class="menu">
       <span class="nav-title">Start</span>
-      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
-      <a class="nav-link" href="/docs/concepts">How it works</a>
-      <a class="nav-link" href="/docs/guide-checks">Checks</a>
-      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
-      <span class="nav-title">In your build</span>
-      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
-      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
-      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
-      <span class="nav-title">Other tools</span>
-      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
-      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
-      <a class="nav-link" href="/docs/mcp">MCP server</a>
-      <span class="nav-title">Look it up</span>
-      <a class="nav-link" href="/docs/plans">Plans and limits</a>
-      <a class="nav-link" href="/docs/api-reference">API</a>
-      <a class="nav-link" href="/docs/errors">Errors</a>
-      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+      <div class="nav-links">
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/concepts">How it works</a>
+        <a href="/docs/guide-checks">Checks</a>
+        <a href="/docs/guide-sign-in">Behind a login</a>
+      </div>
+      <span class="nav-title nav-title-spaced">In your build</span>
+      <div class="nav-links">
+        <a href="/docs/guide-github-actions">GitHub Actions</a>
+        <a href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a href="/docs/guide-tunnel">Private sites</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Other tools</span>
+      <div class="nav-links">
+        <a href="/docs/guide-autopilot">Autopilot</a>
+        <a href="/docs/guide-capture">Screenshots</a>
+        <a href="/docs/mcp">MCP server</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Look it up</span>
+      <div class="nav-links">
+        <a href="/docs/plans">Plans and limits</a>
+        <a href="/docs/api-reference">API</a>
+        <a href="/docs/errors">Errors</a>
+        <a href="/docs/guide-device-profile">Our browsers</a>
+      </div>
     </div>
   </nav>
   <main class="prose">
+    
     <h1>Docs</h1>
     <p>Say in one sentence what your site should do. A real browser checks it.</p>
-    <a class="start-here" href="/docs/quickstart"><strong>Quickstart</strong>Your first check, in three steps.</a>
-    <div class="index">
-      <section>
-        <h2>The basics</h2>
-        <ul>
-          <li><a href="/docs/concepts">How it works</a><span>What AI does once, and what happens after.</span></li>
-          <li><a href="/docs/guide-checks">Checks</a><span>Writing a good task, reading results, suites and alerts.</span></li>
-          <li><a href="/docs/guide-sign-in">Behind a login</a><span>One check signs in, the others start signed in.</span></li>
-        </ul>
-      </section>
-      <section>
-        <h2>In your build</h2>
-        <ul>
-          <li><a href="/docs/guide-github-actions">GitHub Actions</a><span>Fail the job when a check fails.</span></li>
-          <li><a href="/docs/guide-azure-devops">Azure DevOps</a><span>A pipeline task, and your test plans as checks.</span></li>
-          <li><a href="/docs/guide-tunnel">Private sites</a><span>Check a site only your network can open.</span></li>
-        </ul>
-      </section>
-      <section>
-        <h2>Other tools</h2>
-        <ul>
-          <li><a href="/docs/guide-autopilot">Autopilot</a><span>Give a browser one task and see the evidence.</span></li>
-          <li><a href="/docs/guide-capture">Screenshots</a><span>A picture of any page, in one call.</span></li>
-          <li><a href="/docs/mcp">MCP server</a><span>A real browser for Claude, Cursor and other agents.</span></li>
-        </ul>
-      </section>
-      <section>
-        <h2>Look it up</h2>
-        <ul>
-          <li><a href="/docs/plans">Plans and limits</a><span>What each plan includes, and what happens past it.</span></li>
-          <li><a href="/docs/api-reference">API</a><span>Every call, with its request and answer.</span></li>
-          <li><a href="/docs/errors">Errors</a><span>What each error means and how to fix it.</span></li>
-          <li><a href="/docs/guide-device-profile">Our browsers</a><span>How they look to the sites they open.</span></li>
-        </ul>
-      </section>
+    <div class="cards">
+      <a class="card" href="/docs/quickstart"><span class="card-title">Quickstart</span><span class="card-blurb">Your first check, in three steps.</span></a>
+      <a class="card" href="/docs/concepts"><span class="card-title">How it works</span><span class="card-blurb">What AI does once, and what happens after.</span></a>
+      <a class="card" href="/docs/guide-checks"><span class="card-title">Checks</span><span class="card-blurb">Writing a good task, reading results, suites and alerts.</span></a>
+      <a class="card" href="/docs/guide-sign-in"><span class="card-title">Behind a login</span><span class="card-blurb">One check signs in, the others start signed in.</span></a>
+      <a class="card" href="/docs/guide-github-actions"><span class="card-title">GitHub Actions</span><span class="card-blurb">Fail the job when a check fails.</span></a>
+      <a class="card" href="/docs/guide-azure-devops"><span class="card-title">Azure DevOps</span><span class="card-blurb">A pipeline task, and your test plans as checks.</span></a>
+      <a class="card" href="/docs/guide-tunnel"><span class="card-title">Private sites</span><span class="card-blurb">Check a site only your network can open.</span></a>
+      <a class="card" href="/docs/guide-autopilot"><span class="card-title">Autopilot</span><span class="card-blurb">Give a browser one task and see the evidence.</span></a>
+      <a class="card" href="/docs/guide-capture"><span class="card-title">Screenshots</span><span class="card-blurb">A picture of any page, in one call.</span></a>
+      <a class="card" href="/docs/mcp"><span class="card-title">MCP server</span><span class="card-blurb">A real browser for Claude, Cursor and other agents.</span></a>
+      <a class="card" href="/docs/plans"><span class="card-title">Plans and limits</span><span class="card-blurb">What each plan includes, and what happens past it.</span></a>
+      <a class="card" href="/docs/api-reference"><span class="card-title">API</span><span class="card-blurb">Every call, with its request and answer.</span></a>
+      <a class="card" href="/docs/errors"><span class="card-title">Errors</span><span class="card-blurb">What each error means and how to fix it.</span></a>
+      <a class="card" href="/docs/guide-device-profile"><span class="card-title">Our browsers</span><span class="card-blurb">How they look to the sites they open.</span></a>
     </div>
     
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Docs">Tell us</a>.</p>
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Docs">Tell us</a>.</p>
   </main>
   <aside class="toc"></aside>
 </div>

@@ -12,18 +12,22 @@
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -32,38 +36,49 @@
     <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
     <div class="menu">
       <span class="nav-title">Start</span>
-      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
-      <a class="nav-link" href="/docs/concepts">How it works</a>
-      <a class="nav-link" href="/docs/guide-checks">Checks</a>
-      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
-      <span class="nav-title">In your build</span>
-      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
-      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
-      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
-      <span class="nav-title">Other tools</span>
-      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
-      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
-      <a class="nav-link" href="/docs/mcp">MCP server</a>
-      <span class="nav-title">Look it up</span>
-      <a class="nav-link" href="/docs/plans">Plans and limits</a>
-      <a class="nav-link" href="/docs/api-reference">API</a>
-      <a class="nav-link" href="/docs/errors">Errors</a>
-      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
-      <span class="nav-title">Self-hosting</span>
-      <a class="nav-link" href="/docs/unlisted">Unlisted endpoints</a>
-      <a class="nav-link" href="/docs/unlisted-api">Unlisted API</a>
-      <a class="nav-link" href="/docs/unlisted-errors">Unlisted errors</a>
-      <a class="nav-link" href="/docs/platform-concepts">Platform concepts</a>
-      <a class="nav-link" href="/docs/guide-sessions">Sessions</a>
-      <a class="nav-link" href="/docs/guide-viewer">The live viewer</a>
-      <a class="nav-link" href="/docs/guide-extract">Structured extraction</a>
-      <a class="nav-link" href="/docs/guide-crawling">Crawling a site</a>
-      <a class="nav-link active" aria-current="page" href="/docs/recipes">Recipes</a>
-      <a class="nav-link" href="/docs/guide-sdk">SDKs</a>
-      <a class="nav-link" href="/docs/guide-integrations">LangChain and n8n</a>
+      <div class="nav-links">
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/concepts">How it works</a>
+        <a href="/docs/guide-checks">Checks</a>
+        <a href="/docs/guide-sign-in">Behind a login</a>
+      </div>
+      <span class="nav-title nav-title-spaced">In your build</span>
+      <div class="nav-links">
+        <a href="/docs/guide-github-actions">GitHub Actions</a>
+        <a href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a href="/docs/guide-tunnel">Private sites</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Other tools</span>
+      <div class="nav-links">
+        <a href="/docs/guide-autopilot">Autopilot</a>
+        <a href="/docs/guide-capture">Screenshots</a>
+        <a href="/docs/mcp">MCP server</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Look it up</span>
+      <div class="nav-links">
+        <a href="/docs/plans">Plans and limits</a>
+        <a href="/docs/api-reference">API</a>
+        <a href="/docs/errors">Errors</a>
+        <a href="/docs/guide-device-profile">Our browsers</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Self-hosting</span>
+      <div class="nav-links">
+        <a href="/docs/unlisted">Unlisted endpoints</a>
+        <a href="/docs/unlisted-api">Unlisted API</a>
+        <a href="/docs/unlisted-errors">Unlisted errors</a>
+        <a href="/docs/platform-concepts">Platform concepts</a>
+        <a href="/docs/guide-sessions">Sessions</a>
+        <a href="/docs/guide-viewer">The live viewer</a>
+        <a href="/docs/guide-extract">Structured extraction</a>
+        <a href="/docs/guide-crawling">Crawling a site</a>
+        <a class="active" aria-current="page" href="/docs/recipes">Recipes</a>
+        <a href="/docs/guide-sdk">SDKs</a>
+        <a href="/docs/guide-integrations">LangChain and n8n</a>
+      </div>
     </div>
   </nav>
   <main class="prose">
+    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Recipes</span></div>
 <h1 id="recipes">Recipes</h1>
 <div class="note"><p><strong>Unlisted.</strong> Most of these call endpoints that answer <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
 </div><p>Complete, runnable answers to the jobs people actually bring here. Each one
@@ -489,24 +504,7 @@ browser-time at all</strong>. Fetching half a dozen pages hourly fits inside Sta
 <p>Invoices, exports, reports — the file is behind a form, and often behind a
 login too, so a plain HTTP fetch of the download URL returns a login page.
 Driving the page keeps the session that authorises the file.</p>
-<div class="code-block"><pre class="language-typescript"><code><span class="token keyword">const</span> rb <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RunBrowser</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token keyword">const</span> <span class="token punctuation">{</span> page<span class="token punctuation">,</span> close <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span><span class="token function">connect</span><span class="token punctuation">(</span><span class="token punctuation">{</span> chromium<span class="token punctuation">,</span> keepAlive<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
-<span class="token keyword">try</span> <span class="token punctuation">{</span>
-  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">goto</span><span class="token punctuation">(</span><span class="token string">'https://portal.example.com/reports'</span><span class="token punctuation">)</span>
-  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">selectOption</span><span class="token punctuation">(</span><span class="token string">'#period'</span><span class="token punctuation">,</span> <span class="token string">'2026-07'</span><span class="token punctuation">)</span>
-  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">click</span><span class="token punctuation">(</span><span class="token string">'#generate'</span><span class="token punctuation">)</span>
-  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">waitForSelector</span><span class="token punctuation">(</span><span class="token string">'a.download-ready'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> timeout<span class="token operator">:</span> <span class="token number">60_000</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
-
-  <span class="token comment">// Pull the file through the page's own session — no cookie replay needed.</span>
-  <span class="token keyword">const</span> pdf <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span><span class="token function">download</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
-    url<span class="token operator">:</span> page<span class="token punctuation">.</span><span class="token function">url</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
-    selector<span class="token operator">:</span> <span class="token string">'a.download-ready'</span><span class="token punctuation">,</span>
-  <span class="token punctuation">}</span><span class="token punctuation">)</span>
-  <span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">writeFile</span><span class="token punctuation">(</span><span class="token string">'report-2026-07.pdf'</span><span class="token punctuation">,</span> pdf<span class="token punctuation">)</span>
-<span class="token punctuation">}</span> <span class="token keyword">finally</span> <span class="token punctuation">{</span>
-  <span class="token keyword">await</span> <span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="const rb = new RunBrowser()
+<div class="code-block"><div class="code-bar"><span class="code-lang">typescript</span><button class="copy" type="button" data-code="const rb = new RunBrowser()
 const { page, close } = await rb.connect({ chromium, keepAlive: true })
 
 try {
@@ -523,27 +521,36 @@ try {
   await fs.writeFile('report-2026-07.pdf', pdf)
 } finally {
   await close()
-}">Copy</button></div><div class="note"><p><strong><code>/download</code> follows the link from the page it landed on</strong>, including
+}">Copy</button></div><pre class="language-typescript"><code><span class="token keyword">const</span> rb <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RunBrowser</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token keyword">const</span> <span class="token punctuation">{</span> page<span class="token punctuation">,</span> close <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span><span class="token function">connect</span><span class="token punctuation">(</span><span class="token punctuation">{</span> chromium<span class="token punctuation">,</span> keepAlive<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">try</span> <span class="token punctuation">{</span>
+  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">goto</span><span class="token punctuation">(</span><span class="token string">'https://portal.example.com/reports'</span><span class="token punctuation">)</span>
+  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">selectOption</span><span class="token punctuation">(</span><span class="token string">'#period'</span><span class="token punctuation">,</span> <span class="token string">'2026-07'</span><span class="token punctuation">)</span>
+  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">click</span><span class="token punctuation">(</span><span class="token string">'#generate'</span><span class="token punctuation">)</span>
+  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">waitForSelector</span><span class="token punctuation">(</span><span class="token string">'a.download-ready'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> timeout<span class="token operator">:</span> <span class="token number">60_000</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+  <span class="token comment">// Pull the file through the page's own session — no cookie replay needed.</span>
+  <span class="token keyword">const</span> pdf <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span><span class="token function">download</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    url<span class="token operator">:</span> page<span class="token punctuation">.</span><span class="token function">url</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    selector<span class="token operator">:</span> <span class="token string">'a.download-ready'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span>
+  <span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">writeFile</span><span class="token punctuation">(</span><span class="token string">'report-2026-07.pdf'</span><span class="token punctuation">,</span> pdf<span class="token punctuation">)</span>
+<span class="token punctuation">}</span> <span class="token keyword">finally</span> <span class="token punctuation">{</span>
+  <span class="token keyword">await</span> <span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre></div><div class="note"><p><strong><code>/download</code> follows the link from the page it landed on</strong>, including
 cross-origin redirects, so a link to <code>files.example.com</code> that bounces to a
 CDN still resolves. What it cannot do is fetch a download built entirely in
 JavaScript with no URL behind it — a blob assembled in the page. You get a
 clear <code>404</code> saying so rather than an empty file.</p>
 </div><p>If the link needs computing rather than reading, pass <code>code</code> instead of
 <code>selector</code>:</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"code"</span><span class="token operator">:</span> <span class="token string">"return document.querySelector('[data-file]').dataset.file"</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;code&quot;: &quot;return document.querySelector('[data-file]').dataset.file&quot; }">Copy</button></div><hr>
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;code&quot;: &quot;return document.querySelector('[data-file]').dataset.file&quot; }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"code"</span><span class="token operator">:</span> <span class="token string">"return document.querySelector('[data-file]').dataset.file"</span> <span class="token punctuation">}</span></code></pre></div><hr>
 <h2 id="give-an-agent-the-browser-as-a-tool">Give an agent the browser as a tool<a class="anchor" href="#give-an-agent-the-browser-as-a-tool" aria-label="Link to this section">#</a></h2>
 <p>No glue code: point an MCP-aware agent at the server and it gets twelve
 <code>browser_*</code> tools. This part works on any account; the LangChain tools below do
 not.</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"mcpServers"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-    <span class="token property">"runbrowser"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-      <span class="token property">"command"</span><span class="token operator">:</span> <span class="token string">"npx"</span><span class="token punctuation">,</span>
-      <span class="token property">"args"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"-y"</span><span class="token punctuation">,</span> <span class="token string">"mcp-remote"</span><span class="token punctuation">,</span> <span class="token string">"https://connect.runbrowser.dev/mcp"</span><span class="token punctuation">,</span>
-               <span class="token string">"--header"</span><span class="token punctuation">,</span> <span class="token string">"Authorization: Bearer ab_yourkey"</span><span class="token punctuation">]</span>
-    <span class="token punctuation">}</span>
-  <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;mcpServers&quot;: {
     &quot;runbrowser&quot;: {
       &quot;command&quot;: &quot;npx&quot;,
@@ -551,7 +558,15 @@ not.</p>
                &quot;--header&quot;, &quot;Authorization: Bearer ab_yourkey&quot;]
     }
   }
-}">Copy</button></div><p>Building the loop yourself with LangChain instead:</p>
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"mcpServers"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"runbrowser"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"command"</span><span class="token operator">:</span> <span class="token string">"npx"</span><span class="token punctuation">,</span>
+      <span class="token property">"args"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"-y"</span><span class="token punctuation">,</span> <span class="token string">"mcp-remote"</span><span class="token punctuation">,</span> <span class="token string">"https://connect.runbrowser.dev/mcp"</span><span class="token punctuation">,</span>
+               <span class="token string">"--header"</span><span class="token punctuation">,</span> <span class="token string">"Authorization: Bearer ab_yourkey"</span><span class="token punctuation">]</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></div><p>Building the loop yourself with LangChain instead:</p>
 <div class="tabs"><div class="tab-bar" role="tablist"><div class="tab-btns"><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="Python">Python</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="TypeScript">TypeScript</button></div><button class="copy tabs-copy" type="button" data-code="from runbrowser.langchain import get_runbrowser_tools
 
 tools = get_runbrowser_tools()                 # reads RUNBROWSER_API_KEY
@@ -575,16 +590,17 @@ is out of quota, do not retry&quot;</em>. An agent told the truth changes plan; 
 <hr>
 <h2 id="watch-it-happen">Watch it happen<a class="anchor" href="#watch-it-happen" aria-label="Link to this section">#</a></h2>
 <p>Any session can be watched live, which is usually faster than adding logging:</p>
-<div class="code-block"><pre class="language-typescript"><code><span class="token keyword">const</span> session <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span>sessions<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">{</span> keepAlive<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
-<span class="token builtin">console</span><span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'watch:'</span><span class="token punctuation">,</span> <span class="token keyword">await</span> session<span class="token punctuation">.</span><span class="token function">viewerUrl</span><span class="token punctuation">(</span><span class="token number">900</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment">// signed, expiring, no key inside</span></code></pre><button class="copy" type="button" data-code="const session = await rb.sessions.create({ keepAlive: true })
-console.log('watch:', await session.viewerUrl(900))   // signed, expiring, no key inside">Copy</button></div><p>Safe to paste into a ticket or a Slack thread — the URL carries a signature,
+<div class="code-block"><div class="code-bar"><span class="code-lang">typescript</span><button class="copy" type="button" data-code="const session = await rb.sessions.create({ keepAlive: true })
+console.log('watch:', await session.viewerUrl(900))   // signed, expiring, no key inside">Copy</button></div><pre class="language-typescript"><code><span class="token keyword">const</span> session <span class="token operator">=</span> <span class="token keyword">await</span> rb<span class="token punctuation">.</span>sessions<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">{</span> keepAlive<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token builtin">console</span><span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'watch:'</span><span class="token punctuation">,</span> <span class="token keyword">await</span> session<span class="token punctuation">.</span><span class="token function">viewerUrl</span><span class="token punctuation">(</span><span class="token number">900</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment">// signed, expiring, no key inside</span></code></pre></div><p>Safe to paste into a ticket or a Slack thread — the URL carries a signature,
 not your API key. See <a href="/docs/guide-viewer">the live viewer</a>.</p>
 <hr>
 <p>See also: <a href="/docs/guide-sessions">Sessions</a> · <a href="/docs/guide-crawling">Crawling</a> ·
 <a href="/docs/errors">Errors</a></p>
 
-    <a class="next-page" href="/docs/guide-sdk">Next: SDKs</a>
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Recipes">Tell us</a>. Updated 2026-12-21.</p>
+    <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/guide-crawling"><span>Previous</span>Crawling a site</a><a class="next" href="/docs/guide-sdk"><span>Next</span>SDKs</a></nav>
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Recipes">Tell us</a>. Updated 2026-12-21.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

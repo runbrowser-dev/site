@@ -12,18 +12,22 @@
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -32,44 +36,43 @@
     <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
     <div class="menu">
       <span class="nav-title">Start</span>
-      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
-      <a class="nav-link" href="/docs/concepts">How it works</a>
-      <a class="nav-link" href="/docs/guide-checks">Checks</a>
-      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
-      <span class="nav-title">In your build</span>
-      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
-      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
-      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
-      <span class="nav-title">Other tools</span>
-      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
-      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
-      <a class="nav-link active" aria-current="page" href="/docs/mcp">MCP server</a>
-      <span class="nav-title">Look it up</span>
-      <a class="nav-link" href="/docs/plans">Plans and limits</a>
-      <a class="nav-link" href="/docs/api-reference">API</a>
-      <a class="nav-link" href="/docs/errors">Errors</a>
-      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+      <div class="nav-links">
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/concepts">How it works</a>
+        <a href="/docs/guide-checks">Checks</a>
+        <a href="/docs/guide-sign-in">Behind a login</a>
+      </div>
+      <span class="nav-title nav-title-spaced">In your build</span>
+      <div class="nav-links">
+        <a href="/docs/guide-github-actions">GitHub Actions</a>
+        <a href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a href="/docs/guide-tunnel">Private sites</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Other tools</span>
+      <div class="nav-links">
+        <a href="/docs/guide-autopilot">Autopilot</a>
+        <a href="/docs/guide-capture">Screenshots</a>
+        <a class="active" aria-current="page" href="/docs/mcp">MCP server</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Look it up</span>
+      <div class="nav-links">
+        <a href="/docs/plans">Plans and limits</a>
+        <a href="/docs/api-reference">API</a>
+        <a href="/docs/errors">Errors</a>
+        <a href="/docs/guide-device-profile">Our browsers</a>
+      </div>
     </div>
   </nav>
   <main class="prose">
+    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>MCP server</span></div>
 <h1 id="mcp-server">MCP server</h1>
 <p>Give Claude, Cursor or any other MCP agent a real browser.</p>
 <h2 id="connect">Connect<a class="anchor" href="#connect" aria-label="Link to this section">#</a></h2>
 <p>In Claude Code:</p>
-<div class="code-block"><pre class="language-bash wrap"><code>claude mcp <span class="token function">add</span> <span class="token parameter variable">--transport</span> http runbrowser https://connect.runbrowser.dev/mcp <span class="token punctuation">\</span>
-  <span class="token parameter variable">--header</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span></code></pre><button class="copy" type="button" data-code="claude mcp add --transport http runbrowser https://connect.runbrowser.dev/mcp \
-  --header &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot;">Copy</button></div><p>In an app that starts MCP servers as programs, such as Claude Desktop:</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"mcpServers"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-    <span class="token property">"runbrowser"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-      <span class="token property">"command"</span><span class="token operator">:</span> <span class="token string">"npx"</span><span class="token punctuation">,</span>
-      <span class="token property">"args"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-        <span class="token string">"-y"</span><span class="token punctuation">,</span> <span class="token string">"mcp-remote"</span><span class="token punctuation">,</span> <span class="token string">"https://connect.runbrowser.dev/mcp"</span><span class="token punctuation">,</span>
-        <span class="token string">"--header"</span><span class="token punctuation">,</span> <span class="token string">"Authorization: Bearer ab_yourkey"</span>
-      <span class="token punctuation">]</span>
-    <span class="token punctuation">}</span>
-  <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">bash</span><button class="copy" type="button" data-code="claude mcp add --transport http runbrowser https://connect.runbrowser.dev/mcp \
+  --header &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot;">Copy</button></div><pre class="language-bash wrap"><code>claude mcp <span class="token function">add</span> <span class="token parameter variable">--transport</span> http runbrowser https://connect.runbrowser.dev/mcp <span class="token punctuation">\</span>
+  <span class="token parameter variable">--header</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span></code></pre></div><p>In an app that starts MCP servers as programs, such as Claude Desktop:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;mcpServers&quot;: {
     &quot;runbrowser&quot;: {
       &quot;command&quot;: &quot;npx&quot;,
@@ -79,7 +82,17 @@
       ]
     }
   }
-}">Copy</button></div><p>For a site only your network can open, add <code>?tunnel=staging</code> to the address and
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"mcpServers"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"runbrowser"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"command"</span><span class="token operator">:</span> <span class="token string">"npx"</span><span class="token punctuation">,</span>
+      <span class="token property">"args"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+        <span class="token string">"-y"</span><span class="token punctuation">,</span> <span class="token string">"mcp-remote"</span><span class="token punctuation">,</span> <span class="token string">"https://connect.runbrowser.dev/mcp"</span><span class="token punctuation">,</span>
+        <span class="token string">"--header"</span><span class="token punctuation">,</span> <span class="token string">"Authorization: Bearer ab_yourkey"</span>
+      <span class="token punctuation">]</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></div><p>For a site only your network can open, add <code>?tunnel=staging</code> to the address and
 run <a href="/docs/guide-tunnel">the tunnel</a>.</p>
 <h2 id="tools">Tools<a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
 <div class="table-wrap"><table>
@@ -156,7 +169,7 @@ decline is left alone and mentioned.</li>
 <h2 id="waiting">Waiting<a class="anchor" href="#waiting" aria-label="Link to this section">#</a></h2>
 <p>Pass <code>timeoutMs</code> to click, type, press or select. It waits for the element, acts,
 then waits for what the action loads:</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#next"</span><span class="token punctuation">,</span> <span class="token property">"timeoutMs"</span><span class="token operator">:</span> <span class="token number">10000</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#next&quot;, &quot;timeoutMs&quot;: 10000 } }">Copy</button></div><h2 id="the-browser">The browser<a class="anchor" href="#the-browser" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#next&quot;, &quot;timeoutMs&quot;: 10000 } }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#next"</span><span class="token punctuation">,</span> <span class="token property">"timeoutMs"</span><span class="token operator">:</span> <span class="token number">10000</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><h2 id="the-browser">The browser<a class="anchor" href="#the-browser" aria-label="Link to this section">#</a></h2>
 <p>It starts with the first <code>browser_*</code> call, and keeps its page and sign-in between
 calls. It closes with <code>browser_close</code>, after 10 idle minutes, or
 after an hour (15 minutes on Free).</p>
@@ -165,8 +178,9 @@ agent close it.</p>
 <p>After 30 idle minutes the MCP session ends too, and the next call answers <code>404</code>.
 Clients connect again by themselves. See <a href="/docs/errors#mcp-server">errors</a>.</p>
 
-    <a class="next-page" href="/docs/plans">Next: Plans and limits</a>
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20MCP%20server">Tell us</a>. Updated 2026-12-22.</p>
+    <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/guide-capture"><span>Previous</span>Screenshots</a><a class="next" href="/docs/plans"><span>Next</span>Plans and limits</a></nav>
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20MCP%20server">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

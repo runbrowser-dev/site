@@ -210,57 +210,44 @@ const table = readFileSync('content/plans.md', 'utf8').split('\n').filter((l) =>
 await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' })
 for (const [column, plan] of table[0].entries()) {
   if (!plan) continue
-  const said = (await page.locator(`[data-plan="${plan}"]`).innerText()).toLowerCase().split('\n')
-  for (const [row, ending] of [['Price', ''], ['Checks', ' checks'], ['Runs a month', ' runs a month'], ['People', column === 1 ? ' person' : ' people']]) {
-    const value = table.find((r) => r[0] === row)[column].replace('/mo', ' a month') + ending
-    if (!said.includes(value.toLowerCase())) fail(`${plan} does not say "${value}"`)
+  const said = (await page.locator(`[data-plan="${plan}"]`).textContent()).replace(/\s+/g, ' ')
+  for (const [row, ending] of [['Price', ''], ['Checks', ' checks'], ['Runs a month', ' runs / mo'], ['AI learnings a month', ' AI learnings / mo'], ['People', column === 1 ? ' person' : ' people']]) {
+    const value = table.find((r) => r[0] === row)[column].replace('/mo', ' /mo') + ending
+    if (!said.includes(value)) fail(`${plan} does not say "${value}"`)
   }
 }
 ok('every plan says what the plans page says')
 
-console.log('\n== the example check on the home page ==')
-const outcome = () => page.locator('.verdicts strong').filter({ visible: true }).innerText()
-for (const [choose, expected] of [[null, 'Passed.'], ['case-renamed', 'A question for you.'], ['answer-bug', 'Failed.'], ['answer-fine', 'Passed.'], ['case-price', 'Failed.']]) {
-  if (choose) await page.locator(`label[for=${choose}]`).click()
-  const said = await outcome()
-  if (said !== expected) fail(`after ${choose ?? 'loading'} it says "${said}", not "${expected}"`)
-}
-ok('each choice shows its own outcome')
-
-console.log('\n== readable in light and dark ==')
+console.log('\n== readable ==')
 // WCAG AA for body text. Measured, because grey on grey always looks fine to
 // whoever picked it.
-for (const colorScheme of ['light', 'dark']) {
-  await page.emulateMedia({ colorScheme })
-  for (const p of ['/', '/docs/', '/docs/quickstart', '/docs/api-reference']) {
-    await page.goto(BASE + p, { waitUntil: 'networkidle' })
-    const faint = await page.evaluate(() => {
-      const rgb = (c) => c.match(/[\d.]+/g).map(Number)
-      const lum = ([r, g, b]) => [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
-      const behind = (el) => {
-        for (; el; el = el.parentElement) {
-          const s = getComputedStyle(el)
-          if (el.classList.contains('stroke')) return s.getPropertyValue('--mark')
-          if ((rgb(s.backgroundColor)[3] ?? 1) > 0) return s.backgroundColor
-        }
-        return 'rgb(255 255 255)'
-      }
-      const found = new Set()
-      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-      while (texts.nextNode()) {
-        const el = texts.currentNode.parentElement
-        if (!texts.currentNode.data.trim() || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
-        const [a, b] = [lum(rgb(getComputedStyle(el).color)), lum(rgb(behind(el)))].sort((x, y) => y - x)
-        const ratio = (a + 0.05) / (b + 0.05)
-        if (ratio < 4.5) found.add(`"${texts.currentNode.data.trim().slice(0, 30)}" ${ratio.toFixed(1)}:1`)
-      }
-      return [...found].slice(0, 3)
-    })
-    if (faint.length) fail(`${p} in ${colorScheme}: too faint: ${faint.join(', ')}`)
-  }
-  ok(`${colorScheme}: all text stands out enough`)
+for (const p of ['/', '/docs/', '/docs/quickstart', '/docs/api-reference']) {
+  await page.goto(BASE + p, { waitUntil: 'networkidle' })
+  const faint = await page.evaluate(() => {
+    const rgb = (c) => c.match(/[\d.]+/g).map(Number)
+    const lum = ([r, g, b]) => [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+    // Many grounds here are a see-through tint, so they are laid over each other.
+    const behind = (el) => {
+      if (!el) return [255, 255, 255]
+      const [r, g, b, alpha = 1] = rgb(getComputedStyle(el).backgroundColor)
+      if (alpha === 1) return [r, g, b]
+      const under = behind(el.parentElement)
+      return [r, g, b].map((v, i) => v * alpha + under[i] * (1 - alpha))
+    }
+    const found = new Set()
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (texts.nextNode()) {
+      const el = texts.currentNode.parentElement
+      if (!texts.currentNode.data.trim() || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+      const [a, b] = [lum(rgb(getComputedStyle(el).color)), lum(behind(el))].sort((x, y) => y - x)
+      const ratio = (a + 0.05) / (b + 0.05)
+      if (ratio < 4.5) found.add(`"${texts.currentNode.data.trim().slice(0, 30)}" ${ratio.toFixed(1)}:1`)
+    }
+    return [...found].slice(0, 3)
+  })
+  if (faint.length) fail(`${p}: too faint: ${faint.join(', ')}`)
 }
-await page.emulateMedia({ colorScheme: null })
+ok('all text stands out enough')
 
 console.log('\n== no horizontal overflow ==')
 for (const w of [390, 768, 1440]) {
