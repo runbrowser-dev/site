@@ -2198,7 +2198,8 @@ check to accept the new value, which is the one thing it must never do.
 
 A check that fails, drifts or errors three times running pauses itself: it comes
 off its schedule, so a check pointed at a site that has genuinely gone away
-stops spending your allowance on it. Resume it and the counter resets. A run
+stops spending your allowance on it. A [safety limit of ours](errors.md) is not
+counted as one of the three. Resume it and the counter resets. A run
 that passes resumes it too. [It still counts in its suite](#a-check-that-paused-itself-still-counts).
 
 ## A slow page is not a broken one
@@ -2639,14 +2640,15 @@ below, once a month for each, saying what happens next.
 
 **Extra usage is invoiced once the month is over**, on the 1st, as an invoice of
 its own to the card the plan is paid with. It says how many of what, and at
-which price. If you changed plan during the month, it is worked out by the
-better of the two. While such an invoice is unpaid, no more extra usage is run:
+which price. If you changed plan during the month, each part of it goes by the
+plan you had then. While such an invoice is unpaid, no more extra usage is run:
 the plan and its allowances go on as before.
 
 **There is a ceiling, and it defaults to your own plan price.** Overage cannot
 more than double your bill unless you deliberately raise it. Set it to zero and
 overage is refused entirely — your checks pause at the allowance and the bill
-is fixed to the cent, which is the right answer if you need to predict it.
+is fixed to the cent, which is the right answer if you need to predict it. A run
+that is refused does not count.
 Lowering it stops what comes after; what was already used is still billed. A
 suite run fails while they are paused, because nothing was checked.
 

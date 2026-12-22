@@ -230,7 +230,8 @@ now says something else. That <em>is</em> the finding. Healing there would teach
 check to accept the new value, which is the one thing it must never do.</p>
 <p>A check that fails, drifts or errors three times running pauses itself: it comes
 off its schedule, so a check pointed at a site that has genuinely gone away
-stops spending your allowance on it. Resume it and the counter resets. A run
+stops spending your allowance on it. A <a href="/docs/errors">safety limit of ours</a> is not
+counted as one of the three. Resume it and the counter resets. A run
 that passes resumes it too. <a href="#a-check-that-paused-itself-still-counts">It still counts in its suite</a>.</p>
 <h2 id="a-slow-page-is-not-a-broken-one">A slow page is not a broken one<a class="anchor" href="#a-slow-page-is-not-a-broken-one" aria-label="Link to this section">#</a></h2>
 <p>A button that has not appeared yet looks like a button that was removed, and a
@@ -706,13 +707,14 @@ already known, a learning runs a language model.</p>
 below, once a month for each, saying what happens next.</p>
 <p><strong>Extra usage is invoiced once the month is over</strong>, on the 1st, as an invoice of
 its own to the card the plan is paid with. It says how many of what, and at
-which price. If you changed plan during the month, it is worked out by the
-better of the two. While such an invoice is unpaid, no more extra usage is run:
+which price. If you changed plan during the month, each part of it goes by the
+plan you had then. While such an invoice is unpaid, no more extra usage is run:
 the plan and its allowances go on as before.</p>
 <p><strong>There is a ceiling, and it defaults to your own plan price.</strong> Overage cannot
 more than double your bill unless you deliberately raise it. Set it to zero and
 overage is refused entirely — your checks pause at the allowance and the bill
-is fixed to the cent, which is the right answer if you need to predict it.
+is fixed to the cent, which is the right answer if you need to predict it. A run
+that is refused does not count.
 Lowering it stops what comes after; what was already used is still billed. A
 suite run fails while they are paused, because nothing was checked.</p>
 <p><code>GET /v1/checks/usage</code> shows where you are:</p>
@@ -812,7 +814,7 @@ pretending it isn&#39;t there, and the site has to
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Checks">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-12-21</p>
+    <p class="updated">Last updated 2026-12-22</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
