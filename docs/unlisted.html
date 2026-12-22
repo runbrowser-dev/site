@@ -8,159 +8,62 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="docs-header">
-  <a class="logo" href="/">
-    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
-    <span>runbrowser <span class="logo-docs">docs</span></span>
-  </a>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
   </button>
-  <a class="back" href="/">runbrowser.dev &rarr;</a>
+  <a class="home" href="/">runbrowser.dev</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
-    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
   </div>
 </div>
 
 <div class="layout">
-  <nav class="sidebar">
-    <span class="nav-title">Get started</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
-        <a class="nav-link " href="/docs/concepts">Concepts</a>
-    </div>
-
-    <span class="nav-title nav-title-spaced">Guides</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-checks">Checks</a>
-        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
-        <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
-        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">API reference</summary>
-      <div class="nav-api">
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
-            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
-            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
-            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
-            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
-            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
-            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
-            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
-          
-        </div>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">Integrations</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/mcp">MCP server</a>
-    </div>
-
-    <details class="nav-group" open>
-      <summary class="nav-title nav-title-spaced">Unlisted</summary>
-      <div class="nav-links">
-        <a class="nav-link active" href="/docs/unlisted">Unlisted endpoints</a>
-        <a class="nav-link " href="/docs/platform-concepts">Platform concepts</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">More</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/errors">Errors</a>
-        <a class="nav-link" href="/#pricing">Pricing</a>
-        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+      <span class="nav-title">Self-hosting</span>
+      <a class="nav-link active" aria-current="page" href="/docs/unlisted">Unlisted endpoints</a>
+      <a class="nav-link" href="/docs/unlisted-api">Unlisted API</a>
+      <a class="nav-link" href="/docs/unlisted-errors">Unlisted errors</a>
+      <a class="nav-link" href="/docs/platform-concepts">Platform concepts</a>
+      <a class="nav-link" href="/docs/guide-sessions">Sessions</a>
+      <a class="nav-link" href="/docs/guide-viewer">The live viewer</a>
+      <a class="nav-link" href="/docs/guide-extract">Structured extraction</a>
+      <a class="nav-link" href="/docs/guide-crawling">Crawling a site</a>
+      <a class="nav-link" href="/docs/recipes">Recipes</a>
+      <a class="nav-link" href="/docs/guide-sdk">SDKs</a>
+      <a class="nav-link" href="/docs/guide-integrations">LangChain and n8n</a>
     </div>
   </nav>
   <main class="prose">
-    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Unlisted endpoints</span></div>
 <h1 id="unlisted-endpoints">Unlisted endpoints</h1>
 <p>Checks run on a browser platform, and that platform can do more than checks
 need: hand you a browser over CDP, keep it alive between connects, render PDFs,
@@ -184,12 +87,12 @@ which you meant.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>wss://connect.runbrowser.dev?token=…</code> and <code>/devtools/*</code>, the CDP connect</td>
-<td><a href="/docs/api-reference#connecting-a-browser">Connecting a browser</a>, <a href="/docs/guide-sessions">Sessions</a></td>
+<td><code class="name">wss://connect.runbrowser.dev?token=…</code> and <code>/devtools/*</code>, the CDP connect</td>
+<td><a href="/docs/unlisted-api#connecting-a-browser">Connecting a browser</a>, <a href="/docs/guide-sessions">Sessions</a></td>
 </tr>
 <tr>
-<td><code>/json</code>, <code>/json/*</code>, CDP discovery such as <code>/json/version</code></td>
-<td>Part of CDP; see <a href="/docs/api-reference#connecting-a-browser">connecting a browser</a></td>
+<td><code class="name">/json</code>, <code>/json/*</code>, CDP discovery such as <code>/json/version</code></td>
+<td>Part of CDP; see <a href="/docs/unlisted-api#connecting-a-browser">connecting a browser</a></td>
 </tr>
 </tbody></table>
 </div><h2 id="sessions">Sessions<a class="anchor" href="#sessions" aria-label="Link to this section">#</a></h2>
@@ -202,19 +105,19 @@ which you meant.</p>
 </thead>
 <tbody><tr>
 <td><code>POST /v1/sessions</code>, <code>GET /v1/sessions</code></td>
-<td><a href="/docs/api-reference#sessions">Sessions</a>, <a href="/docs/guide-sessions">the sessions guide</a>, <a href="/docs/platform-concepts#stable-sessions">stable sessions</a></td>
+<td><a href="/docs/unlisted-api#sessions">Sessions</a>, <a href="/docs/guide-sessions">the sessions guide</a>, <a href="/docs/platform-concepts#stable-sessions">stable sessions</a></td>
 </tr>
 <tr>
 <td><code>GET /v1/sessions/{id}/recording</code></td>
-<td><a href="/docs/api-reference#get-v1sessionsidrecording">Recording</a>, <a href="/docs/platform-concepts#session-recording">session recording</a></td>
+<td><a href="/docs/unlisted-api#get-v1sessionsidrecording">Recording</a>, <a href="/docs/platform-concepts#session-recording">session recording</a></td>
 </tr>
 <tr>
 <td><code>POST /v1/sessions/{id}/close</code></td>
-<td><a href="/docs/api-reference#post-v1sessionsidclose">Close</a></td>
+<td><a href="/docs/unlisted-api#post-v1sessionsidclose">Close</a></td>
 </tr>
 <tr>
 <td><code>POST /v1/sessions/{id}/viewer-token</code></td>
-<td><a href="/docs/api-reference#post-v1sessionsidviewer-token">Viewer token</a>, <a href="/docs/guide-viewer">the live viewer</a>, <a href="/docs/platform-concepts#live-viewer">live viewer</a></td>
+<td><a href="/docs/unlisted-api#post-v1sessionsidviewer-token">Viewer token</a>, <a href="/docs/guide-viewer">the live viewer</a>, <a href="/docs/platform-concepts#live-viewer">live viewer</a></td>
 </tr>
 </tbody></table>
 </div><p>A live viewer link is minted from a session, so watching a browser you drive
@@ -230,19 +133,19 @@ yourself goes with them.</p>
 </thead>
 <tbody><tr>
 <td><code>POST /pdf</code></td>
-<td><a href="/docs/api-reference#rest-shortcuts">REST shortcuts</a>, <a href="/docs/guide-capture#a-pdf">a PDF</a></td>
+<td><a href="/docs/unlisted-api#rest-shortcuts">REST shortcuts</a></td>
 </tr>
 <tr>
 <td><code>POST /content</code>, <code>POST /scrape</code>, <code>POST /function</code>, <code>POST /export</code></td>
-<td><a href="/docs/api-reference#rest-shortcuts">REST shortcuts</a></td>
+<td><a href="/docs/unlisted-api#rest-shortcuts">REST shortcuts</a></td>
 </tr>
 <tr>
 <td><code>POST /smart-scrape</code>, <code>POST /map</code>, <code>POST /crawl</code></td>
-<td><a href="/docs/api-reference#rest-shortcuts">REST shortcuts</a>, <a href="/docs/guide-crawling">crawling a site</a></td>
+<td><a href="/docs/unlisted-api#rest-shortcuts">REST shortcuts</a>, <a href="/docs/guide-crawling">crawling a site</a></td>
 </tr>
 <tr>
 <td><code>POST /download</code></td>
-<td><a href="/docs/api-reference#rest-shortcuts">REST shortcuts</a>, <a href="/docs/recipes#fill-in-a-form-and-grab-the-file-it-generates">recipes</a></td>
+<td><a href="/docs/unlisted-api#rest-shortcuts">REST shortcuts</a>, <a href="/docs/recipes#fill-in-a-form-and-grab-the-file-it-generates">recipes</a></td>
 </tr>
 </tbody></table>
 </div><h2 id="reading-the-web">Reading the web<a class="anchor" href="#reading-the-web" aria-label="Link to this section">#</a></h2>
@@ -255,15 +158,15 @@ yourself goes with them.</p>
 </thead>
 <tbody><tr>
 <td><code>POST /v1/fetch</code></td>
-<td><a href="/docs/api-reference#post-v1fetch"><code>/v1/fetch</code></a></td>
+<td><a href="/docs/unlisted-api#post-v1fetch"><code>/v1/fetch</code></a></td>
 </tr>
 <tr>
 <td><code>POST /v1/search</code></td>
-<td><a href="/docs/api-reference#post-v1search"><code>/v1/search</code></a></td>
+<td><a href="/docs/unlisted-api#post-v1search"><code>/v1/search</code></a></td>
 </tr>
 <tr>
 <td><code>POST /v1/extract</code></td>
-<td><a href="/docs/api-reference#post-v1extract"><code>/v1/extract</code></a>, <a href="/docs/guide-extract">structured extraction</a></td>
+<td><a href="/docs/unlisted-api#post-v1extract"><code>/v1/extract</code></a>, <a href="/docs/guide-extract">structured extraction</a></td>
 </tr>
 <tr>
 <td>MCP tools <code>fetch</code>, <code>search</code>, <code>extract</code></td>
@@ -304,7 +207,7 @@ const browser = await chromium.connectOverCDP(
 const page = await browser.newPage();
 await page.goto('https://example.com');
 await page.screenshot({ path: 'out.png' });
-await browser.close();"><span class="code-lang panel-lang">TypeScript</span><pre class="language-typescript"><code><span class="token keyword">import</span> <span class="token punctuation">{</span> chromium <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'playwright'</span><span class="token punctuation">;</span>
+await browser.close();"><span class="panel-lang">TypeScript</span><pre class="language-typescript"><code><span class="token keyword">import</span> <span class="token punctuation">{</span> chromium <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'playwright'</span><span class="token punctuation">;</span>
 
 <span class="token keyword">const</span> browser <span class="token operator">=</span> <span class="token keyword">await</span> chromium<span class="token punctuation">.</span><span class="token function">connectOverCDP</span><span class="token punctuation">(</span>
   <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">wss://connect.runbrowser.dev?token=</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">RUNBROWSER_API_KEY</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
@@ -322,7 +225,7 @@ with sync_playwright() as p:
     page = browser.new_page()
     page.goto(&quot;https://example.com&quot;)
     page.screenshot(path=&quot;out.png&quot;)
-    browser.close()"><span class="code-lang panel-lang">Python</span><pre class="language-python"><code><span class="token keyword">import</span> os
+    browser.close()"><span class="panel-lang">Python</span><pre class="language-python"><code><span class="token keyword">import</span> os
 <span class="token keyword">from</span> playwright<span class="token punctuation">.</span>sync_api <span class="token keyword">import</span> sync_playwright
 
 <span class="token keyword">with</span> sync_playwright<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">as</span> p<span class="token punctuation">:</span>
@@ -333,17 +236,17 @@ with sync_playwright() as p:
     page<span class="token punctuation">.</span>goto<span class="token punctuation">(</span><span class="token string">"https://example.com"</span><span class="token punctuation">)</span>
     page<span class="token punctuation">.</span>screenshot<span class="token punctuation">(</span>path<span class="token operator">=</span><span class="token string">"out.png"</span><span class="token punctuation">)</span>
     browser<span class="token punctuation">.</span>close<span class="token punctuation">(</span><span class="token punctuation">)</span></code></pre></div></div><p>Puppeteer is the same idea:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">TypeScript</span><button class="copy" type="button" data-code="import puppeteer from 'puppeteer-core';
-
-const browser = await puppeteer.connect({
-  browserWSEndpoint: `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_API_KEY}`,
-});">Copy</button></div><pre class="language-typescript"><code><span class="token keyword">import</span> puppeteer <span class="token keyword">from</span> <span class="token string">'puppeteer-core'</span><span class="token punctuation">;</span>
+<div class="code-block"><pre class="language-typescript"><code><span class="token keyword">import</span> puppeteer <span class="token keyword">from</span> <span class="token string">'puppeteer-core'</span><span class="token punctuation">;</span>
 
 <span class="token keyword">const</span> browser <span class="token operator">=</span> <span class="token keyword">await</span> puppeteer<span class="token punctuation">.</span><span class="token function">connect</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
   browserWSEndpoint<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">wss://connect.runbrowser.dev?token=</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">RUNBROWSER_API_KEY</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></div><p>Selectors, waits and assertions stay as they are. If the connection is
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre><button class="copy" type="button" data-code="import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.connect({
+  browserWSEndpoint: `wss://connect.runbrowser.dev?token=${process.env.RUNBROWSER_API_KEY}`,
+});">Copy</button></div><p>Selectors, waits and assertions stay as they are. If the connection is
 refused, the reason is in the status: see
-<a href="/docs/errors#connecting-a-browser">connecting a browser</a>.</p>
+<a href="/docs/unlisted-errors#connecting-a-browser">connecting a browser</a>.</p>
 <p>A <strong>stable session</strong> is driven the same way, but its connect URL carries the
 session id rather than a credential, so it needs your key appended.
 <a href="/docs/guide-sessions">Sessions</a> explains the two shapes.</p>
@@ -354,26 +257,17 @@ connection closes, unless you asked for a
 <a href="/docs/platform-concepts#stable-sessions">stable session</a>: that keeps the browser parked and
 keeps billing until it is closed or idles out.</p>
 
-    <nav class="pager">
-      <a class="prev" href="/docs/mcp"><span>Previous</span>MCP server</a>
-      <a class="next" href="/docs/platform-concepts"><span>Next</span>Platform concepts</a>
-    </nav>
-    <hr>
-    <p class="foot">
-      Something wrong, missing, or just annoying here?
-      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Unlisted%20endpoints">Tell us</a> —
-      we'd rather fix it than have you work around it.
-    </p>
-    <p class="updated">Last updated 2026-12-21</p>
+    <a class="next-page" href="/docs/unlisted-api">Next: Unlisted API</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Unlisted%20endpoints">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
-    <a class="toc-2" href="#driving-a-browser-over-cdp">Driving a browser over CDP</a>
-    <a class="toc-2" href="#sessions">Sessions</a>
-    <a class="toc-2" href="#rest-shortcuts">REST shortcuts</a>
-    <a class="toc-2" href="#reading-the-web">Reading the web</a>
-    <a class="toc-2" href="#built-on-the-above">Built on the above</a>
-    <a class="toc-2" href="#connecting-over-cdp">Connecting over CDP</a>
+    <a href="#driving-a-browser-over-cdp">Driving a browser over CDP</a>
+    <a href="#sessions">Sessions</a>
+    <a href="#rest-shortcuts">REST shortcuts</a>
+    <a href="#reading-the-web">Reading the web</a>
+    <a href="#built-on-the-above">Built on the above</a>
+    <a href="#connecting-over-cdp">Connecting over CDP</a>
   </aside>
 </div>
 <script src="/assets/docs.js" defer></script>

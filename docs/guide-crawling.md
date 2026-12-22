@@ -84,6 +84,6 @@ A typical pipeline: `/map` to find the pages, then `/v1/extract` on each to get
 structured data, or `/crawl` when the link graph matters more than the sitemap.
 
 See also: [Structured extraction](guide-extract.md) to type the results, and
-the reference for [`/smart-scrape`](api-reference.md#post-smart-scrape-json),
-[`/map`](api-reference.md#post-map-json) and
-[`/crawl`](api-reference.md#post-crawl-json).
+the reference for [`/smart-scrape`](unlisted-api.md#post-smart-scrape-json),
+[`/map`](unlisted-api.md#post-map-json) and
+[`/crawl`](unlisted-api.md#post-crawl-json).

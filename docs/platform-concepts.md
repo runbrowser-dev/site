@@ -48,7 +48,7 @@ now. A session that runs past your monthly allowance is stopped during the
 session rather than after you disconnect.
 
 Checks have their own allowances, which are what the plans are priced by: see
-[plans and the month](concepts.md#plans-and-the-month).
+[plans and the month](plans.md).
 
 [Autopilot](guide-autopilot.md) runs are counted monthly rather than daily.
 A run is a considered thing you do a few of, not a chat you hold, and a daily
@@ -195,7 +195,7 @@ Ask for it at session create:
 
 or `?record=true` on a direct connect URL. The whole session is captured as
 frames and kept for the retention window, and
-[`GET /v1/sessions/{id}/recording`](api-reference.md#get-v1sessionsidrecording)
+[`GET /v1/sessions/{id}/recording`](unlisted-api.md#get-v1sessionsidrecording)
 hands back a replay once the session has ended.
 
 A very long session hits a capture size cap before it hits the end. When that
@@ -234,4 +234,4 @@ do — is in [Device profiles](guide-device-profile.md). If a target still
 blocks you, more JavaScript won't help: the site has to allowlist our egress
 IP. A check that meets a bot wall names it in its failure.
 
-Where browsers run is in [Concepts](concepts.md#regions).
+Where browsers run is in [Concepts](concepts.md#where-it-runs).

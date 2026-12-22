@@ -109,6 +109,6 @@ const { data } = await res.json()
 - A page behind a bot wall is reported as blocked, not summarised as if the
   wall were the content.
 
-See also: [`/v1/fetch`](api-reference.md#post-v1fetch) when you want the page
+See also: [`/v1/fetch`](unlisted-api.md#post-v1fetch) when you want the page
 text without a model, and [crawling](guide-crawling.md) to extract across a
 whole site.

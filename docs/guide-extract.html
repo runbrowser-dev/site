@@ -8,164 +8,65 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="docs-header">
-  <a class="logo" href="/">
-    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
-    <span>runbrowser <span class="logo-docs">docs</span></span>
-  </a>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
   </button>
-  <a class="back" href="/">runbrowser.dev &rarr;</a>
+  <a class="home" href="/">runbrowser.dev</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
-    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
   </div>
 </div>
 
 <div class="layout">
-  <nav class="sidebar">
-    <span class="nav-title">Get started</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
-        <a class="nav-link " href="/docs/concepts">Concepts</a>
-    </div>
-
-    <span class="nav-title nav-title-spaced">Guides</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-checks">Checks</a>
-        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
-        <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
-        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">API reference</summary>
-      <div class="nav-api">
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
-            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
-            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
-            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
-            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
-            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
-            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
-            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
-          
-        </div>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">Integrations</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/mcp">MCP server</a>
-    </div>
-
-    <details class="nav-group" open>
-      <summary class="nav-title nav-title-spaced">Unlisted</summary>
-      <div class="nav-links">
-        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
-        <a class="nav-link " href="/docs/platform-concepts">Platform concepts</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link active" href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">More</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/errors">Errors</a>
-        <a class="nav-link" href="/#pricing">Pricing</a>
-        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+      <span class="nav-title">Self-hosting</span>
+      <a class="nav-link" href="/docs/unlisted">Unlisted endpoints</a>
+      <a class="nav-link" href="/docs/unlisted-api">Unlisted API</a>
+      <a class="nav-link" href="/docs/unlisted-errors">Unlisted errors</a>
+      <a class="nav-link" href="/docs/platform-concepts">Platform concepts</a>
+      <a class="nav-link" href="/docs/guide-sessions">Sessions</a>
+      <a class="nav-link" href="/docs/guide-viewer">The live viewer</a>
+      <a class="nav-link active" aria-current="page" href="/docs/guide-extract">Structured extraction</a>
+      <a class="nav-link" href="/docs/guide-crawling">Crawling a site</a>
+      <a class="nav-link" href="/docs/recipes">Recipes</a>
+      <a class="nav-link" href="/docs/guide-sdk">SDKs</a>
+      <a class="nav-link" href="/docs/guide-integrations">LangChain and n8n</a>
     </div>
   </nav>
   <main class="prose">
-    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Structured extraction</span></div>
 <h1 id="structured-extraction">Structured extraction</h1>
-<blockquote>
-<p><strong>Unlisted.</strong> <code>/v1/extract</code> answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>Give <code>/v1/extract</code> a URL and a JSON Schema; get back JSON that matches the
+<div class="note"><p><strong>Unlisted.</strong> <code>/v1/extract</code> answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</div><p>Give <code>/v1/extract</code> a URL and a JSON Schema; get back JSON that matches the
 schema. It renders the page in a real browser first, so it works on JavaScript
 sites, then asks a model to fill your shape and validates the result before
 returning it. When the model&#39;s output doesn&#39;t match, it retries with the
@@ -205,7 +106,7 @@ malformed data you have to defend against downstream.</p>
       },
       &quot;required&quot;: [&quot;title&quot;, &quot;priceUsd&quot;, &quot;inStock&quot;]
     }
-  }'"><span class="code-lang panel-lang">cURL</span><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/extract <span class="token punctuation">\</span>
+  }'"><span class="panel-lang">cURL</span><pre class="language-bash wrap"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/extract <span class="token punctuation">\</span>
   <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-H</span> <span class="token string">"Content-Type: application/json"</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-d</span> <span class="token string">'{
@@ -241,7 +142,7 @@ malformed data you have to defend against downstream.</p>
   }),
 })
 const { data } = await res.json()
-// data.priceUsd is a number, not a string you have to clean."><span class="code-lang panel-lang">TypeScript</span><pre class="language-typescript"><code><span class="token keyword">const</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">'https://api.runbrowser.dev/v1/extract'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+// data.priceUsd is a number, not a string you have to clean."><span class="panel-lang">TypeScript</span><pre class="language-typescript"><code><span class="token keyword">const</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">'https://api.runbrowser.dev/v1/extract'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
   method<span class="token operator">:</span> <span class="token string">'POST'</span><span class="token punctuation">,</span>
   headers<span class="token operator">:</span> <span class="token punctuation">{</span>
     Authorization<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bearer </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">RUNBROWSER_API_KEY</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
@@ -263,16 +164,7 @@ const { data } = await res.json()
 <span class="token punctuation">}</span><span class="token punctuation">)</span>
 <span class="token keyword">const</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
 <span class="token comment">// data.priceUsd is a number, not a string you have to clean.</span></code></pre></div></div><p><strong>Response</strong></p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;data&quot;: {
-    &quot;title&quot;: &quot;Merino Runner&quot;,
-    &quot;priceUsd&quot;: 129,
-    &quot;inStock&quot;: true,
-    &quot;sizes&quot;: [&quot;S&quot;, &quot;M&quot;, &quot;L&quot;, &quot;XL&quot;]
-  },
-  &quot;usage&quot;: { &quot;promptTokens&quot;: 4210, &quot;completionTokens&quot;: 96 },
-  &quot;trace&quot;: { &quot;screenshotUrl&quot;: null }
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
   <span class="token property">"data"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
     <span class="token property">"title"</span><span class="token operator">:</span> <span class="token string">"Merino Runner"</span><span class="token punctuation">,</span>
     <span class="token property">"priceUsd"</span><span class="token operator">:</span> <span class="token number">129</span><span class="token punctuation">,</span>
@@ -281,7 +173,16 @@ const { data } = await res.json()
   <span class="token punctuation">}</span><span class="token punctuation">,</span>
   <span class="token property">"usage"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"promptTokens"</span><span class="token operator">:</span> <span class="token number">4210</span><span class="token punctuation">,</span> <span class="token property">"completionTokens"</span><span class="token operator">:</span> <span class="token number">96</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
   <span class="token property">"trace"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"screenshotUrl"</span><span class="token operator">:</span> <span class="token null keyword">null</span> <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre></div><h2 id="steering-it">Steering it<a class="anchor" href="#steering-it" aria-label="Link to this section">#</a></h2>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;data&quot;: {
+    &quot;title&quot;: &quot;Merino Runner&quot;,
+    &quot;priceUsd&quot;: 129,
+    &quot;inStock&quot;: true,
+    &quot;sizes&quot;: [&quot;S&quot;, &quot;M&quot;, &quot;L&quot;, &quot;XL&quot;]
+  },
+  &quot;usage&quot;: { &quot;promptTokens&quot;: 4210, &quot;completionTokens&quot;: 96 },
+  &quot;trace&quot;: { &quot;screenshotUrl&quot;: null }
+}">Copy</button></div><h2 id="steering-it">Steering it<a class="anchor" href="#steering-it" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong><code>instructions</code></strong> — a sentence of natural-language guidance, for when the
 schema alone is ambiguous. <em>&quot;Only in-stock items.&quot;</em> <em>&quot;Prices in USD, convert
@@ -294,21 +195,21 @@ makes small models markedly more accurate.</li>
 <li><strong><code>waitForSelector</code></strong> — hold until an element appears before extracting, for
 pages that render their content late.</li>
 </ul>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;url&quot;: &quot;https://example.com/search?q=boots&quot;,
-  &quot;instructions&quot;: &quot;Only the sponsored results.&quot;,
-  &quot;contentFormat&quot;: &quot;markdown-full&quot;,
-  &quot;waitForSelector&quot;: &quot;.results&quot;,
-  &quot;schema&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
-    &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; }, &quot;url&quot;: { &quot;type&quot;: &quot;string&quot; } } } }
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
   <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"https://example.com/search?q=boots"</span><span class="token punctuation">,</span>
   <span class="token property">"instructions"</span><span class="token operator">:</span> <span class="token string">"Only the sponsored results."</span><span class="token punctuation">,</span>
   <span class="token property">"contentFormat"</span><span class="token operator">:</span> <span class="token string">"markdown-full"</span><span class="token punctuation">,</span>
   <span class="token property">"waitForSelector"</span><span class="token operator">:</span> <span class="token string">".results"</span><span class="token punctuation">,</span>
   <span class="token property">"schema"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"array"</span><span class="token punctuation">,</span> <span class="token property">"items"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"object"</span><span class="token punctuation">,</span> <span class="token property">"properties"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
     <span class="token property">"name"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"string"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"string"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre></div><h2 id="billing-failure">Billing &amp; failure<a class="anchor" href="#billing-failure" aria-label="Link to this section">#</a></h2>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;url&quot;: &quot;https://example.com/search?q=boots&quot;,
+  &quot;instructions&quot;: &quot;Only the sponsored results.&quot;,
+  &quot;contentFormat&quot;: &quot;markdown-full&quot;,
+  &quot;waitForSelector&quot;: &quot;.results&quot;,
+  &quot;schema&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
+    &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; }, &quot;url&quot;: { &quot;type&quot;: &quot;string&quot; } } } }
+}">Copy</button></div><h2 id="billing-failure">Billing &amp; failure<a class="anchor" href="#billing-failure" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Counts against a separate monthly <strong>extract</strong> allowance, because each call
 spends both browser-time and model tokens. The <code>usage</code> block reports the exact
@@ -318,27 +219,18 @@ token counts.</li>
 <li>A page behind a bot wall is reported as blocked, not summarised as if the
 wall were the content.</li>
 </ul>
-<p>See also: <a href="/docs/api-reference#post-v1fetch"><code>/v1/fetch</code></a> when you want the page
+<p>See also: <a href="/docs/unlisted-api#post-v1fetch"><code>/v1/fetch</code></a> when you want the page
 text without a model, and <a href="/docs/guide-crawling">crawling</a> to extract across a
 whole site.</p>
 
-    <nav class="pager">
-      <a class="prev" href="/docs/guide-viewer"><span>Previous</span>The live viewer</a>
-      <a class="next" href="/docs/guide-crawling"><span>Next</span>Crawling a site</a>
-    </nav>
-    <hr>
-    <p class="foot">
-      Something wrong, missing, or just annoying here?
-      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Structured%20extraction">Tell us</a> —
-      we'd rather fix it than have you work around it.
-    </p>
-    <p class="updated">Last updated 2026-12-21</p>
+    <a class="next-page" href="/docs/guide-crawling">Next: Crawling a site</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Structured%20extraction">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
-    <a class="toc-2" href="#a-worked-example">A worked example</a>
-    <a class="toc-2" href="#steering-it">Steering it</a>
-    <a class="toc-2" href="#billing-failure">Billing &amp; failure</a>
+    <a href="#a-worked-example">A worked example</a>
+    <a href="#steering-it">Steering it</a>
+    <a href="#billing-failure">Billing &amp; failure</a>
   </aside>
 </div>
 <script src="/assets/docs.js" defer></script>

@@ -4,325 +4,129 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Checks — runbrowser docs</title>
-<meta name="description" content="Describe something a browser should be able to do, and how you would know it worked. We work out the steps once, then repeat them on a schedule and tell yo">
+<meta name="description" content="One sentence and a schedule. You hear from it when something breaks.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="docs-header">
-  <a class="logo" href="/">
-    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
-    <span>runbrowser <span class="logo-docs">docs</span></span>
-  </a>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
   </button>
-  <a class="back" href="/">runbrowser.dev &rarr;</a>
+  <a class="home" href="/">runbrowser.dev</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
-    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
   </div>
 </div>
 
 <div class="layout">
-  <nav class="sidebar">
-    <span class="nav-title">Get started</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
-        <a class="nav-link " href="/docs/concepts">Concepts</a>
-    </div>
-
-    <span class="nav-title nav-title-spaced">Guides</span>
-    <div class="nav-links">
-        <a class="nav-link active" href="/docs/guide-checks">Checks</a>
-        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
-        <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
-        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">API reference</summary>
-      <div class="nav-api">
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
-            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
-            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
-            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
-            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
-            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
-            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
-            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
-          
-        </div>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">Integrations</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/mcp">MCP server</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">Unlisted</summary>
-      <div class="nav-links">
-        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
-        <a class="nav-link " href="/docs/platform-concepts">Platform concepts</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">More</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/errors">Errors</a>
-        <a class="nav-link" href="/#pricing">Pricing</a>
-        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link active" aria-current="page" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
     </div>
   </nav>
   <main class="prose">
-    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Checks</span></div>
 <h1 id="checks">Checks</h1>
-<p>Describe something a browser should be able to do, and how you would know it
-worked. We work out the steps once, then repeat them on a schedule and tell
-you when the answer changes.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://api.runbrowser.dev/v1/checks \
-  -H &quot;Authorization: Bearer ab_…&quot; -H 'Content-Type: application/json' \
-  -d '{
-        &quot;name&quot;: &quot;Checkout still reaches payment&quot;,
-        &quot;task&quot;: &quot;Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page offers a card payment option and shows a total.&quot;,
-        &quot;intervalMinutes&quot;: 60
-      }'">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/checks <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer ab_…"</span> <span class="token parameter variable">-H</span> <span class="token string">'Content-Type: application/json'</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-d</span> <span class="token string">'{
-        "name": "Checkout still reaches payment",
-        "task": "Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page offers a card payment option and shows a total.",
-        "intervalMinutes": 60
-      }'</span></code></pre></div><p>That is the whole setup. No selectors, no script, no runner to host.</p>
-<h2 id="why-it-is-cheap-enough-to-run-hourly">Why it is cheap enough to run hourly<a class="anchor" href="#why-it-is-cheap-enough-to-run-hourly" aria-label="Link to this section">#</a></h2>
-<p>The expensive part of automating a website is <em>discovering</em> the steps. A
-language model is very good at that and far too expensive to keep in the loop
-afterwards.</p>
-<p>So it only runs once. The first execution of a check works the journey out and
-stores it: the actual selectors that worked, and the assertions it established
-along the way. Every run after that replays them with no model involved. That
-is why check runs are measured in tens of thousands per month while autopilot
-runs are measured in tens — a replay costs a few seconds of browser, not
-tokens.</p>
+<p>One sentence and a schedule. You hear from it when something breaks.</p>
+<h2 id="writing-a-good-task">Writing a good task<a class="anchor" href="#writing-a-good-task" aria-label="Link to this section">#</a></h2>
+<p>Say what to do, then what must be true:</p>
+<blockquote><p><span>Go to status.example.com and confirm every service shows &quot;Operational&quot;.</span></p>
+</blockquote><blockquote><p><span>Open the order at shop.example.com/orders/7, click Delete, cancel the confirmation, and confirm the order still shows &quot;Paid&quot;.</span></p>
+</blockquote><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Too weak</th>
+<th>Better</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Open the basket page</td>
+<td>Open the basket and confirm the total is €98.44</td>
+</tr>
+<tr>
+<td>Click the third button in the header</td>
+<td>Open the sign-up page and confirm it asks for an email</td>
+</tr>
+</tbody></table>
+</div><ul>
+<li><strong>Say the value if you know it.</strong> &quot;Confirm the Pro plan costs €99&quot; fails on the
+first run if the page says €89. Without a value, the check holds the page to
+what it says today.</li>
+<li><strong>Dialogs are answered OK</strong>, unless your task says to cancel.</li>
+<li><strong>If a page should answer with an error, say so:</strong> &quot;and confirm it answers 404&quot;.</li>
+<li><strong>To change the task, make a new check.</strong></li>
+</ul>
 <h2 id="what-can-happen">What can happen<a class="anchor" href="#what-can-happen" aria-label="Link to this section">#</a></h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Status</th>
-<th>What happened</th>
-<th>What we do</th>
+<th>Result</th>
+<th>What it means</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>passed</code></td>
-<td>Every step ran, every assertion held</td>
+<td><code class="is-passed">passed</code></td>
+<td>Every step worked and everything still holds</td>
 <td>Nothing</td>
 </tr>
 <tr>
-<td><code>failed</code></td>
-<td>Every step ran, and an assertion no longer holds. Or the site <a href="#an-error-page-is-a-failure">answered with an error</a>, or <a href="#when-the-sign-in-has-expired">no longer took the saved sign-in</a></td>
-<td><strong>Tell you.</strong> The check is left exactly as it is</td>
+<td><code class="is-failed">failed</code></td>
+<td>The page says something else, or answered with an error</td>
+<td>Fix your site</td>
 </tr>
 <tr>
-<td><code>healed</code></td>
-<td>A step could not be carried out, and we found another way through</td>
-<td><strong>Ask you: real bug, or fine?</strong> Not a pass until you answer</td>
+<td><code class="is-asked">healed</code></td>
+<td>A step stopped working, and we found another way</td>
+<td><a href="#real-bug-or-fine">Answer the question</a></td>
 </tr>
 <tr>
-<td><code>drifted</code></td>
-<td>A step could not be carried out, and we found no other way</td>
-<td><strong>Tell you.</strong> The check keeps its steps</td>
+<td><code class="is-failed">drifted</code></td>
+<td>A step stopped working, and we found no other way</td>
+<td>Look at the page. If the task no longer fits it, make a new check</td>
+</tr>
+<tr>
+<td><code class="name">error</code></td>
+<td>The check could not run. The message says why</td>
+<td>Follow the message</td>
 </tr>
 </tbody></table>
-</div><p><strong>Nothing on this list lets a check quietly accept a broken page.</strong> A check that
-re-derived itself on every failure would be worse than useless: it would adapt
-around the regression it exists to catch, go green, and report that your site
-is fine — and you would believe it, because it is a check.</p>
-<p>So the two failures are treated as the different things they are. A step that
-cannot be carried out means the markup moved under us; your site may well be
-fine, so we work the journey out again and ask you about it. An
-assertion that no longer holds means every step ran, the page rendered, and it
-now says something else. That <em>is</em> the finding. Healing there would teach the
-check to accept the new value, which is the one thing it must never do.</p>
-<p>A check that fails, drifts or errors three times running pauses itself: it comes
-off its schedule, so a check pointed at a site that has genuinely gone away
-stops spending your allowance on it. A <a href="/docs/errors">safety limit of ours</a> is not
-counted as one of the three. Resume it and the counter resets. A run
-that passes resumes it too. <a href="#a-check-that-paused-itself-still-counts">It still counts in its suite</a>.</p>
-<h2 id="a-slow-page-is-not-a-broken-one">A slow page is not a broken one<a class="anchor" href="#a-slow-page-is-not-a-broken-one" aria-label="Link to this section">#</a></h2>
-<p>A button that has not appeared yet looks like a button that was removed, and a
-total that says &quot;Loading…&quot; looks like a wrong total. So nothing is judged on
-the first look:</p>
-<ul>
-<li><strong>A step waits for its element</strong> to appear, be enabled, and have nothing on
-top of it, such as a loading overlay.</li>
-<li><strong>Then it waits for what it set off</strong>: the next page, or the answer to a
-request. In a wizard whose steps share one &quot;Next&quot; button, the second press
-comes after the first has been saved.</li>
-<li><strong>A value is read again until it is right.</strong> If it never is, you are told what
-the page said at the end, not what it said while loading.</li>
-</ul>
-<p>Each of those gets 10 seconds, and a page that is still opening gets 45. A quick
-page costs nothing extra. A broken one is reported about 10 seconds later than
-it would have been.</p>
-<p>So a page that takes 12 seconds to show its total <strong>fails</strong>, and that is
-deliberate: past some point slow is the finding. If you run the platform
-yourself, <code>CHECKS_WAIT_SECONDS</code> moves that point (see the operator guide,
-<code>docs/deploy.md</code>).</p>
-<h2 id="an-error-page-is-a-failure">An error page is a failure<a class="anchor" href="#an-error-page-is-a-failure" aria-label="Link to this section">#</a></h2>
-<p>A site&#39;s 404 page usually has the same name, menu and footer as every other page
-on it, so a check that only read the page could go on passing while the product
-it was about had gone. So after every step the check also looks at what the
-server answered. A status of 400 or above fails the run, whatever the page says:</p>
-<blockquote>
-<p>step 2 (click #lamp): the server answered HTTP 404 Not Found</p>
-</blockquote>
-<p>So does a server that does not answer. Neither is ever treated as a redesign:
-there is no other way through a page that is not being served, so nothing is
-worked out again and nobody is asked about it.</p>
-<ul>
-<li><strong>403, 429 and 503 get ten seconds to clear</strong>, because some sites answer with
-them while they look a visitor over, and then let them in. Every other error is
-reported at once.</li>
-<li><strong>A bot wall still there after the wait is named</strong>, and the run fails with
-<em>&quot;a bot wall (Cloudflare) blocked the check: allowlist our egress IP
-203.0.113.7&quot;</em>, with our real address. We don&#39;t solve walls or route around
-them, so the way past is for the site to let us in: see
-<a href="#letting-our-browsers-in">letting our browsers in</a>.</li>
-<li><strong>It is the page that counts</strong>, not what the page loads. A missing image or a
-failed request from a script does not fail a check by itself.</li>
-<li><strong>The first run is held to the same rule.</strong> If the address in the task answers
-with an error, the check fails and says so, and nothing is learned from that
-page.</li>
-</ul>
-<p><strong>If a page is meant to answer with an error, say so in the task</strong>, with the
-number: <em>&quot;Open shop.example.com/nothing-here and confirm it answers 404 and shows
-a search box.&quot;</em> The same goes for an app whose host serves its inner pages with a
-404. Only the status you name is accepted, and the number does not count as part
-of an address or a price.</p>
-<h2 id="letting-our-browsers-in">Letting our browsers in<a class="anchor" href="#letting-our-browsers-in" aria-label="Link to this section">#</a></h2>
-<p>Every page a check opens is asked for from one IPv4 address, the same for every
-check and every customer. If a bot wall, or the firewall in front of a QA
-environment, stops a check, allowlist that address there.</p>
-<p>You don&#39;t have to look it up when it matters: a check stopped by a wall names it
-in the failure. It is also under <strong>Settings → Endpoints</strong> in the portal, and at
-an address anyone can fetch without a key, for a pipeline that writes firewall
-rules:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl https://api.runbrowser.dev/egress
-# {&quot;ip&quot;:&quot;203.0.113.7&quot;}">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> https://api.runbrowser.dev/egress
-<span class="token comment"># {"ip":"203.0.113.7"}</span></code></pre></div><ul>
-<li><strong>It is IPv4 only.</strong> Our browsers have no IPv6, so a rule for IPv4 covers them.</li>
-<li><strong>It is shared.</strong> Every customer&#39;s checks come from it, so letting it in lets
-in any check pointed at your site, not only yours. Allowlist it on the hosts
-your checks open rather than everywhere.</li>
-<li><strong>Allowlisting reaches a site on the internet.</strong> A QA environment that only
-answers inside your own network is out of reach whatever you allowlist. For
-that, run <a href="/docs/guide-tunnel">the tunnel</a> on a machine inside it.</li>
-</ul>
-<h2 id="sites-only-your-network-reaches">Sites only your network reaches<a class="anchor" href="#sites-only-your-network-reaches" aria-label="Link to this section">#</a></h2>
-<p>A QA environment inside your network, a staging host behind a VPN, the app a CI
-job has just started: run <a href="/docs/guide-tunnel"><code>runbrowser-tunnel</code></a> on a machine
-that can open it, and name that tunnel on the check (<strong>Opens the site from</strong> in
-the portal, <code>&quot;tunnel&quot;</code> in the API). Every page of the check then opens from
-there, and the steps are the same whichever way it opens the site.</p>
-<p>Tunnels are on the Business plan. Below it, naming one is a <code>403 not_in_plan</code>.</p>
+</div><p>After three bad runs in a row a check <strong>pauses itself</strong>. A run that passes brings
+it back, and so does <strong>Resume</strong>. Suites still run it, so your build stays red
+until the site is fixed. A check that <em>you</em> pause is left out of suites.</p>
 <h2 id="real-bug-or-fine">Real bug, or fine?<a class="anchor" href="#real-bug-or-fine" aria-label="Link to this section">#</a></h2>
-<p>When a step stops working, the cause is either a redesign or a bug. A checkout
-button that moved into a menu and a checkout button that vanished while some
-other route still works look the same to software: one step failed, and there is
-a way round it. Only you know which was meant.</p>
-<p>So a heal is a question. You get a link to a page showing:</p>
+<p>When a step stops working but there is another way through, only you know
+whether the change was meant. So we ask, and show you:</p>
 <ul>
-<li>the page <strong>before</strong>, while the check still worked, and <strong>after</strong>, where it
-stopped;</li>
-<li>the old steps beside the new ones;</li>
-<li>anything the check would <strong>stop looking for</strong> if you say yes. A new route that
-works because it no longer checks the thing that broke is the easiest way to
-approve a bug by accident.</li>
+<li>the page before and after</li>
+<li>the old steps beside the new ones</li>
+<li>anything the check would stop looking at</li>
 </ul>
 <div class="table-wrap"><table>
 <thead>
@@ -333,517 +137,82 @@ approve a bug by accident.</li>
 </thead>
 <tbody><tr>
 <td><strong>It&#39;s fine</strong></td>
-<td>The new steps become the check&#39;s steps, and the next run passes</td>
+<td>The check uses the new steps from now on</td>
 </tr>
 <tr>
 <td><strong>It&#39;s a real bug</strong></td>
-<td>The check fails, and keeps failing, until the original steps work again. We do not look for a way round it</td>
+<td>The check fails until the old steps work again</td>
 </tr>
 <tr>
-<td><em>No answer yet</em></td>
-<td>Every run re-checks the page with the new steps and reports <code>healed</code>. No language model is involved, so waiting costs nothing extra</td>
+<td>No answer yet</td>
+<td>Every run says <code>healed</code>, at no extra cost</td>
 </tr>
 </tbody></table>
-</div><p>Until you say it is fine, the check&#39;s own steps do not change. If the page goes
-back to how it was, the question withdraws itself. If a confirmed bug gets fixed
-in a way that looks different from the original, press <strong>It&#39;s fixed, but looks
-different now</strong> and the next run works the journey out afresh and asks again.</p>
-<p>Answering takes a signed-in person. There is no API for it on purpose: a
-pipeline that could approve its own heals would be one that heals silently.</p>
-<p><strong>Making a pull request wait for the answer is on Team and up.</strong> There, a
-healed check fails its suite until somebody says it is fine. On Free and
-Starter a heal counts as passed, since getting through a changed page is what
-self-healing is for, and the question is still asked: the GitHub Action
-reports it as a warning with the link instead of failing the build.</p>
-<p><strong>About the pictures.</strong> A passing check is photographed once a day, so there is
-a &quot;before&quot; to show, and pictures are deleted after the same number of days as
-every other artifact. If you run the platform yourself, pictures need artifact
-storage (<code>EXTRACT_ARTIFACTS_RETENTION_DAYS</code>, in the operator guide); without it
-you are still asked, with the steps but no pictures.</p>
-<h2 id="writing-a-good-task">Writing a good task<a class="anchor" href="#writing-a-good-task" aria-label="Link to this section">#</a></h2>
-<p>The task is doing two jobs: it says what to do, and it says what &quot;worked&quot;
-means. It is also what a heal re-derives <em>from</em> — so write the intent, not the
-steps.</p>
-<p><strong>Good:</strong></p>
-<blockquote>
-<p>Go to status.example.com and confirm every service shows &quot;Operational&quot;.</p>
-</blockquote>
-<blockquote>
-<p>Open app.example.com/billing and confirm the plan shows &quot;Pro&quot; and a next
-invoice date.</p>
-</blockquote>
-<p>(That one <a href="#logging-in">starts signed in</a>, so its task begins where a signed-in
-person would.)</p>
-<p><strong>Bad:</strong></p>
-<blockquote>
-<p>Click the third button in the header.</p>
-</blockquote>
-<p>The second one describes <em>our</em> implementation rather than your intent, so when
-the header changes there is nothing left to re-derive from.</p>
-<p>Name the thing that must be true. &quot;Confirm the total is €98.44&quot; gives the check
-something to assert; &quot;check the basket page&quot; does not, and a check with no
-assertions can only ever detect a page that fails to load.</p>
-<p><strong>Dialogs</strong> the site opens (an alert, a confirm box, a prompt) are answered
-OK, as a person who clicked meant it. To answer one with Cancel, say so in the
-task:</p>
-<blockquote>
-<p>Open the order at shop.example.com/orders/7, click Delete, cancel the
-confirmation, and confirm the order still shows &quot;Paid&quot;.</p>
-</blockquote>
-<p>The step that sets off that confirmation then answers Cancel on every run, and
-the check&#39;s page shows it as &quot;answers Cancel&quot;.</p>
-<p><strong>Addresses</strong> can be written with or without <code>https://</code>, and with a port:
-<code>qa.example.com:4599/checkout</code> is opened as it reads. Without a scheme, a
-public name gets <code>https://</code>, and <code>localhost</code>, an IP address or a private name
-(<code>.internal</code>, <code>.local</code>, <code>.test</code>, <code>.lan</code>, <code>.corp</code>) gets <code>http://</code>. Write the
-scheme when that guess is wrong for your site. A private name is only
-reachable through <a href="/docs/guide-tunnel">a tunnel</a> running where it resolves.</p>
-<h2 id="what-it-ends-up-watching">What it ends up watching<a class="anchor" href="#what-it-ends-up-watching" aria-label="Link to this section">#</a></h2>
-<p>You do not have to state an expected value. The first run reads the page, and
-whatever it finds and can <strong>verify against the page</strong> becomes what the check
-watches from then on.</p>
-<p>So a task like <em>&quot;open the status page and confirm every service reads
-Operational&quot;</em> pins the words that were actually there — <code>All Systems Operational</code> — and every run after that re-checks them. Ask for a price and it
-pins the price. This is a regression check: the question is not &quot;is this value
-correct&quot; but &quot;does the page still say what it said when this passed&quot;.</p>
-<p><strong>If you do state one, the site has to agree from the start.</strong> <em>&quot;Confirm the Pro
-plan costs €99&quot;</em> on a page that says €89 is not learned as €89. The first run
-fails and says what the page shows, and nothing is kept until a run finds the
-two agree. The comparison is by meaning, so <em>&quot;99 euros&quot;</em> and <code>€99</code> are the same.
-It happens when steps are worked out, not on every run.</p>
-<p>A few consequences worth knowing.</p>
-<p><strong>It watches the element, not the words.</strong> A value is tied to the element it
-was read from — the status beside the row labelled <em>Claude Code</em>, say — and
-every run finds that element again in the page&#39;s accessibility structure and
-reads what it says now. A failure tells you exactly that: <em>span &quot;Claude Code&quot;
-now reads &quot;Major Outage&quot; instead of &quot;Operational&quot;</em>.</p>
-<p>This matters more than it sounds. A check that merely searched the page for
-&quot;Operational&quot; would be satisfied by any <em>other</em> service being operational, and
-would pass straight through the outage it was set up to catch. Reading the
-element cannot be fooled that way: the same word appearing eighteen times
-elsewhere on the page changes nothing about what this element says. <strong>Check</strong> →
-<strong>What it watches</strong> shows the element each value is tied to. Where a page&#39;s
-structure offers no usable element, the check falls back to watching the words
-in place, and says so.</p>
-<p><strong>Nothing is kept unless it can fail.</strong> Before a value is pinned, the page is
-rewritten with that value removed and the assertion is run against it. If it
-still holds, it is satisfied by a page where the fact is <em>false</em> — so it is not
-an assertion at all, and it is thrown away rather than shipped as a check that
-reports green forever.</p>
-<p><strong>And nothing is kept unless it holds.</strong> The first run learns the steps and
-then immediately repeats them. Values that read differently seconds apart — an
-uptime figure, an incident banner, a relative time — are dropped, and the check
-tells you which. If nothing survives, it is an error rather than a check.</p>
-<p>Between them: a check that exists can fail, and a check that exists passes on a
-page nobody changed. Neither costs a language model; both cost seconds.</p>
-<p><strong>A run that verifies nothing is an error, not a pass.</strong> If the steps work but
-nothing it reported could be found on any page it read, the check is reported
-as an <strong>error</strong> rather than sitting green for ever while proving only that a
-page loads. That usually means a task that says what to <em>do</em> without naming
-anything to look for:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody><tr>
-<td>✗</td>
-<td>&quot;Open the basket page&quot;</td>
-</tr>
-<tr>
-<td>✓</td>
-<td>&quot;Open the basket and confirm the total is €98.44&quot;</td>
-</tr>
-</tbody></table>
-</div><h2 id="logging-in">Logging in<a class="anchor" href="#logging-in" aria-label="Link to this section">#</a></h2>
-<p>Most of what is worth checking on a QA environment is behind a login, and a
-check&#39;s browser starts with no cookies. So one check signs in and saves the
-sign-in, and the others start from it. Checks that start signed in are on
-Starter and up.</p>
-<p>In the portal, name one under <strong>Checks → Saved sign-ins</strong>, then pick it on the
-new-check form: &quot;signs in and saves to qa-admin&quot; for the check that signs in,
-&quot;starts signed in as qa-admin&quot; for the rest. The panel shows whether anything
-is saved in it yet and when, and which check signs in to it.</p>
-<p>With the API, first make a <a href="/docs/api-reference#browser-contexts">browser context</a> to keep it in:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://api.runbrowser.dev/v1/contexts \
-  -H &quot;Authorization: Bearer ab_…&quot; -H 'Content-Type: application/json' \
-  -d '{&quot;name&quot;: &quot;qa-admin&quot;}'">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/contexts <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer ab_…"</span> <span class="token parameter variable">-H</span> <span class="token string">'Content-Type: application/json'</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-d</span> <span class="token string">'{"name": "qa-admin"}'</span></code></pre></div><p>Then the check that signs in, with <code>savesContext</code>:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;name&quot;: &quot;QA admin can sign in&quot;,
-  &quot;task&quot;: &quot;Go to qa.shop.example/login, sign in as qa-admin@shop.example with password …, and confirm the dashboard greets QA Admin.&quot;,
-  &quot;contextId&quot;: &quot;…&quot;,
-  &quot;savesContext&quot;: true,
-  &quot;intervalMinutes&quot;: 60
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"QA admin can sign in"</span><span class="token punctuation">,</span>
-  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to qa.shop.example/login, sign in as qa-admin@shop.example with password …, and confirm the dashboard greets QA Admin."</span><span class="token punctuation">,</span>
-  <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span>
-  <span class="token property">"savesContext"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
-  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span>
-<span class="token punctuation">}</span></code></pre></div><p>And every check that needs the sign-in, with the same <code>contextId</code> and nothing
-else. Its task starts where a signed-in person would:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;name&quot;: &quot;Invoice shows its total&quot;,
-  &quot;task&quot;: &quot;Open qa.shop.example/invoices/42 and confirm it shows a total.&quot;,
-  &quot;contextId&quot;: &quot;…&quot;
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Invoice shows its total"</span><span class="token punctuation">,</span>
-  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Open qa.shop.example/invoices/42 and confirm it shows a total."</span><span class="token punctuation">,</span>
-  <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span>
-<span class="token punctuation">}</span></code></pre></div><p><strong>The check that signs in starts signed out, every time.</strong> When a run passes,
-the cookies its browser ended with replace the saved ones. A run that does not
-pass, because the password changed, the sign-in page moved or the site is down,
-leaves the saved sign-in as it was and fails like any other check. A broken
-sign-in never replaces one that still works.</p>
-<p><strong>Every other check starts with those cookies</strong>: the run that works its steps
-out, every replay, and every re-derivation after the page changes.</p>
-<p>Because the sign-in is a check, it renews itself on its schedule, and when
-signing in breaks, the check that fails is the one about signing in. Run it
-more often than the site&#39;s sign-ins last. In a <a href="#suites-and-running-them-after-a-deploy">suite</a>
-the checks that sign in run first and the rest wait for them, so every build
-starts from a sign-in made for it.</p>
-<p>Use an account made for testing. The task is stored as written, and a language
-model reads it when the steps are worked out: on the first run, and again if
-the sign-in page changes. Replays have no model in them.</p>
-<p>One check saves into each context. Two roles, say an admin and a customer, want
-a context and a sign-in check each.</p>
-<p><strong>Signing in costs you no check.</strong> A check that signs in is left out of your
-plan&#39;s <a href="#limits">limit</a> while an active check starts from what it saves. One
-that nothing starts from counts like any other. Its runs do count towards the month&#39;s runs, so run it as
-often as the site&#39;s sign-ins need and no more: daily is about 30 runs a month.</p>
-<p><code>PATCH /v1/checks/{checkId}</code> takes <code>contextId</code> (<code>&quot;&quot;</code> to start signed out) and
-<code>savesContext</code>. Changing either forgets the steps, and the next run works them
-out again from the new start: a journey learned signed out goes through a
-sign-in page that a browser starting signed in never sees.</p>
-<h3 id="when-the-sign-in-has-expired">When the sign-in has expired<a class="anchor" href="#when-the-sign-in-has-expired" aria-label="Link to this section">#</a></h3>
-<p>A check that started signed in, did not pass, and stopped on a page asking for
-a password reports that, rather than the step it could not carry out:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="✗ Invoice shows its total — signed out: the site did not take the saved sign-in
-  &quot;qa-admin&quot; (saved 3 hours ago) and asked for a password. Run &quot;QA admin can
-  sign in&quot; to sign in again. It runs every hour; if this site's sign-ins
-  last less than that, run it more often. Where it stopped: step 2 (click
-  #lines) did not land: …">Copy</button></div><pre class="language-"><code>✗ Invoice shows its total — signed out: the site did not take the saved sign-in
-  &quot;qa-admin&quot; (saved 3 hours ago) and asked for a password. Run &quot;QA admin can
-  sign in&quot; to sign in again. It runs every hour; if this site's sign-ins
-  last less than that, run it more often. Where it stopped: step 2 (click
-  #lines) did not land: …</code></pre></div><p>It is <code>failed</code>, and nothing is worked out again: the page did not change, the
-sign-in did. If the check that signs in failed its last run, the message says
-that instead, since fixing it is what renews the sign-in.</p>
-<p>A check whose context nothing has been saved into yet does not start: it is an
-<code>error</code> that names the check that saves it, and spends no browser and no model.
-So does one whose context was deleted.</p>
-<p><strong>Limits.</strong></p>
+</div><p>If the bug gets fixed but the page looks different, press <strong>It&#39;s fixed, but looks
+different now</strong>. If the page goes back to how it was, the question disappears.</p>
+<p>On Team and up, a build waits for your answer. On Free and Starter it goes on,
+and the question is still asked. Only a signed-in person can answer, never an
+API key: a build must not approve itself.</p>
+<h2 id="what-a-check-watches">What a check watches<a class="anchor" href="#what-a-check-watches" aria-label="Link to this section">#</a></h2>
+<p>The element, not the word. If a check reads &quot;Operational&quot; beside <em>Checkout</em>, it
+keeps reading that exact row. Another row saying &quot;Operational&quot; can&#39;t hide the
+problem. Open a check and look at <strong>What it watches</strong>.</p>
+<p>Things that change by themselves, like a clock, are left out. If nothing is left
+to watch, the run is an <code>error</code>, because a check that can&#39;t fail is no check.</p>
+<h2 id="slow-pages-and-error-pages">Slow pages and error pages<a class="anchor" href="#slow-pages-and-error-pages" aria-label="Link to this section">#</a></h2>
 <ul>
-<li>Cookies only. A site that keeps its sign-in in <code>localStorage</code> will not stay
-signed in; see <a href="/docs/api-reference#browser-contexts">browser contexts</a>.</li>
-<li>A sign-in page is recognised by a password field, hidden ones included. One
-that asks only for an email and sends a link has none, and a check that lands
-on it fails as whatever went wrong there.</li>
-<li>A second factor stops the check that signs in: nothing can type the code from
-someone&#39;s phone. Give the test account none, or let your QA environment skip
-it for that account.</li>
+<li><strong>Slow is fine, up to a point.</strong> We wait 10 seconds for something to appear and
+45 for a page to open. Slower than that fails.</li>
+<li><strong>An error page fails at once</strong>, even if it looks normal. That is any status of
+400 or more.</li>
+<li><strong>A bot wall is named</strong>, with the address to let in.</li>
 </ul>
-<h2 id="scheduling">Scheduling<a class="anchor" href="#scheduling" aria-label="Link to this section">#</a></h2>
-<p><code>intervalMinutes</code> is floored at your plan&#39;s fastest schedule, on a check or a
-suite: hourly on Free, every 15 minutes on Starter, every 5 on Team and
-Business. Asking for less is a <code>400 schedule_too_frequent</code> that says the
-fastest. A schedule set before a downgrade is kept, but the check runs no
-sooner than the new plan allows. Nothing runs more often than every 5 minutes:
-below that a run has not finished before the next is due.</p>
-<p>A check in a suite takes the suite&#39;s cadence; changing the suite&#39;s moves every
-member with it. Otherwise the number on the group would be a promise some of
-its checks did not keep.</p>
-<p>Runs are claimed before they start, so a slow run never gets a second copy
-started underneath it, and a redeploy mid-run costs you that run rather than the
-schedule — the next tick picks it up from the database.</p>
-<h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th></th>
-<th>Free</th>
-<th>Starter</th>
-<th>Team</th>
-<th>Business</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Checks</td>
-<td>25</td>
-<td>250</td>
-<td>Unlimited</td>
-<td>Unlimited</td>
-</tr>
-<tr>
-<td>Runs a month</td>
-<td>1,000</td>
-<td>15,000</td>
-<td>100,000</td>
-<td>500,000</td>
-</tr>
-<tr>
-<td>AI learnings a month</td>
-<td>50</td>
-<td>500</td>
-<td>2,500</td>
-<td>8,000</td>
-</tr>
-<tr>
-<td>Runs at once</td>
-<td>1</td>
-<td>3</td>
-<td>10</td>
-<td>30</td>
-</tr>
-<tr>
-<td>Fastest schedule</td>
-<td>hourly</td>
-<td>15 min</td>
-<td>5 min</td>
-<td>5 min</td>
-</tr>
-<tr>
-<td>Runs from CI</td>
-<td>—</td>
-<td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>Checks that start signed in</td>
-<td>—</td>
-<td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>A pull request waits for approve-the-fix</td>
-<td>—</td>
-<td>—</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>Tunnel to private sites</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>People</td>
-<td>1</td>
-<td>3</td>
-<td>10</td>
-<td>Unlimited</td>
-</tr>
-</tbody></table>
-</div><p>Runs and AI learnings are counted by calendar month: <strong>the allowance resets
-at 00:00 UTC on the 1st</strong>, which is also when a paid plan bills. <strong>Runs from CI</strong> means starting a check or a suite with an API
-key, which is what the <a href="/docs/guide-github-actions">GitHub Action</a> and the Azure DevOps
-task do; on Free, checks run on their schedule and from the portal, and an API
-key that starts one gets <code>403 not_in_plan</code>. A run is one check opening its
-pages once, whether the schedule, a suite run or the portal started it.</p>
-<p>A check that <a href="#logging-in">signs in</a> for others is not counted in the first row.
-A check you pause gives its place up; one that
-<a href="#a-check-that-paused-itself-still-counts">paused itself</a> keeps it, because it
-comes back on its own when it passes. Switching a check back on, and importing
-from Azure DevOps, stop at the limit like creating one does.</p>
-<p><strong>Runs at once</strong> are a plan&#39;s checks running together, however they were
-started. A suite on Starter runs three of its checks at a time; past that a
-run waits its turn, and the scheduler leaves a busy organisation&#39;s due checks
-for the next tick rather than queueing them. <strong>People</strong> counts members and
-invitations not yet answered, so an invitation holds its seat until it is
-accepted, revoked or expires.</p>
-<p>The runs are a pool. Twenty-five hourly checks on Free use 1,000 runs in under
-two days, and then pause until the 1st; the same checks daily use about 750 a
-month. On Starter, a check every 15 minutes is about 2,900 runs a month.</p>
-<p><strong>AI learnings are counted separately</strong> because they are the only expensive
-part. A run replays steps that are already known; learning a check runs a
-language model, which is around a hundred times the price. What counts:</p>
-<ul>
-<li><strong>Every time a check&#39;s steps are worked out</strong>: the first time, after you
-change its task, and again when a page changed. That includes a time that
-finds no way through, because the model did the work either way.</li>
-<li><strong>Most take one.</strong> A very long journey takes two or more, and none takes more
-than nine: past that the check stops and says to split the task into shorter
-ones. A run in the list says how many it used.</li>
-<li><strong>Replays take none</strong>, and neither does a run that asks &quot;real bug, or fine?&quot;
-again.</li>
-<li><strong>Deleting a check does not give its learnings or runs back.</strong></li>
+<h2 id="letting-our-browsers-in">Letting our browsers in<a class="anchor" href="#letting-our-browsers-in" aria-label="Link to this section">#</a></h2>
+<p>All our browsers come from one IPv4 address. If a firewall or a bot wall stops a
+check, allow that address there. It is in the failure message, under <strong>Settings →
+Endpoints</strong>, and here:</p>
+<div class="code-block"><pre class="language-bash wrap"><code><span class="token function">curl</span> https://api.runbrowser.dev/egress</code></pre><button class="copy" type="button" data-code="curl https://api.runbrowser.dev/egress">Copy</button></div><p>Every customer&#39;s checks share this address, so allow it only where you need it.
+If your site isn&#39;t on the internet at all, use <a href="/docs/guide-tunnel">the tunnel</a>.</p>
+<h2 id="suites">Suites<a class="anchor" href="#suites" aria-label="Link to this section">#</a></h2>
+<p>A suite is a group of checks with one schedule. Run it from a build and you get
+one answer:</p>
+<div class="code-block"><pre class="language- wrap"><code>Checkout: 6 passed, 1 failed
+  ✓ Basket accepts a product
+  ✗ Checkout reaches the payment step
+      expected &quot;Pay by card&quot;, page says nothing</code></pre><button class="copy" type="button" data-code="Checkout: 6 passed, 1 failed
+  ✓ Basket accepts a product
+  ✗ Checkout reaches the payment step
+      expected &quot;Pay by card&quot;, page says nothing">Copy</button></div><ul>
+<li>The call waits until every check has run. One failure doesn&#39;t stop the rest.</li>
+<li>Checks that sign in go first.</li>
+<li>Deleting a suite keeps its checks.</li>
 </ul>
-<p>When none are left, checks that are already learned go on running. A new check
-cannot be learned, and one whose page changed reports the drift and keeps its
-steps. Something learned again so often that this happens is being rebuilt
-faster than any check can track it.</p>
-<p>If a downgrade leaves a check asking for something the new plan does not have,
-such as starting signed in or a tunnel, its next run says so and the check
-pauses itself rather than spending a run on the same refusal every hour.</p>
-<h2 id="going-over">Going over<a class="anchor" href="#going-over" aria-label="Link to this section">#</a></h2>
-<p><strong>Your checks do not stop when the allowance runs out.</strong> Monitoring that goes
-quiet when you grow goes quiet exactly when you need it, so on a paid plan the
-allowance is where billing starts, not where the product stops:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Extra check run</td>
-<td>€0.004</td>
-</tr>
-<tr>
-<td>Extra AI learning</td>
-<td>€0.05</td>
-</tr>
-</tbody></table>
-</div><p>Both are deliberately more than any plan works out at per run, so once you
-regularly need the next tier&#39;s runs, moving up is cheaper than paying overage on
-the one below. A learning
-costs more because it costs <em>us</em> more in kind: a run replays steps that are
-already known, a learning runs a language model.</p>
-<p><strong>Owners get an email at 80%</strong> of the runs, the AI learnings and the ceiling
-below, once a month for each, saying what happens next.</p>
-<p><strong>Extra usage is invoiced once the month is over</strong>, on the 1st, as an invoice of
-its own to the card the plan is paid with. It says how many of what, and at
-which price. If you changed plan during the month, each part of it goes by the
-plan you had then. While such an invoice is unpaid, no more extra usage is run:
-the plan and its allowances go on as before.</p>
-<p>A plan bought through Azure Marketplace has no extra usage: checks pause at the
-allowance until the 1st, or until you move up a tier in the Azure portal.</p>
-<p><strong>There is a ceiling, and it defaults to your own plan price.</strong> Overage cannot
-more than double your bill unless you deliberately raise it. Set it to zero and
-overage is refused entirely — your checks pause at the allowance and the bill
-is fixed to the cent, which is the right answer if you need to predict it. A run
-that is refused does not count.
-Lowering it stops what comes after; what was already used is still billed. A
-suite run fails while they are paused, because nothing was checked.</p>
-<p><code>GET /v1/checks/usage</code> shows where you are:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;plan&quot;: &quot;Starter&quot;, &quot;runsUsed&quot;: 15500, &quot;runsIncluded&quot;: 15000,
-  &quot;learningsUsed&quot;: 510, &quot;learningsIncluded&quot;: 500,
-  &quot;overageMicros&quot;: 2500000, &quot;overageCapMicros&quot;: 49000000, &quot;overageBilled&quot;: true }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"plan"</span><span class="token operator">:</span> <span class="token string">"Starter"</span><span class="token punctuation">,</span> <span class="token property">"runsUsed"</span><span class="token operator">:</span> <span class="token number">15500</span><span class="token punctuation">,</span> <span class="token property">"runsIncluded"</span><span class="token operator">:</span> <span class="token number">15000</span><span class="token punctuation">,</span>
-  <span class="token property">"learningsUsed"</span><span class="token operator">:</span> <span class="token number">510</span><span class="token punctuation">,</span> <span class="token property">"learningsIncluded"</span><span class="token operator">:</span> <span class="token number">500</span><span class="token punctuation">,</span>
-  <span class="token property">"overageMicros"</span><span class="token operator">:</span> <span class="token number">2500000</span><span class="token punctuation">,</span> <span class="token property">"overageCapMicros"</span><span class="token operator">:</span> <span class="token number">49000000</span><span class="token punctuation">,</span> <span class="token property">"overageBilled"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><p>Amounts are micro-EUR — €2.50 of overage against a €49.00 ceiling. Cents cannot
-represent a €0.004 charge without rounding a real one to nothing.</p>
-<p>The free plan has nothing to bill against, so there the allowance is still a
-wall: checks pause, and the check is fine — the month is not.</p>
-<h2 id="suites-and-running-them-after-a-deploy">Suites, and running them after a deploy<a class="anchor" href="#suites-and-running-them-after-a-deploy" aria-label="Link to this section">#</a></h2>
-<p>A flat list stops being readable somewhere around twenty checks. Group them
-into a <strong>suite</strong> — everything that has to work for checkout, or for signup.</p>
-<p><strong>The schedule belongs to the suite.</strong> Every check in it runs on the suite&#39;s
-cadence, and moving a check into one adopts that cadence. A group of checks
-that belong together almost always wants a single frequency, and saying it once
-on the group is the version somebody can read — &quot;Checkout, every 15 minutes,
-seven checks&quot; answers what runs when in one line. A check outside any suite
-keeps its own, because it has no group to inherit from.</p>
-<p>Then you can run the whole group at once and get a single result. On Team and
-up only <code>passed</code> counts as passed: a page that changed and that nobody has
-approved fails the run. Below Team a <code>healed</code> check counts as passed too, and
-the result says so with <code>&quot;fixesNeedApproval&quot;: false</code>. Either way a check that
-left no result fails it.</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Checkout · 6 passed · 1 failed of 7 · 86%
-  ✓ Basket accepts a product
-  ✓ Basket shows the right total
-  ✗ Checkout reaches the payment step
-        expected &quot;Pay by card&quot; · page says nothing">Copy</button></div><pre class="language-"><code>Checkout · 6 passed · 1 failed of 7 · 86%
-  ✓ Basket accepts a product
-  ✓ Basket shows the right total
-  ✗ Checkout reaches the payment step
-        expected &quot;Pay by card&quot; · page says nothing</code></pre></div><p>The schedule answers &quot;is the site working&quot; eventually. A suite run answers it
-in the ten minutes after a release, which is when you are actually asking. Both
-write to the same history, so &quot;has this ever passed&quot; has one place to look.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://api.runbrowser.dev/v1/suites/{suiteId}/run \
-  -H &quot;Authorization: Bearer ab_…&quot;">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/suites/<span class="token punctuation">{</span>suiteId<span class="token punctuation">}</span>/run <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer ab_…"</span></code></pre></div><p>Or by its name: <code>POST /v1/suites/run?name=Smoke</code>.</p>
-<p>That is the call a deploy pipeline makes. It is <strong>synchronous</strong> — a step that
-returns immediately and passes is a step that can never fail, which is worse
-than not having it — so expect it to take as long as the slowest few checks in
-the suite. Every check runs even after one fails: stopping at the first would
-report one problem when there were four, and how bad it is is what you are
-deciding a rollback on.</p>
-<p>Checks that <a href="#logging-in">sign in</a> run first, and the rest wait for them.</p>
-<p><code>?tunnel=ci-4242</code> on the call runs every check through that
-<a href="/docs/guide-tunnel">tunnel</a> for this run only: how a CI job checks the app it has
-just started on <code>localhost</code>, before it is deployed.</p>
-<p>Deleting a suite leaves its checks alone. Tidying up a grouping is not the same
-as asking to stop watching checkout.</p>
-<h3 id="a-check-that-paused-itself-still-counts">A check that paused itself still counts<a class="anchor" href="#a-check-that-paused-itself-still-counts" aria-label="Link to this section">#</a></h3>
-<p>After three failures in a row a check comes off its schedule. If it came out of
-its suite as well, the third build would be red and the fourth one green, with
-the bug still there. So a suite run goes on running it, and the build stays red:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="✗ Checkout shows the total — 1 assertion(s) no longer hold: …; the check paused
-  itself after 3 failures in a row. A run that passes resumes it, or resume it now …">Copy</button></div><pre class="language-"><code>✗ Checkout shows the total — 1 assertion(s) no longer hold: …; the check paused
-  itself after 3 failures in a row. A run that passes resumes it, or resume it now …</code></pre></div><p><strong>Fix the site and the next suite run goes green</strong>, and puts the check back on
-its schedule. You do not have to resume anything.</p>
-<p>Resume it yourself when the page was fixed in a way that needs new steps. A
-check that paused itself repeats the steps it has and does not work out new
-ones, because a suite runs on every push and each attempt costs a language
-model. Resuming gives it three fresh attempts.</p>
-<p>A check <strong>you</strong> paused is different: you said to leave it out, so it stays out of
-suite runs until you resume it. To take a check that paused itself out of the
-build, pause it yourself: resume it and press <strong>Pause</strong>, or send
-<code>{&quot;enabled&quot;: false}</code> to <a href="/docs/api-reference#checks"><code>PATCH /v1/checks/{checkId}</code></a>.</p>
-<h2 id="getting-told">Getting told<a class="anchor" href="#getting-told" aria-label="Link to this section">#</a></h2>
-<p>Add a destination under <strong>Alerts</strong> in the dashboard — an email address, a Slack
-incoming webhook, or a Teams one. As many as you like, each switchable, each
-with a <strong>Send test</strong> button so a mistyped URL is found now rather than at 3am.</p>
-<p><strong>You are told when a check changes</strong>, not on every failing run. Green to
-broken says so once; broken back to green says so once. A check running every
-fifteen minutes against a site that is down would otherwise send ninety-six
-identical messages a day, and the second one has already taught you to filter
-the rest.</p>
-<p><strong>A check that found a way round a changed page asks once</strong>, with a link to
-answer, however many runs go by before you do.</p>
-<p>A destination that fails delivery keeps its last error where you can see it: a
-webhook that stopped working when someone rotated it is otherwise
-indistinguishable from having no alerts at all.</p>
-<h2 id="what-it-does-not-do-yet">What it does not do yet<a class="anchor" href="#what-it-does-not-do-yet" aria-label="Link to this section">#</a></h2>
+<p>Run one from <a href="/docs/guide-github-actions">GitHub</a>, <a href="/docs/guide-azure-devops">Azure DevOps</a>
+or <a href="/docs/api-reference#post-v1suitessuiteidrun">with one call</a>.</p>
+<h2 id="alerts">Alerts<a class="anchor" href="#alerts" aria-label="Link to this section">#</a></h2>
+<p>Under <strong>Alerts</strong>, add an email address, or a Slack or Teams webhook, and press
+<strong>Send test</strong>. You are told once when a check breaks, once when it works again,
+and once when a changed page needs your answer.</p>
+<h2 id="what-it-cant-do">What it can&#39;t do<a class="anchor" href="#what-it-cant-do" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>No branching.</strong> A check is one linear journey. Something with a decision in
-it wants two checks.</li>
-<li><strong>No CAPTCHAs.</strong> Same as everywhere else — we name the wall rather than
-pretending it isn&#39;t there, and the site has to
-<a href="#letting-our-browsers-in">allowlist our egress IP</a>.</li>
+<li><strong>Decide between two paths.</strong> Make two checks.</li>
+<li><strong>Solve a CAPTCHA.</strong> Let our address in instead.</li>
 </ul>
 
-    <nav class="pager">
-      <a class="prev" href="/docs/quickstart"><span>Previous</span>Quickstart</a>
-      <a class="next" href="/docs/guide-github-actions"><span>Next</span>GitHub Actions</a>
-    </nav>
-    <hr>
-    <p class="foot">
-      Something wrong, missing, or just annoying here?
-      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Checks">Tell us</a> —
-      we'd rather fix it than have you work around it.
-    </p>
-    <p class="updated">Last updated 2026-12-22</p>
+    <a class="next-page" href="/docs/guide-sign-in">Next: Behind a login</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Checks">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
-    <a class="toc-2" href="#why-it-is-cheap-enough-to-run-hourly">Why it is cheap enough to run hourly</a>
-    <a class="toc-2" href="#what-can-happen">What can happen</a>
-    <a class="toc-2" href="#a-slow-page-is-not-a-broken-one">A slow page is not a broken one</a>
-    <a class="toc-2" href="#an-error-page-is-a-failure">An error page is a failure</a>
-    <a class="toc-2" href="#letting-our-browsers-in">Letting our browsers in</a>
-    <a class="toc-2" href="#sites-only-your-network-reaches">Sites only your network reaches</a>
-    <a class="toc-2" href="#real-bug-or-fine">Real bug, or fine?</a>
-    <a class="toc-2" href="#writing-a-good-task">Writing a good task</a>
-    <a class="toc-2" href="#what-it-ends-up-watching">What it ends up watching</a>
-    <a class="toc-2" href="#logging-in">Logging in</a>
-    <a class="toc-3" href="#when-the-sign-in-has-expired">When the sign-in has expired</a>
-    <a class="toc-2" href="#scheduling">Scheduling</a>
-    <a class="toc-2" href="#limits">Limits</a>
-    <a class="toc-2" href="#going-over">Going over</a>
-    <a class="toc-2" href="#suites-and-running-them-after-a-deploy">Suites, and running them after a deploy</a>
-    <a class="toc-3" href="#a-check-that-paused-itself-still-counts">A check that paused itself still counts</a>
-    <a class="toc-2" href="#getting-told">Getting told</a>
-    <a class="toc-2" href="#what-it-does-not-do-yet">What it does not do yet</a>
+    <a href="#writing-a-good-task">Writing a good task</a>
+    <a href="#what-can-happen">What can happen</a>
+    <a href="#real-bug-or-fine">Real bug, or fine?</a>
+    <a href="#what-a-check-watches">What a check watches</a>
+    <a href="#slow-pages-and-error-pages">Slow pages and error pages</a>
+    <a href="#letting-our-browsers-in">Letting our browsers in</a>
+    <a href="#suites">Suites</a>
+    <a href="#alerts">Alerts</a>
+    <a href="#what-it-cant-do">What it can't do</a>
   </aside>
 </div>
 <script src="/assets/docs.js" defer></script>

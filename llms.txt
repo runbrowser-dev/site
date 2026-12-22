@@ -7,39 +7,42 @@
 > asks a person "real bug, or fine?" before trusting it; when the page says something else, it
 > fails. Private QA environments are reached through a small tunnel agent. Hosted in the EU.
 
-## Getting started
+## Start
 
-- [Quickstart](https://runbrowser.dev/docs/quickstart.md): From an API key to a check, a suite run and a build step that fails when the check does.
-- [Checks](https://runbrowser.dev/docs/guide-checks.md): Scheduled browser journeys that heal themselves when a site is rebuilt and report when it actually breaks.
-- [GitHub Actions](https://runbrowser.dev/docs/guide-github-actions.md): Run a suite from a GitHub workflow after every deploy, and fail the job when a check does not hold.
-- [Azure DevOps](https://runbrowser.dev/docs/guide-azure-devops.md): Run checks from an Azure pipeline, and turn existing Test Plans into checks — including what cannot be automated and why.
-- [Private sites](https://runbrowser.dev/docs/guide-tunnel.md): Run a small agent inside your network so checks can open sites only it reaches: a QA environment, staging behind a VPN, or localhost in CI.
-- [Autopilot](https://runbrowser.dev/docs/guide-autopilot.md): Describe a task in plain language: what comes back, how to turn it into a pass/fail check, and where it struggles.
-- [Concepts](https://runbrowser.dev/docs/concepts.md): How checks work on one page: tasks, learning, runs and their statuses, re-derivations and approvals, suites, sign-ins, tunnels, the egress IP, plans and the month.
-- [Screenshots](https://runbrowser.dev/docs/guide-capture.md): Screenshots
-- [Device profiles](https://runbrowser.dev/docs/guide-device-profile.md): Device profiles
+- [Quickstart](https://runbrowser.dev/docs/quickstart.md): Your first check, in three steps.
+- [How it works](https://runbrowser.dev/docs/concepts.md): What AI does once, and what happens after.
+- [Checks](https://runbrowser.dev/docs/guide-checks.md): Writing a good task, reading results, suites and alerts.
+- [Behind a login](https://runbrowser.dev/docs/guide-sign-in.md): One check signs in, the others start signed in.
 
-## Reference
+## In your build
 
-- [API reference](https://runbrowser.dev/docs/api-reference.md): Every endpoint: checks, suites, browser contexts, tunnels, autopilot runs and MCP, then the unlisted platform routes, with request and response shapes.
-- [Errors](https://runbrowser.dev/docs/errors.md): Every status code and error code the API returns, with cause, fix, and whether it is worth retrying.
+- [GitHub Actions](https://runbrowser.dev/docs/guide-github-actions.md): Fail the job when a check fails.
+- [Azure DevOps](https://runbrowser.dev/docs/guide-azure-devops.md): A pipeline task, and your test plans as checks.
+- [Private sites](https://runbrowser.dev/docs/guide-tunnel.md): Check a site only your network can open.
 
-## Integrations
+## Other tools
 
-- [MCP server](https://runbrowser.dev/docs/mcp.md): The hosted MCP server: browser_* tools for Claude, Cursor and other MCP clients, including dialogs, cookie banners and tunnels.
+- [Autopilot](https://runbrowser.dev/docs/guide-autopilot.md): Give a browser one task and see the evidence.
+- [Screenshots](https://runbrowser.dev/docs/guide-capture.md): A picture of any page, in one call.
+- [MCP server](https://runbrowser.dev/docs/mcp.md): A real browser for Claude, Cursor and other agents.
 
-## Unlisted: answers 404 on runbrowser.dev, kept for self-hosting
+## Look it up
 
-- [Unlisted endpoints](https://runbrowser.dev/docs/unlisted.md): Routes a RunBrowser account does not get (they answer 404), kept for self-hosted deployments with RUNBROWSER_SURFACE=full.
-- [Platform concepts](https://runbrowser.dev/docs/platform-concepts.md): The browser platform under the checks (unlisted): sessions, browser-time billing, concurrency, stable sessions, the viewer and recording.
-- [Sessions & stable sessions](https://runbrowser.dev/docs/guide-sessions.md): Sessions & stable sessions
-- [The live viewer](https://runbrowser.dev/docs/guide-viewer.md): The live viewer
-- [Structured extraction](https://runbrowser.dev/docs/guide-extract.md): Structured extraction
-- [Crawling a site](https://runbrowser.dev/docs/guide-crawling.md): Crawling a site
-- [Recipes](https://runbrowser.dev/docs/recipes.md): Recipes
-- [SDKs](https://runbrowser.dev/docs/guide-sdk.md): SDKs
-- [Integrations](https://runbrowser.dev/docs/guide-integrations.md): Integrations
+- [Plans and limits](https://runbrowser.dev/docs/plans.md): What each plan includes, and what happens past it.
+- [API](https://runbrowser.dev/docs/api-reference.md): Every call, with its request and answer.
+- [Errors](https://runbrowser.dev/docs/errors.md): What each error means and how to fix it.
+- [Our browsers](https://runbrowser.dev/docs/guide-device-profile.md): How they look to the sites they open.
 
-## Optional
+## Optional: self-hosting only, answers 404 on runbrowser.dev
 
-- [Pricing](https://runbrowser.dev/#pricing): Plan limits and prices.
+- [Unlisted endpoints](https://runbrowser.dev/docs/unlisted.md): Routes a RunBrowser account does not get, for deployments with RUNBROWSER_SURFACE=full.
+- [Unlisted API](https://runbrowser.dev/docs/unlisted-api.md): The CDP connect, sessions, REST shortcuts and /v1 primitives, with request and response shapes.
+- [Unlisted errors](https://runbrowser.dev/docs/unlisted-errors.md): What those routes answer when they fail.
+- [Platform concepts](https://runbrowser.dev/docs/platform-concepts.md): Sessions, browser-time billing, concurrency, stable sessions, the viewer and recording.
+- [Sessions](https://runbrowser.dev/docs/guide-sessions.md): Keeping one browser alive between connects.
+- [The live viewer](https://runbrowser.dev/docs/guide-viewer.md): Watching a browser while it works.
+- [Structured extraction](https://runbrowser.dev/docs/guide-extract.md): A URL and a JSON Schema in, structured data out.
+- [Crawling a site](https://runbrowser.dev/docs/guide-crawling.md): Finding and reading many pages of one site.
+- [Recipes](https://runbrowser.dev/docs/recipes.md): Short examples in TypeScript and Python.
+- [SDKs](https://runbrowser.dev/docs/guide-sdk.md): The TypeScript and Python clients.
+- [LangChain and n8n](https://runbrowser.dev/docs/guide-integrations.md): The LangChain tools and the n8n node.

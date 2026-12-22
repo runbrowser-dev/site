@@ -3,322 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Private sites: the tunnel — runbrowser docs</title>
-<meta name="description" content="A QA environment that only answers inside your network, an app a CI job has just started on `localhost`, a staging host behind a VPN: our browsers cannot r">
+<title>Private sites — runbrowser docs</title>
+<meta name="description" content="Check a site that only opens inside your network, or on `localhost`.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="docs-header">
-  <a class="logo" href="/">
-    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
-    <span>runbrowser <span class="logo-docs">docs</span></span>
-  </a>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
   </button>
-  <a class="back" href="/">runbrowser.dev &rarr;</a>
+  <a class="home" href="/">runbrowser.dev</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
-    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
   </div>
 </div>
 
 <div class="layout">
-  <nav class="sidebar">
-    <span class="nav-title">Get started</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
-        <a class="nav-link " href="/docs/concepts">Concepts</a>
-    </div>
-
-    <span class="nav-title nav-title-spaced">Guides</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-checks">Checks</a>
-        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
-        <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link active" href="/docs/guide-tunnel">Private sites</a>
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
-        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">API reference</summary>
-      <div class="nav-api">
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
-            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
-            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
-            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
-            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
-            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
-            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
-            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
-          
-        </div>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">Integrations</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/mcp">MCP server</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">Unlisted</summary>
-      <div class="nav-links">
-        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
-        <a class="nav-link " href="/docs/platform-concepts">Platform concepts</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">More</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/errors">Errors</a>
-        <a class="nav-link" href="/#pricing">Pricing</a>
-        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link active" aria-current="page" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
     </div>
   </nav>
   <main class="prose">
-    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Private sites: the tunnel</span></div>
-<h1 id="private-sites-the-tunnel">Private sites: the tunnel</h1>
-<p>A QA environment that only answers inside your network, an app a CI job has
-just started on <code>localhost</code>, a staging host behind a VPN: our browsers cannot
-reach any of them from the internet, and allowlisting
-<a href="/docs/guide-checks#letting-our-browsers-in">our egress IP</a> does not help when
-nothing outside your network gets an answer.</p>
-<p><code>runbrowser-tunnel</code> is a small program you run on a machine that <em>can</em> open
-the site. It connects out to RunBrowser and holds that connection. A check
-that names the tunnel opens every page through it, so the site sees the
-request come from that machine, as if a person there had opened it in a
-browser. The browser still runs on RunBrowser; only its connections to the
-site go through yours. Tunnels are on the Business plan: below it, the
-program stops when it connects and says so.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -fsSL https://connect.runbrowser.dev/tunnel/agent/linux-amd64 -o runbrowser-tunnel
-chmod +x runbrowser-tunnel
-RUNBROWSER_API_KEY=ab_… ./runbrowser-tunnel --name staging --allow qa.internal,localhost:3000
-# tunnel &quot;staging&quot; is up; checks that name it open qa.internal, localhost:3000 from here">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> https://connect.runbrowser.dev/tunnel/agent/linux-amd64 <span class="token parameter variable">-o</span> runbrowser-tunnel
+<h1 id="private-sites">Private sites</h1>
+<p>Check a site that only opens inside your network, or on <code>localhost</code>.</p>
+<p>You run a small program, <code>runbrowser-tunnel</code>, on a machine that can open the
+site. It calls out to us, so you open no port and change no firewall rule. This
+needs the <a href="/docs/plans">Business plan</a>.</p>
+<h2 id="set-it-up">Set it up<a class="anchor" href="#set-it-up" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><pre class="language-bash wrap"><code><span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> https://connect.runbrowser.dev/tunnel/agent/linux-amd64 <span class="token parameter variable">-o</span> runbrowser-tunnel
 <span class="token function">chmod</span> +x runbrowser-tunnel
-<span class="token assign-left variable">RUNBROWSER_API_KEY</span><span class="token operator">=</span>ab_… ./runbrowser-tunnel <span class="token parameter variable">--name</span> staging <span class="token parameter variable">--allow</span> qa.internal,localhost:3000
-<span class="token comment"># tunnel "staging" is up; checks that name it open qa.internal, localhost:3000 from here</span></code></pre></div><p>Then give a check that name, in the portal under <strong>Opens the site from</strong>, or
-through the API:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;Orders list&quot;, &quot;task&quot;: &quot;Open http://qa.internal/orders and …&quot;, &quot;tunnel&quot;: &quot;staging&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Orders list"</span><span class="token punctuation">,</span> <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Open http://qa.internal/orders and …"</span><span class="token punctuation">,</span> <span class="token property">"tunnel"</span><span class="token operator">:</span> <span class="token string">"staging"</span> <span class="token punctuation">}</span></code></pre></div><h2 id="what-reaches-what">What reaches what<a class="anchor" href="#what-reaches-what" aria-label="Link to this section">#</a></h2>
+<span class="token assign-left variable">RUNBROWSER_API_KEY</span><span class="token operator">=</span>ab_… ./runbrowser-tunnel <span class="token parameter variable">--name</span> staging <span class="token parameter variable">--allow</span> qa.internal</code></pre><button class="copy" type="button" data-code="curl -fsSL https://connect.runbrowser.dev/tunnel/agent/linux-amd64 -o runbrowser-tunnel
+chmod +x runbrowser-tunnel
+RUNBROWSER_API_KEY=ab_… ./runbrowser-tunnel --name staging --allow qa.internal">Copy</button></div><p>Then open your check and choose <code>staging</code> under <strong>Opens the site from</strong>.</p>
+<p>Also for <code>linux-arm64</code>, <code>darwin-amd64</code>, <code>darwin-arm64</code> and <code>windows-amd64</code>. The
+program isn&#39;t signed yet, so macOS may ask before opening it.</p>
+<h2 id="what-it-can-reach">What it can reach<a class="anchor" href="#what-it-can-reach" aria-label="Link to this section">#</a></h2>
+<p><strong>Always set <code>--allow</code>.</strong> Without it, a check can open anything that machine can.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>--allow</code></th>
+<th>Opens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code class="name">qa.internal</code></td>
+<td>One host</td>
+</tr>
+<tr>
+<td><code class="name">localhost:3000</code></td>
+<td>One port</td>
+</tr>
+<tr>
+<td><code class="name">*.corp.example</code></td>
+<td>Every subdomain</td>
+</tr>
+<tr>
+<td><code class="name">10.20.0.0/16</code></td>
+<td>A range of addresses</td>
+</tr>
+</tbody></table>
+</div><p>Separate several with commas. Only your organisation&#39;s checks can use your
+tunnel. All of a check&#39;s pages go through it, fonts and scripts included.</p>
+<h2 id="in-a-build">In a build<a class="anchor" href="#in-a-build" aria-label="Link to this section">#</a></h2>
+<p>The <a href="/docs/guide-github-actions#test-the-app-before-it-is-deployed">GitHub Action</a>
+does this for you. Anywhere else:</p>
+<div class="code-block"><pre class="language-bash wrap"><code>./runbrowser-tunnel <span class="token parameter variable">--name</span> <span class="token string">"ci-<span class="token variable">$BUILD_ID</span>"</span> <span class="token parameter variable">--allow</span> localhost:3000 --ready-file ready <span class="token operator">&amp;</span>
+<span class="token keyword">until</span> <span class="token punctuation">[</span> <span class="token parameter variable">-f</span> ready <span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">do</span> <span class="token function">sleep</span> <span class="token number">0.2</span><span class="token punctuation">;</span> <span class="token keyword">done</span>
+<span class="token function">curl</span> <span class="token parameter variable">-sS</span> --fail-with-body <span class="token parameter variable">-X</span> POST <span class="token punctuation">\</span>
+  <span class="token string">"https://api.runbrowser.dev/v1/suites/run?name=Checkout&amp;tunnel=ci-<span class="token variable">$BUILD_ID</span>"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
+  <span class="token operator">|</span> jq <span class="token parameter variable">-e</span> <span class="token string">'.run.total > 0 and .run.failed == 0'</span></code></pre><button class="copy" type="button" data-code="./runbrowser-tunnel --name &quot;ci-$BUILD_ID&quot; --allow localhost:3000 --ready-file ready &amp;
+until [ -f ready ]; do sleep 0.2; done
+curl -sS --fail-with-body -X POST \
+  &quot;https://api.runbrowser.dev/v1/suites/run?name=Checkout&amp;tunnel=ci-$BUILD_ID&quot; \
+  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; \
+  | jq -e '.run.total &gt; 0 and .run.failed == 0'">Copy</button></div><p><code>tunnel=</code> applies to that run only. Give each job its own name.</p>
+<h2 id="when-something-is-wrong">When something is wrong<a class="anchor" href="#when-something-is-wrong" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>The agent connects out, and nothing connects in.</strong> It needs one outgoing
-HTTPS connection to <code>connect.runbrowser.dev</code> (port 443). No port is opened on
-your side and no firewall rule changes.</li>
-<li><strong>Every page of the check goes through it</strong>, the site&#39;s own and any other it
-loads (a font, an analytics script, a payment page). The address of each is
-looked up and opened by the agent, with your machine&#39;s DNS, so a name only
-your network knows works.</li>
-<li><strong>Only your organisation&#39;s checks use your tunnels.</strong> A tunnel is known by
-your organisation and its name; another account&#39;s check naming <code>staging</code>
-gets its own <code>staging</code>, or none.</li>
-<li><strong><code>--allow</code> limits what it opens.</strong> Each entry is a host (<code>qa.internal</code>), a
-host and port (<code>localhost:3000</code>), every subdomain of one
-(<code>*.corp.example</code>, the domain itself not included), or a range of IP
-addresses (<code>10.20.0.0/16</code>) for pages opened by address. Anything else is
-refused, and the check says so. Without
-<code>--allow</code> it opens whatever that machine can reach, which is rarely what you
-want on a machine inside a company network.</li>
+<li><strong>&quot;tunnel is not connected&quot;:</strong> the program isn&#39;t running. The check is an
+<code>error</code>, not a failure.</li>
+<li><strong>&quot;does not allow&quot;:</strong> add that host to <code>--allow</code>.</li>
+<li><strong>&quot;no such host&quot; or &quot;connection refused&quot;:</strong> that machine can&#39;t open the site
+either.</li>
+<li><strong>A bot wall:</strong> it saw your machine, not us. Let that machine&#39;s address in.</li>
+<li><strong>Refused Google addresses in the log</strong> are Chrome&#39;s own. Ignore them.</li>
 </ul>
-<h2 id="running-it">Running it<a class="anchor" href="#running-it" aria-label="Link to this section">#</a></h2>
+<p>It reconnects by itself, and stops if its key no longer works. Run two under one
+name and the second takes over when the first goes.</p>
+<h2 id="all-settings">All settings<a class="anchor" href="#all-settings" aria-label="Link to this section">#</a></h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Flag</th>
-<th>Environment</th>
 <th></th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>--key</code></td>
-<td><code>RUNBROWSER_API_KEY</code></td>
-<td>An API key of the organisation whose checks use it. Prefer the environment: arguments are visible to every process on the machine</td>
+<td><code class="name">--name</code></td>
+<td>What checks call it. Default: the machine&#39;s name</td>
 </tr>
 <tr>
-<td><code>--name</code></td>
-<td><code>RUNBROWSER_TUNNEL</code></td>
-<td>What checks call it. Letters, digits, <code>.</code>, <code>_</code> and <code>-</code>, up to 64. Defaults to the machine&#39;s name</td>
+<td><code class="name">--allow</code></td>
+<td>What it may open</td>
 </tr>
 <tr>
-<td><code>--allow</code></td>
-<td></td>
-<td>What it may open, comma separated; repeat the flag to add more</td>
+<td><code class="name">--key</code></td>
+<td>Your API key. Better in <code>RUNBROWSER_API_KEY</code>, where other programs can&#39;t see it</td>
 </tr>
 <tr>
-<td><code>--server</code></td>
-<td><code>RUNBROWSER_CONNECT_URL</code></td>
-<td>Only for a self-hosted deployment. Defaults to <code>https://connect.runbrowser.dev</code></td>
+<td><code class="name">--ready-file</code></td>
+<td>A file it writes once connected</td>
 </tr>
 <tr>
-<td><code>--ready-file</code></td>
-<td></td>
-<td>A file to write once it is connected, for a script that waits on it</td>
-</tr>
-<tr>
-<td><code>--verbose</code></td>
-<td></td>
-<td>Log every connection it opens</td>
+<td><code class="name">--verbose</code></td>
+<td>Logs every connection</td>
 </tr>
 </tbody></table>
-</div><p>It is one file with no dependencies, built for <code>linux-amd64</code>, <code>linux-arm64</code>,
-<code>darwin-amd64</code>, <code>darwin-arm64</code> and <code>windows-amd64</code>; put the one you need at
-the end of <code>https://connect.runbrowser.dev/tunnel/agent/</code>. It is not yet
-signed, so macOS asks before opening one downloaded with a browser; <code>curl</code>
-does not mark it.</p>
-<p>If the connection drops it reconnects by itself, waiting a little longer each
-time up to 30 seconds. A key RunBrowser no longer accepts stops it, with that
-reason, rather than trying for ever.</p>
-<p>Run it as a service where the site lives, so it is there for scheduled runs.
-Several agents may run under one name, on two machines for instance; a check
-uses the one that connected last, and the others take over when it goes.</p>
-<p><code>GET https://connect.runbrowser.dev/v1/tunnels</code> lists your organisation&#39;s
-connected tunnels, with what each may open.</p>
-<p>With <code>--allow</code>, the log may show a few refusals you did not cause, such as
-<code>accounts.google.com:443</code> or <code>update.googleapis.com:443</code>. That is Chrome asking
-Google about itself, not the check; we turn most of it off, and refusing the
-rest changes nothing about the run.</p>
-<h2 id="from-a-ci-job">From a CI job<a class="anchor" href="#from-a-ci-job" aria-label="Link to this section">#</a></h2>
-<p>The <a href="/docs/guide-github-actions#before-it-is-deployed">GitHub Action</a> starts an
-agent in the job, runs the suite through it and stops it, with
-<code>start-tunnel: true</code>. That is how a suite tests the app the job just started,
-on <code>localhost</code>, before it is deployed anywhere.</p>
-<p>In any other CI, it is the same three steps:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -fsSL https://connect.runbrowser.dev/tunnel/agent/linux-amd64 -o runbrowser-tunnel &amp;&amp; chmod +x runbrowser-tunnel
-./runbrowser-tunnel --name &quot;ci-$BUILD_ID&quot; --allow localhost:3000 --ready-file ready &amp;
-until [ -f ready ]; do sleep 0.2; done
-curl -sS --fail-with-body -X POST &quot;https://api.runbrowser.dev/v1/suites/$SUITE_ID/run?tunnel=ci-$BUILD_ID&quot; \
-  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; | jq -e '.run.total &gt; 0 and .run.failed == 0'">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> https://connect.runbrowser.dev/tunnel/agent/linux-amd64 <span class="token parameter variable">-o</span> runbrowser-tunnel <span class="token operator">&amp;&amp;</span> <span class="token function">chmod</span> +x runbrowser-tunnel
-./runbrowser-tunnel <span class="token parameter variable">--name</span> <span class="token string">"ci-<span class="token variable">$BUILD_ID</span>"</span> <span class="token parameter variable">--allow</span> localhost:3000 --ready-file ready <span class="token operator">&amp;</span>
-<span class="token keyword">until</span> <span class="token punctuation">[</span> <span class="token parameter variable">-f</span> ready <span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">do</span> <span class="token function">sleep</span> <span class="token number">0.2</span><span class="token punctuation">;</span> <span class="token keyword">done</span>
-<span class="token function">curl</span> <span class="token parameter variable">-sS</span> --fail-with-body <span class="token parameter variable">-X</span> POST <span class="token string">"https://api.runbrowser.dev/v1/suites/<span class="token variable">$SUITE_ID</span>/run?tunnel=ci-<span class="token variable">$BUILD_ID</span>"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token operator">|</span> jq <span class="token parameter variable">-e</span> <span class="token string">'.run.total > 0 and .run.failed == 0'</span></code></pre></div><p><code>?tunnel=</code> on a run sends every check of that run through the named tunnel,
-whatever tunnel each check names itself; the checks keep their own for the
-next run. Give each job a name of its own, so two jobs at once do not use each
-other&#39;s agent.</p>
-<h2 id="when-it-is-not-there">When it is not there<a class="anchor" href="#when-it-is-not-there" aria-label="Link to this section">#</a></h2>
-<p>A check whose tunnel is not connected does not open a browser at all. The run
-is an <code>error</code>, not a failure, since nothing is known about the site, and it
-says what to do:</p>
-<blockquote>
-<p>tunnel &quot;staging&quot; is not connected: start runbrowser-tunnel --name staging
-where the site can be reached</p>
-</blockquote>
-<p>A page the agent could not open fails the step with the agent&#39;s reason: a
-host its <code>--allow</code> does not include, a name its DNS does not know, a port
-nothing listens on.</p>
-<h2 id="with-mcp">With MCP<a class="anchor" href="#with-mcp" aria-label="Link to this section">#</a></h2>
-<p>An agent working through <a href="/docs/mcp">MCP</a> names a tunnel when it connects:
-<code>https://connect.runbrowser.dev/mcp?tunnel=staging</code>. Every page of that
-connection opens through it, and private addresses (<code>localhost</code>, <code>10.…</code>,
-<code>*.internal</code>), which are refused otherwise, are allowed.</p>
-<h2 id="bot-walls">Bot walls<a class="anchor" href="#bot-walls" aria-label="Link to this section">#</a></h2>
-<p>A site behind a bot wall sees the machine running the agent, not us, so
-allowlisting <a href="/docs/guide-checks#letting-our-browsers-in">our egress IP</a> does
-nothing for a check that goes through a tunnel. A check the wall stops says so
-and names the tunnel; let that machine&#39;s address in instead.</p>
-
-    <nav class="pager">
-      <a class="prev" href="/docs/guide-azure-devops"><span>Previous</span>Azure DevOps</a>
-      <a class="next" href="/docs/guide-autopilot"><span>Next</span>Autopilot</a>
-    </nav>
-    <hr>
-    <p class="foot">
-      Something wrong, missing, or just annoying here?
-      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Private%20sites%3A%20the%20tunnel">Tell us</a> —
-      we'd rather fix it than have you work around it.
-    </p>
-    <p class="updated">Last updated 2026-12-21</p>
+</div>
+    <a class="next-page" href="/docs/guide-autopilot">Next: Autopilot</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Private%20sites">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
-    <a class="toc-2" href="#what-reaches-what">What reaches what</a>
-    <a class="toc-2" href="#running-it">Running it</a>
-    <a class="toc-2" href="#from-a-ci-job">From a CI job</a>
-    <a class="toc-2" href="#when-it-is-not-there">When it is not there</a>
-    <a class="toc-2" href="#with-mcp">With MCP</a>
-    <a class="toc-2" href="#bot-walls">Bot walls</a>
+    <a href="#set-it-up">Set it up</a>
+    <a href="#what-it-can-reach">What it can reach</a>
+    <a href="#in-a-build">In a build</a>
+    <a href="#when-something-is-wrong">When something is wrong</a>
+    <a href="#all-settings">All settings</a>
   </aside>
 </div>
 <script src="/assets/docs.js" defer></script>

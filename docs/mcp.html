@@ -4,440 +4,175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCP server — runbrowser docs</title>
-<meta name="description" content="The gateway exposes an [MCP](https://modelcontextprotocol.io) endpoint at `/mcp`, so any MCP-aware agent — Claude Desktop, Claude Code, Cursor, OpenCode, a">
+<meta name="description" content="Give Claude, Cursor or any other MCP agent a real browser.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="docs-header">
-  <a class="logo" href="/">
-    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
-    <span>runbrowser <span class="logo-docs">docs</span></span>
-  </a>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
   </button>
-  <a class="back" href="/">runbrowser.dev &rarr;</a>
+  <a class="home" href="/">runbrowser.dev</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
-    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
   </div>
 </div>
 
 <div class="layout">
-  <nav class="sidebar">
-    <span class="nav-title">Get started</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
-        <a class="nav-link " href="/docs/concepts">Concepts</a>
-    </div>
-
-    <span class="nav-title nav-title-spaced">Guides</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-checks">Checks</a>
-        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
-        <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
-        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">API reference</summary>
-      <div class="nav-api">
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
-            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
-            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
-            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
-            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
-            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
-            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
-            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
-          
-        </div>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">Integrations</span>
-    <div class="nav-links">
-        <a class="nav-link active" href="/docs/mcp">MCP server</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">Unlisted</summary>
-      <div class="nav-links">
-        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
-        <a class="nav-link " href="/docs/platform-concepts">Platform concepts</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">More</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/errors">Errors</a>
-        <a class="nav-link" href="/#pricing">Pricing</a>
-        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link active" aria-current="page" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
     </div>
   </nav>
   <main class="prose">
-    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>MCP server</span></div>
 <h1 id="mcp-server">MCP server</h1>
-<p>The gateway exposes an <a href="https://modelcontextprotocol.io">MCP</a> endpoint at
-<code>/mcp</code>, so any MCP-aware agent — Claude Desktop, Claude Code, Cursor,
-OpenCode, a LangGraph node — can use a real browser as a tool with no SDK
-and no glue code.</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="https://connect.runbrowser.dev/mcp     Authorization: Bearer ab_yourkey">Copy</button></div><pre class="language-"><code>https://connect.runbrowser.dev/mcp     Authorization: Bearer ab_yourkey</code></pre></div><p>Transport is Streamable HTTP (protocol <code>2025-06-18</code>, with <code>2025-03-26</code>
-accepted for older clients).</p>
-<h2 id="connecting">Connecting<a class="anchor" href="#connecting" aria-label="Link to this section">#</a></h2>
-<p>Most desktop clients still launch MCP servers as subprocesses, so they
-reach a remote server through the <code>mcp-remote</code> bridge:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;mcpServers&quot;: {
-    &quot;runbrowser&quot;: {
-      &quot;command&quot;: &quot;npx&quot;,
-      &quot;args&quot;: [
-        &quot;-y&quot;, &quot;mcp-remote&quot;,
-        &quot;https://connect.runbrowser.dev/mcp&quot;,
-        &quot;--header&quot;, &quot;Authorization: Bearer ab_yourkey&quot;
-      ]
-    }
-  }
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
+<p>Give Claude, Cursor or any other MCP agent a real browser.</p>
+<h2 id="connect">Connect<a class="anchor" href="#connect" aria-label="Link to this section">#</a></h2>
+<p>In Claude Code:</p>
+<div class="code-block"><pre class="language-bash wrap"><code>claude mcp <span class="token function">add</span> <span class="token parameter variable">--transport</span> http runbrowser https://connect.runbrowser.dev/mcp <span class="token punctuation">\</span>
+  <span class="token parameter variable">--header</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span></code></pre><button class="copy" type="button" data-code="claude mcp add --transport http runbrowser https://connect.runbrowser.dev/mcp \
+  --header &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot;">Copy</button></div><p>In an app that starts MCP servers as programs, such as Claude Desktop:</p>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
   <span class="token property">"mcpServers"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
     <span class="token property">"runbrowser"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
       <span class="token property">"command"</span><span class="token operator">:</span> <span class="token string">"npx"</span><span class="token punctuation">,</span>
       <span class="token property">"args"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-        <span class="token string">"-y"</span><span class="token punctuation">,</span> <span class="token string">"mcp-remote"</span><span class="token punctuation">,</span>
-        <span class="token string">"https://connect.runbrowser.dev/mcp"</span><span class="token punctuation">,</span>
+        <span class="token string">"-y"</span><span class="token punctuation">,</span> <span class="token string">"mcp-remote"</span><span class="token punctuation">,</span> <span class="token string">"https://connect.runbrowser.dev/mcp"</span><span class="token punctuation">,</span>
         <span class="token string">"--header"</span><span class="token punctuation">,</span> <span class="token string">"Authorization: Bearer ab_yourkey"</span>
       <span class="token punctuation">]</span>
     <span class="token punctuation">}</span>
   <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre></div><p>Clients with native remote-server support (including Claude Code via
-<code>claude mcp add --transport http</code>) can point straight at the URL with the
-same header.</p>
-<p>For a site only your network reaches, add <code>?tunnel=&lt;name&gt;</code> to the URL
-(<code>https://connect.runbrowser.dev/mcp?tunnel=staging</code>) and run
-<a href="/docs/guide-tunnel"><code>runbrowser-tunnel</code></a> where the site can be opened. Every page
-of that connection opens through it, and private addresses such as
-<code>localhost</code> and <code>10.…</code>, refused otherwise, are allowed. Tunnels are on the
-Business plan.</p>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;mcpServers&quot;: {
+    &quot;runbrowser&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [
+        &quot;-y&quot;, &quot;mcp-remote&quot;, &quot;https://connect.runbrowser.dev/mcp&quot;,
+        &quot;--header&quot;, &quot;Authorization: Bearer ab_yourkey&quot;
+      ]
+    }
+  }
+}">Copy</button></div><p>For a site only your network can open, add <code>?tunnel=staging</code> to the address and
+run <a href="/docs/guide-tunnel">the tunnel</a>.</p>
 <h2 id="tools">Tools<a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
-<p>Twelve tools, all driving one real Chrome that belongs to your MCP session:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>What it&#39;s for</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>browser_navigate</code></td>
-<td>Open a URL in this session&#39;s persistent browser.</td>
+<td><code class="name">browser_navigate</code></td>
+<td>Opens a page</td>
 </tr>
 <tr>
-<td><code>browser_click</code></td>
-<td>Click the first element matching a CSS selector.</td>
+<td><code class="name">browser_snapshot</code></td>
+<td>Lists what can be clicked or filled in, with a selector for each</td>
 </tr>
 <tr>
-<td><code>browser_type</code></td>
-<td>Type into an element, optionally pressing Enter. Reports whether the page navigated, changed in place, or neither.</td>
+<td><code class="name">browser_click</code></td>
+<td>Clicks</td>
 </tr>
 <tr>
-<td><code>browser_press_key</code></td>
-<td>Send a single key — Enter, Escape, Tab, an arrow — to the page or a focused element.</td>
+<td><code class="name">browser_type</code></td>
+<td>Types, and can press Enter</td>
 </tr>
 <tr>
-<td><code>browser_select_option</code></td>
-<td>Choose an option in a <code>&lt;select&gt;</code>, by value or by visible label.</td>
+<td><code class="name">browser_press_key</code></td>
+<td>Presses one key</td>
 </tr>
 <tr>
-<td><code>browser_wait_for</code></td>
-<td>Wait for a selector — or, with no selector, for the page to stop changing.</td>
+<td><code class="name">browser_select_option</code></td>
+<td>Chooses from a dropdown</td>
 </tr>
 <tr>
-<td><code>browser_snapshot</code></td>
-<td>List the visible interactive elements, each with a selector you can reuse.</td>
+<td><code class="name">browser_wait_for</code></td>
+<td>Waits for an element, or for the page to settle</td>
 </tr>
 <tr>
-<td><code>browser_get_content</code></td>
-<td>Read the page, or one region of it, as text or HTML.</td>
+<td><code class="name">browser_get_content</code></td>
+<td>Reads the page, or one part of it</td>
 </tr>
 <tr>
-<td><code>browser_evaluate</code></td>
-<td>Run your own JavaScript in the page and get JSON back.</td>
+<td><code class="name">browser_evaluate</code></td>
+<td>Runs your JavaScript and returns the result</td>
 </tr>
 <tr>
-<td><code>browser_dismiss_consent</code></td>
-<td>Decline a cookie banner. Never accepts one.</td>
+<td><code class="name">browser_dismiss_consent</code></td>
+<td>Declines a cookie banner</td>
 </tr>
 <tr>
-<td><code>browser_screenshot</code></td>
-<td>PNG of the current page.</td>
+<td><code class="name">browser_screenshot</code></td>
+<td>Takes a picture</td>
 </tr>
 <tr>
-<td><code>browser_close</code></td>
-<td>Release the browser and stop the meter.</td>
+<td><code class="name">browser_close</code></td>
+<td>Closes the browser</td>
 </tr>
 </tbody></table>
-</div><blockquote>
-<p><strong>Unlisted.</strong> With <code>RUNBROWSER_SURFACE=full</code>, <code>tools/list</code> also has <code>fetch</code> (one URL over plain HTTP, no JavaScript), <code>search</code> (web search) and <code>extract</code> (URL + JSON Schema → structured JSON). On a RunBrowser account they are left out, and calling one returns &quot;unknown tool&quot;. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<h3 id="landing-on-a-page-youve-never-seen">Landing on a page you&#39;ve never seen<a class="anchor" href="#landing-on-a-page-youve-never-seen" aria-label="Link to this section">#</a></h3>
-<p>The awkward moment in browser automation is the first one: you are on a page,
-you do not know its structure, and every tool wants a CSS selector you do not
-have. Three tools exist for exactly that.</p>
-<p><strong>Wait without naming anything.</strong> <code>browser_wait_for</code> with no selector waits
-for the page to stop changing — the DOM to settle and in-flight fetch/XHR to
-finish. Use it when you cannot name an element to wait for, which on an
-unfamiliar SPA is always. (<code>readyState</code> is no help: it goes <code>complete</code> before
-the request that fills the page has even started.)</p>
-<p><strong>Then look at what&#39;s there.</strong> <code>browser_snapshot</code> lists the visible,
-interactive elements with a ready-made selector for each:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="12 interactive elements:
-  [button] Flights
-      selector: #\37
-  [input/text] Where from?
-      selector: input[aria-label=&quot;Where from?&quot;]">Copy</button></div><pre class="language-"><code>12 interactive elements:
-  [button] Flights
-      selector: #\37
-  [input/text] Where from?
-      selector: input[aria-label=&quot;Where from?&quot;]</code></pre></div><p>Hand those selectors straight to <code>browser_click</code> or <code>browser_type</code>. It is far
-cheaper than reading the HTML and guessing.</p>
-<p><strong>Read only what you need.</strong> <code>browser_get_content</code> takes a <code>selector</code>, so you
-can pull one region instead of the whole document. On a real app that is the
-difference between 1,400 characters and 120,000 — and the large number is
-context you no longer have for reasoning.</p>
-<p><strong>And when none of that fits, write the code.</strong> <code>browser_evaluate</code> runs your
-own JavaScript in the page and returns JSON:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-code="return [...document.querySelectorAll('li')]
-  .filter(li =&gt; li.innerText.includes('CHQ'))
-  .map(li =&gt; li.innerText.match(/€[\d,]+/)?.[0])">Copy</button></div><pre class="language-javascript"><code><span class="token keyword">return</span> <span class="token punctuation">[</span><span class="token operator">...</span>document<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span><span class="token string">'li'</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
-  <span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token parameter">li</span> <span class="token operator">=></span> li<span class="token punctuation">.</span>innerText<span class="token punctuation">.</span><span class="token function">includes</span><span class="token punctuation">(</span><span class="token string">'CHQ'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
-  <span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">li</span> <span class="token operator">=></span> li<span class="token punctuation">.</span>innerText<span class="token punctuation">.</span><span class="token function">match</span><span class="token punctuation">(</span><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">€[\d,]+</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">)</span><span class="token operator">?.</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">)</span></code></pre></div><p>It is the escape hatch for anything the other tools do not cover. A DOM node
-or other unserialisable value is reported as such rather than silently
-arriving as <code>{}</code>.</p>
-<h3 id="cookie-banners">Cookie banners<a class="anchor" href="#cookie-banners" aria-label="Link to this section">#</a></h3>
-<p><code>browser_navigate</code> declines consent banners automatically, so they stop
-covering the page. It only ever chooses reject/decline — <strong>never accept</strong> —
-because declining needs no authority from anyone, while agreeing to data
-processing on your behalf is not ours to do.</p>
-<p>A banner offering no way to say no is left alone and reported:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="(a consent dialog is present and offers no decline option; it was left alone)">Copy</button></div><pre class="language-"><code>(a consent dialog is present and offers no decline option; it was left alone)</code></pre></div><p>The same applies when refusal is hidden behind a settings page: that path
-leaves the page you asked for, so it is named rather than followed. Call
-<code>browser_dismiss_consent</code> directly if a banner appears later in a flow.</p>
-<h3 id="error-pages">Error pages<a class="anchor" href="#error-pages" aria-label="Link to this section">#</a></h3>
-<p>An error page looks like any other page to a reader, so the tools that can land
-on one say when they have:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Loaded https://shop.example.com/gone
-Title: The Lamp Shop
-[HTTP 404 — the server says this is an error page]">Copy</button></div><pre class="language-"><code>Loaded https://shop.example.com/gone
-Title: The Lamp Shop
-[HTTP 404 — the server says this is an error page]</code></pre></div><p>Where the answer is 403, 429 or 503 and a bot wall is in the way, the line names
-the wall instead:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[HTTP 403 — a bot wall (Cloudflare) is in the way, not the page]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span>HTTP <span class="token number">403</span> — a bot wall (Cloudflare) is in the way<span class="token punctuation">,</span> not the page<span class="token punctuation">]</span></code></pre></div><p>What is on screen is then the wall, and the page behind it was never seen. We
-don&#39;t get past walls: the site has to allowlist our egress IP.</p>
-<p>That holds for a click or a form that led there, not only for
-<code>browser_navigate</code>. It is not a failed call: the page is open and can be read.
-An address that opens no page at all is one, with the reason:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="the page could not be opened: the server refused the connection (net::ERR_CONNECTION_REFUSED)">Copy</button></div><pre class="language-"><code>the page could not be opened: the server refused the connection (net::ERR_CONNECTION_REFUSED)</code></pre></div><p>For code, every tool that looked at a page returns its status in the result&#39;s
-<code>_meta</code>:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;_meta&quot;: { &quot;page&quot;: { &quot;httpStatus&quot;: 404, &quot;failed&quot;: false } } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"_meta"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"page"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"httpStatus"</span><span class="token operator">:</span> <span class="token number">404</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p><code>httpStatus</code> is the document&#39;s own, after redirects. <code>failed</code> means nothing
-answered, and <code>httpStatus</code> is then 0. <code>wall</code> names the bot wall in the way,
-such as <code>Cloudflare</code> or <code>DataDome</code>, and is absent when there is none.</p>
-<h3 id="alerts-confirm-boxes-and-prompts">Alerts, confirm boxes and prompts<a class="anchor" href="#alerts-confirm-boxes-and-prompts" aria-label="Link to this section">#</a></h3>
-<p>A dialog stops the page until it is answered, so every one is answered the
-moment it opens, during the call that set it off, and reported with that
-call&#39;s result:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Clicked #delete
-The page showed a confirm box: &quot;Delete this order?&quot;. Answered OK. Repeat the action with dialog: &quot;dismiss&quot; to answer Cancel.">Copy</button></div><pre class="language-"><code>Clicked #delete
-The page showed a confirm box: &quot;Delete this order?&quot;. Answered OK. Repeat the action with dialog: &quot;dismiss&quot; to answer Cancel.</code></pre></div><p>The default is what a person who clicked that button means: OK to a confirm
-box, the page&#39;s own suggestion to a prompt, and &quot;leave&quot; to a page that asks
-before it is left. <code>browser_navigate</code>, <code>browser_click</code>, <code>browser_type</code>,
-<code>browser_press_key</code> and <code>browser_select_option</code> take <code>dialog: &quot;dismiss&quot;</code> to
-answer a confirm box or prompt with Cancel, and <code>dialogText</code> for what to type
-into a prompt:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#delete&quot;, &quot;dialog&quot;: &quot;dismiss&quot; } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#delete"</span><span class="token punctuation">,</span> <span class="token property">"dialog"</span><span class="token operator">:</span> <span class="token string">"dismiss"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p>An alert has only one button and is always acknowledged. For code, the dialogs
-are also in <code>_meta.dialogs</code>, each with its <code>type</code>, <code>message</code> and <code>answer</code>.</p>
-<p>A dialog the page opens on its own between calls, on a timer, is answered OK
-as soon as it opens, and the next call says so:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Between calls the page showed a confirm box on its own: &quot;Stay signed in?&quot;. Answered OK.">Copy</button></div><pre class="language-"><code>Between calls the page showed a confirm box on its own: &quot;Stay signed in?&quot;. Answered OK.</code></pre></div><p>In <code>_meta.dialogs</code> it has <code>&quot;betweenCalls&quot;: true</code>.</p>
-<h3 id="multi-step-flows">Multi-step flows<a class="anchor" href="#multi-step-flows" aria-label="Link to this section">#</a></h3>
-<p>Anything that loads content asynchronously needs <code>browser_wait_for</code> between
-the action and the read — otherwise you are reading whatever happened to be
-on screen when the call landed. <code>browser_type</code> with <code>submit: true</code> tells you
-whether the page navigated, and names the URL it reached. A search that a
-script answers without leaving the page is reported as having changed in
-place, and the call returns once its requests have been answered. Only if
-neither happened does it suggest clicking the submit button instead. A form
-with more than one field and no submit button is one of those: browsers do not
-send it on Enter.</p>
-<p>When you already know the steps, let the action do the waiting. <code>browser_click</code>,
-<code>browser_type</code>, <code>browser_press_key</code> and <code>browser_select_option</code> take a
-<code>timeoutMs</code>:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#next&quot;, &quot;timeoutMs&quot;: 10000 } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#next"</span><span class="token punctuation">,</span> <span class="token property">"timeoutMs"</span><span class="token operator">:</span> <span class="token number">10000</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p>It waits up to that long for the element to appear, be enabled and be uncovered,
-and acts as soon as it is. Afterwards it waits up to that long again for the
-requests the action set off, so the next call sees the result rather than the
-page as it was. Without <code>timeoutMs</code> the action happens at once, or fails at once.</p>
-<p>A click that opens another page is always waited for, up to 45 seconds: the
-browser cannot be asked anything until that page arrives.</p>
-<h2 id="how-sessions-work">How sessions work<a class="anchor" href="#how-sessions-work" aria-label="Link to this section">#</a></h2>
-<p><code>initialize</code> returns an <code>Mcp-Session-Id</code>. Send it on every subsequent
-request; the server ties it to one browser.</p>
-<p>The browser is created <strong>lazily</strong>, on the first <code>browser_*</code> call, so
-connecting starts nothing and costs nothing. Once it exists it counts like
-any browser we run for you: your plan&#39;s browsers at once, its monthly
-browser time and the idle timer all apply.</p>
-<p>Each tool call reattaches to that browser, acts, and parks it again, so the
-page, its cookies and a sign-in carry over from one call to the next.
-While it is parked its idle timer runs, so a browser nobody calls is
-released (see below).</p>
-<p>Three things end a browser:</p>
+</div><p><strong>On a page it has never seen,</strong> an agent does best with <code>browser_wait_for</code>, then
+<code>browser_snapshot</code>, then a click. Reading one part with <code>browser_get_content</code> and
+a <code>selector</code> saves a lot of tokens.</p>
+<h2 id="what-it-tells-the-agent">What it tells the agent<a class="anchor" href="#what-it-tells-the-agent" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><code>browser_close</code> — the polite path, and what the tool description tells
-the model to do when it&#39;s finished.</li>
-<li><code>DELETE /mcp</code> with the session header — what a well-behaved client sends
-when the user closes it.</li>
-<li>Idle timeout — the browser&#39;s own idle window, plus a 30-minute sweep of
-MCP sessions nobody has touched.</li>
+<li><strong>Error pages.</strong> The answer says <code>[HTTP 404 — the server says this is an error page]</code>,
+or names the bot wall in the way.</li>
+<li><strong>Dialogs.</strong> They are answered OK, and the answer says so. To cancel, repeat the
+action with <code>&quot;dialog&quot;: &quot;dismiss&quot;</code>. For a prompt, <code>dialogText</code> is what to type.</li>
+<li><strong>Cookie banners.</strong> Declined for you, never accepted. A banner with no way to
+decline is left alone and mentioned.</li>
 </ul>
-<p>A gateway restart drops MCP sessions. Clients get a <code>404</code> and
-re-initialize, which the spec requires them to handle.</p>
-<h2 id="errors">Errors<a class="anchor" href="#errors" aria-label="Link to this section">#</a></h2>
-<p>Two kinds, deliberately distinguished:</p>
-<ul>
-<li><strong>Protocol errors</strong> (JSON-RPC <code>error</code>) for unknown tools and malformed
-arguments — the call itself was invalid. <code>fetch</code>, <code>search</code> and <code>extract</code> are
-unknown tools unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>.</li>
-<li><strong>Execution failures</strong> (a result with <code>isError: true</code>) for everything
-else: no element matched the selector, quota exhausted, page wouldn&#39;t
-load. The model sees the message and can adapt, where a protocol error
-would just abort.</li>
-</ul>
-<p>Quota and concurrency rejections are phrased for a model rather than an
-operator — &quot;monthly browser-time quota exhausted (3600 of 3600 seconds
-used)&quot; rather than a bare 429.</p>
-<h2 id="security-notes">Security notes<a class="anchor" href="#security-notes" aria-label="Link to this section">#</a></h2>
-<ul>
-<li>Every request is authenticated with your API key, and the org is
-re-checked on each call, so revoking a key kills its MCP sessions
-immediately and a leaked session id is useless to another org.</li>
-<li>Requests carrying an <code>Origin</code> header are refused unless it is on the
-allow-list. Real MCP clients aren&#39;t browsers and don&#39;t send one; this is
-the spec&#39;s DNS-rebinding guard.</li>
-<li><code>GET /mcp</code> returns 405. There are no server-initiated messages, so
-there&#39;s no stream to open.</li>
-</ul>
-<h2 id="testing-it">Testing it<a class="anchor" href="#testing-it" aria-label="Link to this section">#</a></h2>
-<p>If you run the platform yourself, <code>make mcp</code> drives the whole surface
-against a running stack: initialize, <code>tools/list</code>, every tool,
-click-through navigation, a deliberate bad selector, then teardown.</p>
+<p>Your code can read the same from <code>_meta</code>: <code>page.httpStatus</code>, <code>page.failed</code>,
+<code>page.wall</code> and <code>dialogs</code>.</p>
+<h2 id="waiting">Waiting<a class="anchor" href="#waiting" aria-label="Link to this section">#</a></h2>
+<p>Pass <code>timeoutMs</code> to click, type, press or select. It waits for the element, acts,
+then waits for what the action loads:</p>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#next"</span><span class="token punctuation">,</span> <span class="token property">"timeoutMs"</span><span class="token operator">:</span> <span class="token number">10000</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#next&quot;, &quot;timeoutMs&quot;: 10000 } }">Copy</button></div><h2 id="the-browser">The browser<a class="anchor" href="#the-browser" aria-label="Link to this section">#</a></h2>
+<p>It starts with the first <code>browser_*</code> call, and keeps its page and sign-in between
+calls. It closes with <code>browser_close</code>, when the client disconnects, or when nobody
+uses it for a while. Its time counts toward your
+<a href="/docs/plans#the-other-tools">browser hours</a>.</p>
+<p>After 30 idle minutes the MCP session ends too, and the next call answers <code>404</code>.
+Clients connect again by themselves. See <a href="/docs/errors#mcp-server">errors</a>.</p>
 
-    <nav class="pager">
-      <a class="prev" href="/docs/errors"><span>Previous</span>Errors</a>
-      <a class="next" href="/docs/unlisted"><span>Next</span>Unlisted endpoints</a>
-    </nav>
-    <hr>
-    <p class="foot">
-      Something wrong, missing, or just annoying here?
-      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20MCP%20server">Tell us</a> —
-      we'd rather fix it than have you work around it.
-    </p>
-    <p class="updated">Last updated 2026-12-21</p>
+    <a class="next-page" href="/docs/plans">Next: Plans and limits</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20MCP%20server">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
-    <a class="toc-2" href="#connecting">Connecting</a>
-    <a class="toc-2" href="#tools">Tools</a>
-    <a class="toc-3" href="#landing-on-a-page-youve-never-seen">Landing on a page you've never seen</a>
-    <a class="toc-3" href="#cookie-banners">Cookie banners</a>
-    <a class="toc-3" href="#error-pages">Error pages</a>
-    <a class="toc-3" href="#alerts-confirm-boxes-and-prompts">Alerts, confirm boxes and prompts</a>
-    <a class="toc-3" href="#multi-step-flows">Multi-step flows</a>
-    <a class="toc-2" href="#how-sessions-work">How sessions work</a>
-    <a class="toc-2" href="#errors">Errors</a>
-    <a class="toc-2" href="#security-notes">Security notes</a>
-    <a class="toc-2" href="#testing-it">Testing it</a>
+    <a href="#connect">Connect</a>
+    <a href="#tools">Tools</a>
+    <a href="#what-it-tells-the-agent">What it tells the agent</a>
+    <a href="#waiting">Waiting</a>
+    <a href="#the-browser">The browser</a>
   </aside>
 </div>
 <script src="/assets/docs.js" defer></script>
