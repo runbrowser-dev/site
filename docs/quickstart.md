@@ -9,7 +9,7 @@ works the steps out again and asks a person "real bug, or fine?", with the page
 before and after. On Team and up, a build that runs it fails until somebody
 answers.
 
-The words used here (run, re-derivation, suite) are explained in
+The words used here (run, AI learning, suite) are explained in
 [Concepts](concepts.md).
 
 ## 1. Get a key
@@ -73,13 +73,13 @@ curl https://api.runbrowser.dev/v1/checks/$CHECK_ID/runs \
   {
     "runId": "…", "checkId": "…", "status": "passed",
     "detail": "learned in 4 step(s), watching 2 — confirmed by an immediate replay",
-    "results": "[…]", "costMicros": 4500,
+    "results": "[…]", "learnings": 1,
     "startedAt": "2026-08-23T12:00:00Z", "durationMs": 52000
   }
 ]
 ```
 
-From here on every run is a replay with no model, and its `costMicros` is 0.
+From here on every run is a replay with no model, and its `learnings` is 0.
 `POST /v1/checks/$CHECK_ID/run` runs it now and answers with the run. Starting
 runs with an API key, as that call and the rest of this page do, is on Starter
 and up; on Free the call answers `403 not_in_plan`, and checks run on their
@@ -166,14 +166,15 @@ curl -sS --fail-with-body -X POST https://api.runbrowser.dev/v1/suites/$SUITE_ID
 ## What you're billed for
 
 Plans are priced by runs. A run replays steps that are already known, so it is
-cheap. A re-derivation runs a model, so it has its own, smaller allowance. Each
+cheap. Working a check out runs a model, the first time and again after a page
+changed, so those are counted apart, as AI learnings. Each
 plan also caps how many checks you have. On a paid plan, going past the allowance is billed up to a ceiling
 rather than stopping your checks. See [plans and the month](concepts.md#plans-and-the-month) and
 [going over](guide-checks.md#going-over).
 
 ## Next
 
-- [Concepts](concepts.md) — runs, re-derivations, suites, sign-ins, tunnels and plans on one page
+- [Concepts](concepts.md) — runs, AI learnings, suites, sign-ins, tunnels and plans on one page
 - [Checks](guide-checks.md) — what a check watches, heals, schedules and alerts
 - [Autopilot](guide-autopilot.md) — run a task once and see the facts behind the answer
 - [MCP server](mcp.md) — browser tools for any MCP-aware agent

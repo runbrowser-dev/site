@@ -60,7 +60,8 @@ run that passes, or resuming it, puts it back on its schedule.
 
 When a step can no longer be carried out, the usual cause is that the markup
 moved. The check works the journey out again with the model. That is a
-**re-derivation**, and when it finds a way through, the run is `healed`.
+**re-derivation**, and when it finds a way through, the run is `healed`. It uses
+an [AI learning](#plans-and-the-month), as the first time did.
 
 A heal is a **question**, never a silent fix. Somebody in your organisation is
 asked "real bug, or fine?", with the page before and after, the old steps
@@ -145,14 +146,18 @@ how our browsers present themselves.
 ## Plans and the month
 
 Plans are priced by **runs**. A run replays known steps, so runs are cheap to
-give. A **re-derivation** runs a model, so it has its own, smaller allowance.
+give. Working a check's steps out runs a model, so that has its own, smaller
+allowance, counted in **AI learnings**: one each time a check is learned, the
+first time or again after a page changed. A very long journey takes more than
+one, up to nine. A replay takes none, and an attempt that finds no way through
+counts too, because the model did the work.
 
 | | Free | Starter | Team | Business |
 |---|---|---|---|---|
 | Price | €0 | €49/mo | €249/mo | €799/mo |
 | Checks | 25 | 250 | unlimited | unlimited |
 | Runs a month | 1,000 | 15,000 | 100,000 | 500,000 |
-| Re-derivations a month | 25 | 200 | 1,000 | 5,000 |
+| AI learnings a month | 50 | 500 | 2,500 | 8,000 |
 | Runs at once | 1 | 3 | 10 | 30 |
 | Fastest schedule | hourly | 15 min | 5 min | 5 min |
 | Runs from CI (with an API key) | — | ✓ | ✓ | ✓ |
@@ -168,7 +173,7 @@ an SLA and a DPA. Email [sales@runbrowser.dev](mailto:sales@runbrowser.dev).
 - **The month is a calendar month.** Allowances reset at 00:00 UTC on the
   1st, which is also when a paid plan bills.
 - **Going over doesn't stop your checks on a paid plan.** Extra runs are
-  €0.004 and extra re-derivations €0.05, up to a ceiling that defaults to your
+  €0.004 and extra AI learnings €0.05, up to a ceiling that defaults to your
   plan's price. Set it under **Plan & billing → Limits & caps**; set it to zero
   and going over is refused. On Free the allowance is a hard limit: checks
   pause until the 1st. See [going over](guide-checks.md#going-over).

@@ -278,14 +278,14 @@ checks run on their schedule and from the portal. <code>?tunnel=</code> below Bu
     &quot;runId&quot;: &quot;…&quot;, &quot;checkId&quot;: &quot;…&quot;, &quot;status&quot;: &quot;failed&quot;,
     &quot;detail&quot;: &quot;1 assertion(s) no longer hold: page no longer contains \&quot;€98.44\&quot;&quot;,
     &quot;results&quot;: &quot;[{\&quot;key\&quot;:\&quot;total\&quot;,\&quot;held\&quot;:false,\&quot;expected\&quot;:\&quot;€98.44\&quot;,\&quot;detail\&quot;:\&quot;…\&quot;}]&quot;,
-    &quot;costMicros&quot;: 0, &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 8400
+    &quot;learnings&quot;: 0, &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 8400
   }
 ]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span>
   <span class="token punctuation">{</span>
     <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"failed"</span><span class="token punctuation">,</span>
     <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"1 assertion(s) no longer hold: page no longer contains \"€98.44\""</span><span class="token punctuation">,</span>
     <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[{\"key\":\"total\",\"held\":false,\"expected\":\"€98.44\",\"detail\":\"…\"}]"</span><span class="token punctuation">,</span>
-    <span class="token property">"costMicros"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">8400</span>
+    <span class="token property">"learnings"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">8400</span>
   <span class="token punctuation">}</span>
 <span class="token punctuation">]</span></code></pre></div><p><code>status</code> is one of:</p>
 <div class="table-wrap"><table>
@@ -320,9 +320,8 @@ checks run on their schedule and from the portal. <code>?tunnel=</code> below Bu
 <code>reviewUrl</code> signed in to answer
 <a href="/docs/guide-checks#real-bug-or-fine">&quot;real bug, or fine?&quot;</a>; there is no endpoint
 for answering with an API key.</p>
-<p><code>costMicros</code> is zero for the overwhelming majority of runs, because a replay
-uses no model. It is non-zero only where a heal happened — which is exactly the
-number worth being able to see.</p>
+<p><code>learnings</code> is how many <a href="/docs/guide-checks#limits">AI learnings</a> the run used. It
+is zero for the overwhelming majority, because a replay uses no model.</p>
 <h3 id="get-v1suites"><code>GET /v1/suites</code><a class="anchor" href="#get-v1suites" aria-label="Link to this section">#</a></h3>
 <p>This org&#39;s suites, oldest first. Suites are made, and checks moved into them,
 in the dashboard under <strong>Checks</strong>. This is where a pipeline gets the
@@ -382,7 +381,7 @@ Business, <code>false</code> below.</p>
 this is <code>403</code> <code>not_in_plan</code>, as is <code>?tunnel=</code> below Business. <code>400</code>
 <code>empty_suite</code> means the suite has nothing to run, and <code>404</code> that there is no
 such suite in this org.</p>
-<p><code>GET /v1/checks/usage</code> shows this month&#39;s runs and re-derivations against the
+<p><code>GET /v1/checks/usage</code> shows this month&#39;s runs and AI learnings against the
 plan; see <a href="/docs/guide-checks#going-over">going over</a>.</p>
 <h2 id="browser-contexts">Browser contexts<a class="anchor" href="#browser-contexts" aria-label="Link to this section">#</a></h2>
 <p>A saved cookie jar, so a run does not have to log in again every time. A
@@ -477,7 +476,6 @@ question and gets a value.</p>
   &quot;evidence&quot;: &quot;{\&quot;site_name\&quot;:{\&quot;url\&quot;:\&quot;https://news.ycombinator.com/\&quot;,\&quot;quote\&quot;:\&quot;Hacker News\&quot;,\&quot;seenAt\&quot;:\&quot;…\&quot;}}&quot;,
   &quot;verdicts&quot;: &quot;{\&quot;site_name\&quot;:\&quot;passed\&quot;}&quot;,
   &quot;steps&quot;: 2,
-  &quot;costMicros&quot;: 4500,
   &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
   &quot;durationMs&quot;: 9800
 }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
@@ -489,7 +487,6 @@ question and gets a value.</p>
   <span class="token property">"evidence"</span><span class="token operator">:</span> <span class="token string">"{\"site_name\":{\"url\":\"https://news.ycombinator.com/\",\"quote\":\"Hacker News\",\"seenAt\":\"…\"}}"</span><span class="token punctuation">,</span>
   <span class="token property">"verdicts"</span><span class="token operator">:</span> <span class="token string">"{\"site_name\":\"passed\"}"</span><span class="token punctuation">,</span>
   <span class="token property">"steps"</span><span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span>
-  <span class="token property">"costMicros"</span><span class="token operator">:</span> <span class="token number">4500</span><span class="token punctuation">,</span>
   <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
   <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9800</span>
 <span class="token punctuation">}</span></code></pre></div><p><code>status</code> is <code>running</code>, <code>complete</code>, <code>failed</code>, <code>exhausted</code> or <code>abandoned</code>.
@@ -504,7 +501,6 @@ model talking rather than the web answering.</p>
 <p>Verdicts are <code>passed</code>, <code>failed</code> or <code>unresolved</code>. <code>unresolved</code> means no value
 was found at all, which is a different problem from finding the wrong one —
 do not collapse the two.</p>
-<p><code>costMicros</code> is micro-USD. Divide by 1,000,000.</p>
 <hr>
 <h2 id="mcp">MCP<a class="anchor" href="#mcp" aria-label="Link to this section">#</a></h2>
 <p><code>POST https://connect.runbrowser.dev/mcp</code> — Model Context Protocol over
@@ -1122,7 +1118,7 @@ own usage is in the dashboard.</p>
       <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20API%20reference">Tell us</a> —
       we'd rather fix it than have you work around it.
     </p>
-    <p class="updated">Last updated 2026-12-21</p>
+    <p class="updated">Last updated 2026-12-22</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

@@ -116,7 +116,7 @@ The latest 50 runs, newest first.
     "runId": "…", "checkId": "…", "status": "failed",
     "detail": "1 assertion(s) no longer hold: page no longer contains \"€98.44\"",
     "results": "[{\"key\":\"total\",\"held\":false,\"expected\":\"€98.44\",\"detail\":\"…\"}]",
-    "costMicros": 0, "startedAt": "2026-08-23T12:00:00Z", "durationMs": 8400
+    "learnings": 0, "startedAt": "2026-08-23T12:00:00Z", "durationMs": 8400
   }
 ]
 ```
@@ -136,9 +136,8 @@ The latest 50 runs, newest first.
 ["real bug, or fine?"](guide-checks.md#real-bug-or-fine); there is no endpoint
 for answering with an API key.
 
-`costMicros` is zero for the overwhelming majority of runs, because a replay
-uses no model. It is non-zero only where a heal happened — which is exactly the
-number worth being able to see.
+`learnings` is how many [AI learnings](guide-checks.md#limits) the run used. It
+is zero for the overwhelming majority, because a replay uses no model.
 
 ### `GET /v1/suites`
 
@@ -199,7 +198,7 @@ this is `403` `not_in_plan`, as is `?tunnel=` below Business. `400`
 `empty_suite` means the suite has nothing to run, and `404` that there is no
 such suite in this org.
 
-`GET /v1/checks/usage` shows this month's runs and re-derivations against the
+`GET /v1/checks/usage` shows this month's runs and AI learnings against the
 plan; see [going over](guide-checks.md#going-over).
 
 ## Browser contexts
@@ -342,7 +341,6 @@ question and gets a value.
   "evidence": "{\"site_name\":{\"url\":\"https://news.ycombinator.com/\",\"quote\":\"Hacker News\",\"seenAt\":\"…\"}}",
   "verdicts": "{\"site_name\":\"passed\"}",
   "steps": 2,
-  "costMicros": 4500,
   "startedAt": "2026-08-23T12:00:00Z",
   "durationMs": 9800
 }
@@ -362,8 +360,6 @@ model talking rather than the web answering.
 Verdicts are `passed`, `failed` or `unresolved`. `unresolved` means no value
 was found at all, which is a different problem from finding the wrong one —
 do not collapse the two.
-
-`costMicros` is micro-USD. Divide by 1,000,000.
 
 ---
 

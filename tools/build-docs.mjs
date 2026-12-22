@@ -541,7 +541,7 @@ const SNIPPET = `curl -X POST https://api.runbrowser.dev/v1/checks \\
 
 const cards = [
   ['quickstart', 'Quickstart', 'From an API key to a check that fails your build, in five calls.'],
-  ['concepts', 'Concepts', 'Runs, re-derivations, suites, sign-ins, tunnels and plans, on one page.'],
+  ['concepts', 'Concepts', 'Runs, AI learnings, suites, sign-ins, tunnels and plans, on one page.'],
   ['guide-checks', 'Checks', 'How a check is worked out once, replayed without a model, and repaired when the page moves.'],
   ['guide-github-actions', 'GitHub Actions', 'Run a suite after every deploy and fail the job when a check breaks.'],
   ['guide-azure-devops', 'Azure DevOps', 'The same in a pipeline, and the test plans you already have turned into checks.'],
