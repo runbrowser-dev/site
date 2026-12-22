@@ -177,8 +177,9 @@ const RESULT = { passed: 'passed', failed: 'failed', drifted: 'failed', healed: 
 renderer.tablecell = function (token) {
   const html = marked.Renderer.prototype.tablecell.call(this, token)
   // A name stays in one piece; a message may wrap like any sentence.
-  return html.replace(/^(<td[^>]*>)<code>([^\s<]+)<\/code>(<\/td>)?/, (_m, td, word, alone = '') =>
-    `${td}<code class="${alone && RESULT[word] ? `is-${RESULT[word]}` : 'name'}">${word}</code>${alone}`,
+  const isList = html.split('<code>').length > 2
+  return html.replace(/^(<td[^>]*>)<code>([^\s<]+)<\/code>/, (_m, td, word) =>
+    `${td}<code class="${RESULT[word] && !isList ? `is-${RESULT[word]}` : 'name'}">${word}</code>`,
   )
 }
 

@@ -8,12 +8,11 @@ Search for the code or message you got.
 |---|---|---|
 | 400, 409, 413, 415 | No | Something in the request is wrong. The answer says what |
 | 401 | No | The key is missing, wrong or revoked |
-| 402 | No | A spending limit is reached. Raise it, or wait for the 1st |
-| 403 | No | Your plan doesn't include this |
+| 403 | No | Your plan doesn't include this, or the account is suspended |
 | 404 | No | We can't find that id in your organisation |
 | 429 | Usually not | A plan limit. Only `concurrency limit reached for this org` clears by itself |
 | 502, 504 | Yes | The browser failed, or the page was too slow |
-| 503 | Yes | We are full. Wait as long as `Retry-After` says |
+| 503 | Yes | We are full. Wait as long as `Retry-After` says. Not for `llm_not_configured` |
 
 Wait a little longer after each try, and stop after a few.
 [An example](#a-retry-that-works) is below.
@@ -61,15 +60,15 @@ Open the run to see its message.
 |---|---|---|
 | `the server answered HTTP 404` | The page is an error page | Fix the page. If it is meant, say so in the task |
 | `a bot wall (…) blocked the check` | The site turned our browser away | [Let our address in](guide-checks.md#letting-our-browsers-in) |
-| `signed out: …` | The saved sign-in expired | Run the check that signs in |
+| `signed out: …` | The saved sign-in expired | Run the check that signs in, then resume this one if it paused |
 | `the site is not the way this check says it must be` | On the first run, the page did not match your task | Fix the site or the task |
 | `could not see everything this check is for` | An imported test case expects something no page shows | Write what the page shows, and import again |
-| `this month's allowance of … runs is used up` | Free has no extra runs | Move up, or resume it on the 1st |
+| `this month's allowance of … runs is used up` | Free has no extra runs | Move up or wait for the 1st, then resume the check |
 | `this month's overage ceiling of … is reached` | Your spending limit | Raise it, or move up, then resume the check |
 | `overage is switched off for this org` | Your spending limit is zero | The same |
-| `… AI learnings is used up` | None left to work out the steps. Other checks keep running | Move up, raise the limit, or wait for the 1st |
+| `… AI learnings is used up` | None left to work out the steps. Other checks keep running | Move up, raise the limit, or wait for the 1st. Then resume the check if it paused |
 | `it needed more AI work than one task may use` | The task is too long | Split it into shorter ones |
-| `extra usage waits until an unpaid invoice is settled` | A card payment failed | Pay under **Plan & billing** |
+| `extra usage waits until an unpaid invoice is settled` | A card payment failed | Pay under **Plan & billing**, then resume the check |
 | `your organisation has reached its AI limit for this month` | A safety limit of ours | [Write to us](mailto:hi@runbrowser.dev) |
 | `AI work is paused on our side until 00:00 UTC` | A safety stop of ours. Other checks keep running | Run it again tomorrow |
 

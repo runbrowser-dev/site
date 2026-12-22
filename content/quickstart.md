@@ -20,7 +20,7 @@ Every later run repeats the steps without AI.
 |---|---|
 | `passed` | All good |
 | `failed` | The page says something else, or answered with an error |
-| `healed` | The page changed and we found another way. [You decide](guide-checks.md#real-bug-or-fine) if that is fine |
+| `healed`, shown as **changed** | The page changed and we found another way. [You decide](guide-checks.md#real-bug-or-fine) if that is fine |
 
 There are [two more](guide-checks.md#what-can-happen), and they are rare.
 

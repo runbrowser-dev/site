@@ -28,13 +28,14 @@ Say what to do, then what must be true:
 |---|---|---|
 | `passed` | Every step worked and everything still holds | Nothing |
 | `failed` | The page says something else, or answered with an error | Fix your site |
-| `healed` | A step stopped working, and we found another way | [Answer the question](#real-bug-or-fine) |
+| `healed`, shown as **changed** | A step stopped working, and we found another way | [Answer the question](#real-bug-or-fine) |
 | `drifted` | A step stopped working, and we found no other way | Look at the page. If the task no longer fits it, make a new check |
 | `error` | The check could not run. The message says why | Follow the message |
 
 After three bad runs in a row a check **pauses itself**. A run that passes brings
 it back, and so does **Resume**. Suites still run it, so your build stays red
-until the site is fixed. A check that *you* pause is left out of suites.
+until the site is fixed. If the fix changed the page, press **Resume** so it can
+work out new steps. A check that *you* pause is left out of suites.
 
 ## Real bug, or fine?
 
@@ -54,8 +55,8 @@ whether the change was meant. So we ask, and show you:
 If the bug gets fixed but the page looks different, press **It's fixed, but looks
 different now**. If the page goes back to how it was, the question disappears.
 
-On Team and up, a build waits for your answer. On Free and Starter it goes on,
-and the question is still asked. Only a signed-in person can answer, never an
+On Team and up, the build fails until you answer. Say it's fine, then run it
+again. On Free and Starter the build passes, and the question is still asked. Only a signed-in person can answer, never an
 API key: a build must not approve itself.
 
 ## What a check watches
@@ -70,8 +71,8 @@ to watch, the run is an `error`, because a check that can't fail is no check.
 ## Slow pages and error pages
 
 - **Slow is fine, up to a point.** We wait 10 seconds for something to appear and
-  45 for a page to open. Slower than that fails.
-- **An error page fails at once**, even if it looks normal. That is any status of
+  45 for a page to open. Slower than that counts as broken.
+- **An error page fails**, even if it looks normal. That is any status of
   400 or more.
 - **A bot wall is named**, with the address to let in.
 

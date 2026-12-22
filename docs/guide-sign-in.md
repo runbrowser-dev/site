@@ -31,11 +31,12 @@ This needs the [Starter plan](plans.md) or higher.
 
 ## When the sign-in has expired
 
-The checks fail with `signed out:` and name the check to run again. If this
-happens often, give that check a faster schedule.
+The checks fail with `signed out:` and name the check to run again. If the
+others have paused, press **Resume** on them. If this happens often, let the
+sign-in check run more often.
 
 An `error` that names the sign-in check means nothing has been saved yet. Run it
-once.
+once, then press **Resume** on any check that paused.
 
 ## What doesn't work
 

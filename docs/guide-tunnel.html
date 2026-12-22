@@ -62,7 +62,8 @@ needs the <a href="/docs/plans">Business plan</a>.</p>
 <span class="token function">chmod</span> +x runbrowser-tunnel
 <span class="token assign-left variable">RUNBROWSER_API_KEY</span><span class="token operator">=</span>ab_… ./runbrowser-tunnel <span class="token parameter variable">--name</span> staging <span class="token parameter variable">--allow</span> qa.internal</code></pre><button class="copy" type="button" data-code="curl -fsSL https://connect.runbrowser.dev/tunnel/agent/linux-amd64 -o runbrowser-tunnel
 chmod +x runbrowser-tunnel
-RUNBROWSER_API_KEY=ab_… ./runbrowser-tunnel --name staging --allow qa.internal">Copy</button></div><p>Then open your check and choose <code>staging</code> under <strong>Opens the site from</strong>.</p>
+RUNBROWSER_API_KEY=ab_… ./runbrowser-tunnel --name staging --allow qa.internal">Copy</button></div><p>Then make a new check and type <code>staging</code> under <strong>Opens the site from</strong>. For a check
+you already have, use the <a href="/docs/api-reference#patch-v1checkscheckid">API</a>.</p>
 <p>Also for <code>linux-arm64</code>, <code>darwin-amd64</code>, <code>darwin-arm64</code> and <code>windows-amd64</code>. The
 program isn&#39;t signed yet, so macOS may ask before opening it.</p>
 <h2 id="what-it-can-reach">What it can reach<a class="anchor" href="#what-it-can-reach" aria-label="Link to this section">#</a></h2>
@@ -88,7 +89,7 @@ program isn&#39;t signed yet, so macOS may ask before opening it.</p>
 </tr>
 <tr>
 <td><code class="name">10.20.0.0/16</code></td>
-<td>A range of addresses</td>
+<td>A range, for pages opened by IP address. Names need their own entry</td>
 </tr>
 </tbody></table>
 </div><p>Separate several with commas. Only your organisation&#39;s checks can use your
@@ -117,8 +118,8 @@ either.</li>
 <li><strong>A bot wall:</strong> it saw your machine, not us. Let that machine&#39;s address in.</li>
 <li><strong>Refused Google addresses in the log</strong> are Chrome&#39;s own. Ignore them.</li>
 </ul>
-<p>It reconnects by itself, and stops if its key no longer works. Run two under one
-name and the second takes over when the first goes.</p>
+<p>It reconnects by itself, and stops if its key no longer works. Run two under one name
+and the newest is used. If it stops, the other takes over.</p>
 <h2 id="all-settings">All settings<a class="anchor" href="#all-settings" aria-label="Link to this section">#</a></h2>
 <div class="table-wrap"><table>
 <thead>

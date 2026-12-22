@@ -55,6 +55,8 @@
 <h1 id="azure-devops">Azure DevOps</h1>
 <p>Run checks in your pipeline, and turn the test plans you have into checks.</p>
 <h2 id="in-a-pipeline">In a pipeline<a class="anchor" href="#in-a-pipeline" aria-label="Link to this section">#</a></h2>
+<p><strong>Not published yet.</strong> Until it is, use <a href="/docs/guide-github-actions#without-the-action">one call</a>
+in a script step. Importing test plans works without it.</p>
 <div class="code-block"><pre class="language-yaml"><code><span class="token punctuation">-</span> <span class="token key atrule">task</span><span class="token punctuation">:</span> RunBrowserChecks@0
   <span class="token key atrule">inputs</span><span class="token punctuation">:</span>
     <span class="token key atrule">suite</span><span class="token punctuation">:</span> <span class="token string">'Smoke'</span>
@@ -95,7 +97,8 @@ token, and where your app runs. We store the token encrypted.</li>
 <li>Choose a test plan, a suite and a schedule, and press <strong>Import suite</strong>.</li>
 </ol>
 <p>Each test case becomes a check. Its steps are the task, and its expected results
-are what must be true. When the suite runs, the results go back to your test plan.</p>
+are what must be true. When you or a build run the whole suite, the results go back to your
+test plan. Runs on a schedule don&#39;t.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -109,17 +112,17 @@ are what must be true. When the suite runs, the results go back to your test pla
 </tr>
 <tr>
 <td><strong>Blocked</strong></td>
-<td>A changed page is waiting for your answer (Team and up)</td>
+<td>A changed page is waiting for your answer. On Free and Starter it says <strong>Passed</strong></td>
 </tr>
 <tr>
 <td><strong>NotApplicable</strong></td>
-<td>The check could not run. It is not a bug in your app</td>
+<td>The check could not finish. Open the run to see why</td>
 </tr>
 </tbody></table>
 </div><h2 id="what-is-skipped">What is skipped<a class="anchor" href="#what-is-skipped" aria-label="Link to this section">#</a></h2>
 <p>We name every case we skip, and why:</p>
 <ul>
-<li>a step outside the browser, such as reading an email</li>
+<li>a step that mentions email or a phone, because it may leave the browser</li>
 <li>no steps, or no expected results</li>
 <li>more than ten expected results. Split the case</li>
 </ul>

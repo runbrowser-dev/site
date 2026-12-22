@@ -14,7 +14,8 @@ chmod +x runbrowser-tunnel
 RUNBROWSER_API_KEY=ab_… ./runbrowser-tunnel --name staging --allow qa.internal
 ```
 
-Then open your check and choose `staging` under **Opens the site from**.
+Then make a new check and type `staging` under **Opens the site from**. For a check
+you already have, use the [API](api-reference.md#patch-v1checkscheckid).
 
 Also for `linux-arm64`, `darwin-amd64`, `darwin-arm64` and `windows-amd64`. The
 program isn't signed yet, so macOS may ask before opening it.
@@ -28,7 +29,7 @@ program isn't signed yet, so macOS may ask before opening it.
 | `qa.internal` | One host |
 | `localhost:3000` | One port |
 | `*.corp.example` | Every subdomain |
-| `10.20.0.0/16` | A range of addresses |
+| `10.20.0.0/16` | A range, for pages opened by IP address. Names need their own entry |
 
 Separate several with commas. Only your organisation's checks can use your
 tunnel. All of a check's pages go through it, fonts and scripts included.
@@ -59,8 +60,8 @@ curl -sS --fail-with-body -X POST \
 - **A bot wall:** it saw your machine, not us. Let that machine's address in.
 - **Refused Google addresses in the log** are Chrome's own. Ignore them.
 
-It reconnects by itself, and stops if its key no longer works. Run two under one
-name and the second takes over when the first goes.
+It reconnects by itself, and stops if its key no longer works. Run two under one name
+and the newest is used. If it stops, the other takes over.
 
 ## All settings
 

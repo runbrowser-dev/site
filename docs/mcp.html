@@ -145,8 +145,9 @@ a <code>selector</code> saves a lot of tokens.</p>
 <ul>
 <li><strong>Error pages.</strong> The answer says <code>[HTTP 404 — the server says this is an error page]</code>,
 or names the bot wall in the way.</li>
-<li><strong>Dialogs.</strong> They are answered OK, and the answer says so. To cancel, repeat the
-action with <code>&quot;dialog&quot;: &quot;dismiss&quot;</code>. For a prompt, <code>dialogText</code> is what to type.</li>
+<li><strong>Dialogs.</strong> They are answered OK, and the answer says so. If OK could delete
+something, send <code>&quot;dialog&quot;: &quot;dismiss&quot;</code> with the action, the first time. For a
+prompt, <code>dialogText</code> is what to type.</li>
 <li><strong>Cookie banners.</strong> Declined for you, never accepted. A banner with no way to
 decline is left alone and mentioned.</li>
 </ul>
@@ -157,9 +158,10 @@ decline is left alone and mentioned.</li>
 then waits for what the action loads:</p>
 <div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#next"</span><span class="token punctuation">,</span> <span class="token property">"timeoutMs"</span><span class="token operator">:</span> <span class="token number">10000</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#next&quot;, &quot;timeoutMs&quot;: 10000 } }">Copy</button></div><h2 id="the-browser">The browser<a class="anchor" href="#the-browser" aria-label="Link to this section">#</a></h2>
 <p>It starts with the first <code>browser_*</code> call, and keeps its page and sign-in between
-calls. It closes with <code>browser_close</code>, when the client disconnects, or when nobody
-uses it for a while. Its time counts toward your
-<a href="/docs/plans#the-other-tools">browser hours</a>.</p>
+calls. It closes with <code>browser_close</code>, after 10 idle minutes, or
+after an hour (15 minutes on Free).</p>
+<p>Idle time counts toward your <a href="/docs/plans#the-other-tools">browser hours</a>, so let the
+agent close it.</p>
 <p>After 30 idle minutes the MCP session ends too, and the next call answers <code>404</code>.
 Clients connect again by themselves. See <a href="/docs/errors#mcp-server">errors</a>.</p>
 

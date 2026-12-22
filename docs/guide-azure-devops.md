@@ -4,6 +4,9 @@ Run checks in your pipeline, and turn the test plans you have into checks.
 
 ## In a pipeline
 
+**Not published yet.** Until it is, use [one call](guide-github-actions.md#without-the-action)
+in a script step. Importing test plans works without it.
+
 ```yaml
 - task: RunBrowserChecks@0
   inputs:
@@ -33,19 +36,20 @@ it and run the step again. On Starter the build goes on.
 3. Choose a test plan, a suite and a schedule, and press **Import suite**.
 
 Each test case becomes a check. Its steps are the task, and its expected results
-are what must be true. When the suite runs, the results go back to your test plan.
+are what must be true. When you or a build run the whole suite, the results go back to your
+test plan. Runs on a schedule don't.
 
 | In Azure DevOps | Means |
 |---|---|
 | **Passed**, **Failed** | What the check found |
-| **Blocked** | A changed page is waiting for your answer (Team and up) |
-| **NotApplicable** | The check could not run. It is not a bug in your app |
+| **Blocked** | A changed page is waiting for your answer. On Free and Starter it says **Passed** |
+| **NotApplicable** | The check could not finish. Open the run to see why |
 
 ## What is skipped
 
 We name every case we skip, and why:
 
-- a step outside the browser, such as reading an email
+- a step that mentions email or a phone, because it may leave the browser
 - no steps, or no expected results
 - more than ten expected results. Split the case
 

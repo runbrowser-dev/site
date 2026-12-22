@@ -240,10 +240,12 @@ On `connect.runbrowser.dev`. How to run one is in [private sites](guide-tunnel.m
 The tunnels connected now.
 
 ```json
-[
-  { "name": "staging", "agents": 1, "connectedAt": "2026-12-21T08:00:00Z",
-    "allow": ["qa.internal", "localhost:3000"], "from": "198.51.100.4" }
-]
+{
+  "tunnels": [
+    { "name": "staging", "agents": 1, "connectedAt": "2026-12-21T08:00:00Z",
+      "allow": ["qa.internal", "localhost:3000"], "from": "198.51.100.4" }
+  ]
+}
 ```
 
 ### `GET /tunnel/agent/{platform}`

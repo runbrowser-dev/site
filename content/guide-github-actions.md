@@ -24,7 +24,7 @@ Each problem is a note on the run, and the job summary lists every check:
 ```
 
 A `?` links to ["real bug, or fine?"](guide-checks.md#real-bug-or-fine). On Team
-and up the job fails until somebody answers. On Starter it is only a warning.
+and up the job fails: answer, then run it again. On Starter it is only a warning.
 
 ## Test the app before it is deployed
 

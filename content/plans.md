@@ -36,18 +36,17 @@ Allowances start again on the 1st, at 00:00 UTC.
 - **An AI learning** is used when a check's steps are worked out: the first time,
   and again after a page changed. Most take one, a very long one up to nine. A
   try that finds no way through counts too.
-- **Not counted:** how long the browser stays open, checks you paused, and a check
-  that signs in for others.
+- **Not counted:** how long the browser stays open, and checks you paused.
 
 ## The other tools
 
-Not needed for checks, and counted apart from them.
+Not needed for checks. Their runs and hours are counted apart.
 
 | | Free | Starter | Team | Business |
 |---|---|---|---|---|
 | Autopilot runs a month | 3 | 20 | 50 | 250 |
 | Browser hours a month, for MCP and screenshots | 1 | 200 | 1,200 | 6,500 |
-| Browsers at once, for MCP and screenshots | 3 | 5 | 12 | 32 |
+| Browsers at once, check runs included | 3 | 5 | 12 | 32 |
 
 ## When you go over
 
@@ -63,16 +62,20 @@ It can never cost more than your plan's price again, unless you raise that limit
 under **Plan & billing → Limits & caps**. Set the limit to zero and checks pause
 instead. Owners get an email at 80%.
 
-**On Free, checks pause** until the 1st. That is also how plans bought through
-Azure Marketplace work.
+**On Free, checks pause.** Plans bought through Azure Marketplace work the same way.
 
-**Out of AI learnings?** Checks that already know their steps keep running. New
-ones have to wait.
+**A paused check doesn't start again by itself.** On the 1st, or once you move up
+or raise the limit, press **Resume** on it.
+
+**Out of AI learnings?** Paid plans buy extra ones, up to your limit. Without
+them, checks that know their steps keep running, but new and changed ones fail
+and, after three tries, pause.
 
 ## If you move down a plan
 
-A check that needs something the new plan lacks says so and pauses. One with a
-faster schedule runs as often as the new plan allows.
+The smaller allowance counts at once, for the whole month. A check that needs
+something the new plan lacks says so and pauses. One with a faster schedule runs
+as often as the new plan allows.
 
 ## People
 

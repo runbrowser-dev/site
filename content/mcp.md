@@ -55,8 +55,9 @@ a `selector` saves a lot of tokens.
 
 - **Error pages.** The answer says `[HTTP 404 — the server says this is an error page]`,
   or names the bot wall in the way.
-- **Dialogs.** They are answered OK, and the answer says so. To cancel, repeat the
-  action with `"dialog": "dismiss"`. For a prompt, `dialogText` is what to type.
+- **Dialogs.** They are answered OK, and the answer says so. If OK could delete
+  something, send `"dialog": "dismiss"` with the action, the first time. For a
+  prompt, `dialogText` is what to type.
 - **Cookie banners.** Declined for you, never accepted. A banner with no way to
   decline is left alone and mentioned.
 
@@ -75,9 +76,11 @@ then waits for what the action loads:
 ## The browser
 
 It starts with the first `browser_*` call, and keeps its page and sign-in between
-calls. It closes with `browser_close`, when the client disconnects, or when nobody
-uses it for a while. Its time counts toward your
-[browser hours](plans.md#the-other-tools).
+calls. It closes with `browser_close`, after 10 idle minutes, or
+after an hour (15 minutes on Free).
+
+Idle time counts toward your [browser hours](plans.md#the-other-tools), so let the
+agent close it.
 
 After 30 idle minutes the MCP session ends too, and the next call answers `404`.
 Clients connect again by themselves. See [errors](errors.md#mcp-server).

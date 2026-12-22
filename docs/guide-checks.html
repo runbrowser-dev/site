@@ -102,7 +102,7 @@ what it says today.</li>
 <td>Fix your site</td>
 </tr>
 <tr>
-<td><code class="is-asked">healed</code></td>
+<td><code class="is-asked">healed</code>, shown as <strong>changed</strong></td>
 <td>A step stopped working, and we found another way</td>
 <td><a href="#real-bug-or-fine">Answer the question</a></td>
 </tr>
@@ -119,7 +119,8 @@ what it says today.</li>
 </tbody></table>
 </div><p>After three bad runs in a row a check <strong>pauses itself</strong>. A run that passes brings
 it back, and so does <strong>Resume</strong>. Suites still run it, so your build stays red
-until the site is fixed. A check that <em>you</em> pause is left out of suites.</p>
+until the site is fixed. If the fix changed the page, press <strong>Resume</strong> so it can
+work out new steps. A check that <em>you</em> pause is left out of suites.</p>
 <h2 id="real-bug-or-fine">Real bug, or fine?<a class="anchor" href="#real-bug-or-fine" aria-label="Link to this section">#</a></h2>
 <p>When a step stops working but there is another way through, only you know
 whether the change was meant. So we ask, and show you:</p>
@@ -150,8 +151,8 @@ whether the change was meant. So we ask, and show you:</p>
 </tbody></table>
 </div><p>If the bug gets fixed but the page looks different, press <strong>It&#39;s fixed, but looks
 different now</strong>. If the page goes back to how it was, the question disappears.</p>
-<p>On Team and up, a build waits for your answer. On Free and Starter it goes on,
-and the question is still asked. Only a signed-in person can answer, never an
+<p>On Team and up, the build fails until you answer. Say it&#39;s fine, then run it
+again. On Free and Starter the build passes, and the question is still asked. Only a signed-in person can answer, never an
 API key: a build must not approve itself.</p>
 <h2 id="what-a-check-watches">What a check watches<a class="anchor" href="#what-a-check-watches" aria-label="Link to this section">#</a></h2>
 <p>The element, not the word. If a check reads &quot;Operational&quot; beside <em>Checkout</em>, it
@@ -162,8 +163,8 @@ to watch, the run is an <code>error</code>, because a check that can&#39;t fail 
 <h2 id="slow-pages-and-error-pages">Slow pages and error pages<a class="anchor" href="#slow-pages-and-error-pages" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Slow is fine, up to a point.</strong> We wait 10 seconds for something to appear and
-45 for a page to open. Slower than that fails.</li>
-<li><strong>An error page fails at once</strong>, even if it looks normal. That is any status of
+45 for a page to open. Slower than that counts as broken.</li>
+<li><strong>An error page fails</strong>, even if it looks normal. That is any status of
 400 or more.</li>
 <li><strong>A bot wall is named</strong>, with the address to let in.</li>
 </ul>

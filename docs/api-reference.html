@@ -343,13 +343,17 @@ with <code>equals</code> gets a verdict, one without gets a value.</p>
 <p>On <code>connect.runbrowser.dev</code>. How to run one is in <a href="/docs/guide-tunnel">private sites</a>.</p>
 <h3 id="get-v1tunnels"><code>GET /v1/tunnels</code><a class="anchor" href="#get-v1tunnels" aria-label="Link to this section">#</a></h3>
 <p>The tunnels connected now.</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">[</span>
-  <span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging"</span><span class="token punctuation">,</span> <span class="token property">"agents"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"connectedAt"</span><span class="token operator">:</span> <span class="token string">"2026-12-21T08:00:00Z"</span><span class="token punctuation">,</span>
-    <span class="token property">"allow"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"qa.internal"</span><span class="token punctuation">,</span> <span class="token string">"localhost:3000"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"from"</span><span class="token operator">:</span> <span class="token string">"198.51.100.4"</span> <span class="token punctuation">}</span>
-<span class="token punctuation">]</span></code></pre><button class="copy" type="button" data-code="[
-  { &quot;name&quot;: &quot;staging&quot;, &quot;agents&quot;: 1, &quot;connectedAt&quot;: &quot;2026-12-21T08:00:00Z&quot;,
-    &quot;allow&quot;: [&quot;qa.internal&quot;, &quot;localhost:3000&quot;], &quot;from&quot;: &quot;198.51.100.4&quot; }
-]">Copy</button></div><h3 id="get-tunnelagentplatform"><code>GET /tunnel/agent/{platform}</code><a class="anchor" href="#get-tunnelagentplatform" aria-label="Link to this section">#</a></h3>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"tunnels"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging"</span><span class="token punctuation">,</span> <span class="token property">"agents"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"connectedAt"</span><span class="token operator">:</span> <span class="token string">"2026-12-21T08:00:00Z"</span><span class="token punctuation">,</span>
+      <span class="token property">"allow"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"qa.internal"</span><span class="token punctuation">,</span> <span class="token string">"localhost:3000"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"from"</span><span class="token operator">:</span> <span class="token string">"198.51.100.4"</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;tunnels&quot;: [
+    { &quot;name&quot;: &quot;staging&quot;, &quot;agents&quot;: 1, &quot;connectedAt&quot;: &quot;2026-12-21T08:00:00Z&quot;,
+      &quot;allow&quot;: [&quot;qa.internal&quot;, &quot;localhost:3000&quot;], &quot;from&quot;: &quot;198.51.100.4&quot; }
+  ]
+}">Copy</button></div><h3 id="get-tunnelagentplatform"><code>GET /tunnel/agent/{platform}</code><a class="anchor" href="#get-tunnelagentplatform" aria-label="Link to this section">#</a></h3>
 <p>Downloads the program. No key needed.</p>
 <h2 id="our-address">Our address<a class="anchor" href="#our-address" aria-label="Link to this section">#</a></h2>
 <h3 id="get-egress"><code>GET /egress</code><a class="anchor" href="#get-egress" aria-label="Link to this section">#</a></h3>

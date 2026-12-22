@@ -32,7 +32,9 @@ one. More in [real bug, or fine?](guide-checks.md#real-bug-or-fine)
 
 ## Where it runs
 
-In the European Union, always. Your pages, pictures and results stay there.
+Our browsers run in the European Union, and pictures and results are kept there.
+While AI works out the steps, what the page says also goes to our AI provider,
+which may be outside the EU.
 
 Each run gets a new Chrome that nobody used before, and it is destroyed
 afterwards. All of them come from [one fixed address](guide-checks.md#letting-our-browsers-in),
