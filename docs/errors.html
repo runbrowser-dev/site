@@ -562,6 +562,18 @@ status and message below, and nothing is returned as an error:</p>
 </tr>
 </thead>
 <tbody><tr>
+<td><code>failed</code></td>
+<td><code>the site is not the way this check says it must be: …</code></td>
+<td>The first run found something other than what the task says must be true, such as another price. Nothing was learned, so it is not held to the wrong value</td>
+<td>Fix the site, or the task if that is what is wrong, and run it again</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>could not see everything this check is for: …</code></td>
+<td>An imported test case has an expected result that nothing on the pages it opened shows</td>
+<td>Say in the test case what the page prints, and import the suite again</td>
+</tr>
+<tr>
 <td><code>error</code></td>
 <td><code>this month&#39;s allowance of 1000 runs is used up, and this plan does not bill overage (it starts again on …)</code></td>
 <td>Free has no overage. The check pauses itself</td>

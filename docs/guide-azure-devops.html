@@ -222,15 +222,34 @@ build goes on; the question is still asked in the portal.</p>
 <a href="/docs/guide-tunnel"><code>runbrowser-tunnel</code></a> on a machine inside it and name that
 tunnel on the checks.</p>
 <h2 id="import-test-plans">Import test plans<a class="anchor" href="#import-test-plans" aria-label="Link to this section">#</a></h2>
-<blockquote>
-<p><strong>Coming to the portal.</strong> The import is built, but the screen under
-<strong>Settings</strong> that connects a project has not shipped yet. This section
-describes how the import works.</p>
-</blockquote>
-<p>Connect a project under <strong>Settings → Azure DevOps</strong> with a personal access
-token carrying <strong>Test Management (read &amp; write)</strong> and <strong>Work Items (read)</strong>.
-The token is checked when you save it, so a typo is caught then rather than by
-a scheduled import failing quietly at 3am.</p>
+<p>Connect a project under <strong>Settings → Azure DevOps</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Organisation address</td>
+<td><code>https://dev.azure.com/your-organisation</code>, or the older <code>https://your-organisation.visualstudio.com</code></td>
+</tr>
+<tr>
+<td>Project</td>
+<td>Its name, as Azure DevOps shows it</td>
+</tr>
+<tr>
+<td>Personal access token</td>
+<td>With <strong>Test Management (read &amp; write)</strong> and <strong>Work Items (read)</strong>. It is stored encrypted and never shown again</td>
+</tr>
+<tr>
+<td>Where your app runs</td>
+<td>The address every imported check starts from</td>
+</tr>
+</tbody></table>
+</div><p>The token is checked when you save it, so a typo is caught then rather than by
+results that never arrive. Then choose a test plan, a suite and how often it
+runs, and import it.</p>
 <p>A manual test case is already the shape a check takes:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -263,9 +282,13 @@ a scheduled import failing quietly at 3am.</p>
 </div><p>That checklist is better than what a check normally gets. Left alone, a check
 pins whatever the first run could verify on the page. An imported case states
 what a person decided ought to be true — the difference between &quot;the page still
-says this&quot; and &quot;the page says the right thing&quot;.</p>
-<p>Results are posted back as a Test Run, so outcomes land on the plan your team
-already looks at rather than in a second tool.</p>
+says this&quot; and &quot;the page says the right thing&quot;. A case passes only when the site
+agrees with every expected result: another price fails, and one that nothing on
+the page shows is an error.</p>
+<p>Results are posted back as a Test Run on the plan&#39;s own test points, so outcomes
+land on the plan your team already looks at rather than in a second tool. If they
+cannot be sent, because the token expired for example, <strong>Settings → Azure
+DevOps</strong> says why.</p>
 <h3 id="what-gets-skipped-and-why">What gets skipped, and why<a class="anchor" href="#what-gets-skipped-and-why" aria-label="Link to this section">#</a></h3>
 <p>Not every manual case can be a browser check, and pretending otherwise produces
 a green that proves nothing. These are skipped, and each one is named:</p>
@@ -274,12 +297,15 @@ a green that proves nothing. These are skipped, and each one is named:</p>
 database row, phoning someone.</li>
 <li><strong>No expected results anywhere</strong> — there would be nothing to check.</li>
 <li><strong>No steps at all</strong> — a title is not a test case.</li>
+<li><strong>More than ten expected results</strong> — more than one check can watch. Split the
+case.</li>
 </ul>
 <p>A skipped case is reported as skipped. It is never imported and quietly passed.</p>
 <p>A case we ran but could not carry out comes back to Azure as <strong>NotApplicable</strong>,
 not Failed. It did not find a bug, and one red case for something your software
 did correctly is enough for a team to stop believing the rest of the run.</p>
-<p>A case waiting for somebody to approve a changed page comes back as <strong>Blocked</strong>.</p>
+<p>On Team and up, a case waiting for somebody to approve a changed page comes back
+as <strong>Blocked</strong>. On Free and Starter it comes back as Passed, as it does here.</p>
 <h3 id="things-worth-knowing">Things worth knowing<a class="anchor" href="#things-worth-knowing" aria-label="Link to this section">#</a></h3>
 <ul>
 <li>Manual cases rarely carry a URL — the tester knew the environment — so a
@@ -287,8 +313,13 @@ did correctly is enough for a team to stop believing the rest of the run.</p>
 <li>A case that depends on state left by an earlier case will not work alone.</li>
 <li>Parameterised cases import as one check against the first iteration.
 Data-driven expansion is not done yet.</li>
-<li>Re-importing a suite <strong>updates</strong> rather than duplicates, and re-derives the
-steps: a case whose wording changed is a case whose journey may have.</li>
+<li>Each new check uses an <a href="/docs/guide-checks#limits">AI learning</a> the first time it
+runs.</li>
+<li>Importing a suite again <strong>updates</strong> rather than duplicates. A case whose wording
+changed is learned again, because its journey may have changed too; the others
+keep their steps. The suite keeps the schedule it has here.</li>
+<li>One project can be connected at a time. To use a new token, disconnect the
+project and connect it again; the checks stay.</li>
 </ul>
 <h2 id="buying-through-azure">Buying through Azure<a class="anchor" href="#buying-through-azure" aria-label="Link to this section">#</a></h2>
 <p>RunBrowser is being prepared for Azure Marketplace; the listing is not live
@@ -296,6 +327,9 @@ yet. For most enterprises that matters more than it sounds: marketplace-billed
 SaaS is MACC-eligible, so the purchase draws down an Azure commitment your
 organisation has already made rather than needing a new supplier and a new
 budget line.</p>
+<p>A plan bought there is billed by Microsoft. Changing, suspending or cancelling it
+in the Azure portal takes effect here by itself. It has no
+<a href="/docs/guide-checks#limits">extra usage</a>: checks pause when the allowance runs out.</p>
 
     <nav class="pager">
       <a class="prev" href="/docs/guide-github-actions"><span>Previous</span>GitHub Actions</a>

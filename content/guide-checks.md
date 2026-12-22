@@ -244,7 +244,13 @@ Operational` — and every run after that re-checks them. Ask for a price and it
 pins the price. This is a regression check: the question is not "is this value
 correct" but "does the page still say what it said when this passed".
 
-Two consequences worth knowing.
+**If you do state one, the site has to agree from the start.** *"Confirm the Pro
+plan costs €99"* on a page that says €89 is not learned as €89. The first run
+fails and says what the page shows, and nothing is kept until a run finds the
+two agree. The comparison is by meaning, so *"99 euros"* and `€99` are the same.
+It happens when steps are worked out, not on every run.
+
+A few consequences worth knowing.
 
 **It watches the element, not the words.** A value is tied to the element it
 was read from — the status beside the row labelled *Claude Code*, say — and
@@ -497,6 +503,9 @@ its own to the card the plan is paid with. It says how many of what, and at
 which price. If you changed plan during the month, each part of it goes by the
 plan you had then. While such an invoice is unpaid, no more extra usage is run:
 the plan and its allowances go on as before.
+
+A plan bought through Azure Marketplace has no extra usage: checks pause at the
+allowance until the 1st, or until you move up a tier in the Azure portal.
 
 **There is a ceiling, and it defaults to your own plan price.** Overage cannot
 more than double your bill unless you deliberately raise it. Set it to zero and
