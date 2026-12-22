@@ -1,119 +1,358 @@
-/* The home page. The example check is the only loud thing on it. */
+/* The home page. */
 
-.site-header, main, .site-footer { max-width: 1120px; margin: 0 auto; }
-.site-header nav { display: flex; gap: 28px; margin-left: auto; font-size: 16px; }
-main { padding: 0 32px; }
-section { margin-bottom: 128px; scroll-margin-top: 24px; }
-h2 { margin: 0 0 14px; font-size: 30px; }
-h3 { margin: 0 0 4px; font-size: 18px; }
-
-/* A heading on the left, what it is about on the right. */
-.split { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px 72px; }
-
-/* ---------- hero ---------- */
-.hero { padding-top: 72px; }
-h1 { max-width: 15em; margin: 0 0 16px; font-size: clamp(36px, 5.2vw, 58px); line-height: 1.08; letter-spacing: -0.03em; }
-.lead { margin: 0 0 44px; font-size: 21px; color: var(--soft); }
-.start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 32px 0 0; }
-.start span { color: var(--soft); font-size: 15px; }
-
-/* ---------- the example check ---------- */
-@property --mark { syntax: "<color>"; inherits: false; initial-value: transparent; }
-
-.demo { padding: 44px 48px 24px; background: var(--tint); border-radius: 20px; }
-.task { max-width: 24em; margin: 0 0 28px; font-size: clamp(24px, 3.3vw, 36px); line-height: 1.5; letter-spacing: -0.012em; text-wrap: wrap; }
-
-.stroke {
-  --mark: var(--passed);
-  padding: 0.04em 0.2em; margin: 0 -0.1em; border-radius: 0.4em 0.18em 0.35em 0.15em;
-  background: linear-gradient(var(--mark) 0 0) no-repeat 0 0 / 100% 100%;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  transition: --mark 0.25s;
-  animation: draw 0.45s ease-out backwards;
+/* A stray wide child must never scroll the page sideways on a phone. */
+html, body { max-width: 100%; overflow-x: hidden; }
+body {
+  /* faint console grid, painted not linked */
+  background-image:
+    radial-gradient(1200px 600px at 78% -8%, rgba(0,210,106,0.05), transparent 60%),
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: auto, 46px 46px, 46px 46px;
+  background-position: 0 0, 0 0, 0 0;
 }
-.stroke:nth-of-type(1) { animation-delay: 0.3s; }
-.stroke:nth-of-type(2) { animation-delay: 0.75s; }
-.stroke:nth-of-type(3) { animation-delay: 1.2s; }
-.stroke:nth-of-type(4) { animation-delay: 1.65s; }
-@keyframes draw { from { background-size: 0 100%; } }
-
-.demo:has(#case-renamed:checked) .at-checkout { --mark: var(--asked); }
-.demo:has(#case-renamed:checked):has(#answer-fine:checked) .at-checkout { --mark: var(--passed); }
-.demo:has(#case-renamed:checked):has(#answer-bug:checked) .at-checkout,
-.demo:has(#case-price:checked) .at-total { --mark: var(--failed); }
-
-/* All outcomes share one place, so choosing one never moves the page. */
-.verdicts { display: grid; min-height: 114px; padding-top: 22px; border-top: 1px solid var(--line); }
-.verdicts > * { grid-area: 1 / 1; }
-.verdicts p { margin: 0; }
-.when-renamed, .when-price,
-.demo:has(#case-renamed:checked) .when-same,
-.demo:has(#case-price:checked) .when-same { visibility: hidden; }
-.demo:has(#case-renamed:checked) .when-renamed,
-.demo:has(#case-price:checked) .when-price { visibility: visible; }
-
-.said-fine, .said-bug,
-.demo:has(#answer-fine:checked) .unanswered,
-.demo:has(#answer-bug:checked) .unanswered { display: none; }
-.demo:has(#answer-fine:checked) .said-fine,
-.demo:has(#answer-bug:checked) .said-bug { display: block; }
-
-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.demo legend { padding: 0; margin-bottom: 10px; color: var(--soft); font-size: 15px; }
-.cases { margin-bottom: 16px; }
-.demo input, .demo legend.unseen { position: absolute; opacity: 0; pointer-events: none; }
-.demo label {
-  display: inline-block; margin: 0 6px 8px 0; padding: 8px 16px; border-radius: 99px;
-  background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.5; cursor: pointer;
+body::before {
+  /* darken the grid so it's a whisper, not a graph */
+  content: "";
+  position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(120% 90% at 50% 0%, transparent 40%, var(--ground) 82%);
+  pointer-events: none;
 }
-.demo label:hover { text-decoration: underline; }
-.demo input:checked + label { background: var(--ink); color: var(--paper); }
-.demo input:focus-visible + label { outline: 3px solid var(--link); outline-offset: 2px; }
-.answers { margin-top: 12px; }
-.answers label { padding: 5px 14px; }
 
-/* ---------- facts ---------- */
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; margin: 4px 0 0; }
-.facts dt { font-weight: 650; font-size: 18px; }
-.facts dd { margin: 4px 0 0; color: var(--soft); }
+a { color: inherit; text-decoration: none; }
 
-/* ---------- in a build ---------- */
-.build pre { font-size: 15px; }
-.results { list-style: none; margin: 24px 0 0; padding: 0; }
-.results li { margin-bottom: 10px; }
-.results span { margin-right: 6px; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
 
-/* ---------- pricing ---------- */
-.plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin: 28px 0 0; }
-.price { margin: 0 0 16px; font-size: 32px; font-weight: 650; letter-spacing: -0.02em; }
-.price span { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
-.plan ul { list-style: none; margin: 0; padding: 0; }
-.plan li { margin-bottom: 6px; }
-.start + .small-print { margin-top: 24px; }
-.small-print { margin: 0 0 6px; color: var(--soft); font-size: 16px; }
+/* ---- structural type ---- */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.eyebrow .tick { color: var(--live); }
+h1, h2, h3 { font-family: var(--mono); font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
 
-.questions p { margin: 0 0 28px; color: var(--soft); }
+/* ---- header ---- */
+header {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(10px);
+  background: color-mix(in oklab, var(--ground) 78%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.nav { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-weight: 600; letter-spacing: -0.01em; }
+.brand .glyph {
+  width: 24px; height: 24px; border-radius: 6px; flex: none;
+  background: linear-gradient(160deg, #0f2a1c, #071b12);
+  border: 1px solid var(--border-lit);
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 1px rgba(0,210,106,0.10) inset, 0 0 18px rgba(0,210,106,0.18);
+}
+.brand .glyph svg { display: block; }
+.nav-right { display: flex; align-items: center; gap: 22px; }
+.nav-link { color: var(--muted); font-size: 14px; }
+.nav-link:hover { color: var(--text); }
+.nav-cta {
+  font-family: var(--mono); font-size: 13px;
+  color: var(--live); border: 1px solid var(--live-line);
+  padding: 7px 13px; border-radius: 7px;
+  background: var(--live-soft);
+  transition: background .15s, border-color .15s;
+}
+.nav-cta:hover { background: rgba(0,210,106,0.18); border-color: var(--live); }
+/* Controlled by class, not an inline style — an inline display:flex would
+   beat this media query and leave the links overflowing the header on
+   phones, which is what dragged the whole page into a sideways scroll. */
+.nav-links { display: flex; gap: 22px; }
+@media (max-width: 720px) { .nav-links { display: none; } }
 
-.site-footer { display: flex; flex-wrap: wrap; gap: 6px 32px; padding: 0 32px 48px; font-size: 15px; color: var(--soft); }
-.site-footer p { margin: 0; }
-.site-footer p:last-child { margin-left: auto; }
+.code-note {
+  margin: 14px 2px 0; font-size: 13.5px; line-height: 1.6; color: var(--faint);
+}
+.code-note code {
+  font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+  background: rgba(255,255,255,0.05); padding: 1px 5px; border-radius: 4px;
+}
+.code-note a { color: var(--live); text-decoration: none; }
+.code-note a:hover { text-decoration: underline; }
 
+/* ---- hero ---- */
+.hero { padding: 70px 0 40px; }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 54px; align-items: center; }
+@media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
+
+.hero h1 {
+  font-size: clamp(30px, 4.6vw, 52px);
+  line-height: 1.04;
+  margin: 18px 0 0;
+}
+.hero h1 .lit { color: var(--live); }
+.hero .lede {
+  color: var(--muted); font-size: 17px; line-height: 1.62;
+  max-width: 34em; margin: 20px 0 0;
+}
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn {
+  font-family: var(--mono); font-size: 14px;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 11px 18px; border-radius: 8px;
+  border: 1px solid var(--border-lit); color: var(--text);
+  transition: transform .12s, border-color .15s, background .15s;
+}
+.btn .arr { transition: transform .18s; }
+.btn:hover { border-color: var(--faint); }
+.btn:hover .arr { transform: translateX(3px); }
+.btn.primary {
+  background: var(--live); color: #04120a; border-color: var(--live);
+  font-weight: 600;
+  box-shadow: 0 8px 30px -10px rgba(0,210,106,0.6);
+}
+.btn.primary:hover { background: #12de79; }
+.hero-note { font-family: var(--mono); font-size: 12.5px; color: var(--faint); margin-top: 20px; }
+.hero-note b { color: var(--muted); font-weight: 500; }
+
+/* The hero panel: a board of checks and their last result. It replaced a
+   generic browser mock, which showed that we have a browser — true of every
+   competitor — instead of showing what we do with it. A reader who takes one
+   look should come away knowing the product runs repeatedly, reports per
+   assertion, and repairs itself. */
+.board { border: 1px solid var(--border-lit); border-radius: var(--r); overflow: hidden; background: var(--panel); }
+.board-bar { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--surface); font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.board-bar .spacer { flex: 1; }
+.board-bar .cadence { color: var(--faint); }
+.chk { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: baseline; padding: 13px 14px; border-bottom: 1px solid var(--border); }
+.chk:last-child { border-bottom: 0; }
+.chk .mark { font-family: var(--mono); font-size: 12px; line-height: 1.2; }
+.chk .nm { font-size: 13.5px; color: var(--text); }
+.chk .when { font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: nowrap; }
+.chk.ok .mark { color: var(--live); }
+.chk.bad { background: rgba(255,120,120,0.05); }
+.chk.bad .mark { color: #ff8a8a; }
+.chk.heal .mark { color: var(--stream); }
+/* The evidence line is the argument: a failure that names the assertion, what
+   was wanted and what the page actually says is the difference between a
+   check and a red light. */
+.chk .why { grid-column: 2 / -1; margin-top: 6px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.chk .why b { color: #ff8a8a; font-weight: 500; }
+.chk .why i { color: var(--live); font-style: normal; }
+.chk .why .sep { color: var(--faint); padding: 0 6px; }
+.board-foot { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface); font-family: var(--mono); font-size: 11px; color: var(--faint); }
+.board-foot .spacer { flex: 1; }
+.board-foot .zero { color: var(--amber); }
+
+/* Two small in-cell mocks. Both replace a generic browser mock that showed
+   we have a browser rather than what we do with it — and in a cell whose
+   whole claim is "we tell you exactly what changed", a vague picture was
+   arguing against the copy beside it. */
+.diff, .evi { margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--panel); font-family: var(--mono); font-size: 11.5px; }
+.diff .row2 { display: grid; grid-template-columns: 38px 1fr; gap: 10px; padding: 9px 12px; }
+.diff .row2 + .row2 { border-top: 1px solid var(--border); }
+.lab2 { color: var(--faint); }
+.diff .was { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); overflow-wrap: anywhere; }
+.diff .now { color: var(--live); overflow-wrap: anywhere; }
+.diff .note { padding: 8px 12px; border-top: 1px solid var(--border); background: var(--surface); color: var(--faint); font-size: 11px; }
+
+.evi .hd { display: flex; gap: 8px; align-items: baseline; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.evi .hd .x { color: #ff8a8a; }
+.evi .hd .key { color: var(--text); }
+.evi .row2 { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 7px 12px; }
+.evi .want { color: var(--live); }
+.evi .got  { color: #ff8a8a; }
+.evi .where { color: var(--muted); }
+
+/* Cells with more than one paragraph ran them together. */
+.cell p + p { margin-top: 11px; }
+
+.compat { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 46px; }
+.compat .row { display: flex; align-items: center; gap: 18px 26px; flex-wrap: wrap; padding: 20px 0; }
+.compat .lab { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+.compat .name { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+.compat .name:hover { color: var(--text); }
+
+/* ---- generic section ---- */
+section.block { padding: 74px 0; }
+.sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 30px; }
+.sec-head h2 { font-size: clamp(20px, 2.6vw, 27px); margin: 0; }
+.sec-head .idx { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+
+/* ---- code panel ---- */
+.codewrap { border: 1px solid var(--border-lit); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.code-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.code-top .file { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.code-top .ep { font-family: var(--mono); font-size: 12px; color: var(--live); }
+pre {
+  margin: 0; padding: 22px 22px; overflow-x: auto;
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.7; color: #cdd3cd;
+  tab-size: 2;
+}
+pre .c { color: var(--faint); }
+pre .k { color: #ff9d6b; }
+pre .s { color: var(--live); }
+pre .swap { background: var(--live-soft); border-radius: 4px; padding: 1px 4px; color: var(--live); }
+
+/* ---- bento features ---- */
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.cell { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 22px; position: relative; overflow: hidden; transition: border-color .18s, transform .18s; }
+.cell:hover { border-color: var(--border-lit); }
+.cell .ic { color: var(--live); margin-bottom: 14px; }
+.cell h3 { font-size: 16px; margin: 0 0 7px; letter-spacing: -0.01em; }
+.cell p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.58; }
+.cell.third { grid-column: span 2; }
+.cell.half { grid-column: span 3; }
+.cell.feature { grid-column: span 3; background: linear-gradient(180deg, var(--surface-2), var(--surface)); }
 @media (max-width: 860px) {
-  section { margin-bottom: 88px; }
-  .split { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .plans { grid-template-columns: 1fr 1fr; gap: 40px 24px; }
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .cell.third, .cell.half, .cell.feature { grid-column: span 1; }
 }
+@media (max-width: 520px) { .bento { grid-template-columns: 1fr; } }
+
+/* ---- comparison ---- */
+.cmp { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.cmp table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.cmp th, .cmp td { text-align: left; padding: 15px 20px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.cmp thead th { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); background: var(--surface); }
+.cmp thead th.us { color: var(--live); }
+.cmp td.q { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+.cmp td.us { color: var(--text); }
+.cmp td.them { color: var(--faint); }
+.cmp tr:last-child td { border-bottom: none; }
+.cmp td .yes { color: var(--live); }
+.cmp-wrap { overflow-x: auto; }
+
+/* ---- pricing ---- */
+.plans { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+@media (max-width: 1100px) { .plans { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .plans { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .plans { grid-template-columns: 1fr; } }
+.plan { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 22px; display: flex; flex-direction: column; gap: 4px; }
+.plan.hot { border-color: var(--live-line); box-shadow: 0 0 0 1px var(--live-line), 0 30px 60px -40px rgba(0,210,106,0.5); position: relative; }
+.plan.hot .tag { position: absolute; top: -10px; right: 16px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #04120a; background: var(--live); padding: 3px 8px; border-radius: 5px; }
+.plan .pn { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+.plan .pp { font-size: 30px; font-family: var(--mono); font-weight: 600; letter-spacing: -0.02em; margin-top: 4px; }
+.plan .pp small { font-size: 13px; color: var(--faint); font-weight: 400; }
+.plan .pp-word { font-size: 22px; color: var(--muted); }
+.plan ul { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.plan li { font-size: 13.5px; color: var(--muted); display: flex; gap: 9px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.plan li b { color: var(--text); font-weight: 600; font-family: var(--mono); }
+.plan li .d { color: var(--live); flex: none; }
+/* Enterprise is quoted, so its card ends on a mail link rather than a
+   button — pushed to the bottom so the cards line up along their last row. */
+.plan .plan-cta { margin-top: auto; padding-top: 18px; font-family: var(--mono); font-size: 12.5px; color: var(--live); text-decoration: none; border-bottom: none; }
+.plan .plan-cta:hover { text-decoration: underline; }
+.price-note { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 26px auto 0; max-width: 74ch; }
+.price-note b { color: var(--text); font-weight: 600; }
+.price-note a { color: var(--live); }
+.price-note a:hover { text-decoration: underline; }
+.plan .amber { color: var(--amber); }
+
+/* ---- the four things a run can meet, under the code panel ---- */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+@media (max-width: 960px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+.step { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 18px; }
+.step .n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+.step h3 { font-size: 14.5px; margin: 8px 0 6px; }
+.step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.step.ok h3 { color: var(--live); }
+.step.ask h3 { color: var(--stream); }
+.step.bad h3 { color: #ff8a8a; }
+
+/* ---- CI section: the workflow beside what it buys ---- */
+.ci-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start; }
+@media (max-width: 900px) { .ci-grid { grid-template-columns: 1fr; } }
+.ci-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.ci-points li { color: var(--muted); font-size: 14.5px; line-height: 1.6; padding-left: 18px; position: relative; }
+.ci-points li::before { content: "›"; position: absolute; left: 0; color: var(--live); font-family: var(--mono); }
+.ci-points b { color: var(--text); font-weight: 600; }
+.ci-points code { font-family: var(--mono); font-size: 12.5px; color: var(--text); background: rgba(255,255,255,0.05); padding: 1px 5px; border-radius: 4px; }
+.ci-ann { margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-family: var(--mono); font-size: 11.5px; padding: 10px 12px; color: var(--muted); overflow-wrap: anywhere; }
+.ci-ann .x { color: #ff8a8a; } .ci-ann .q { color: var(--stream); }
+.ci-ann div + div { margin-top: 6px; }
+
+/* ---- FAQ ---- */
+.faq { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.faq details { border-bottom: 1px solid var(--border); background: var(--surface); }
+.faq details:last-child { border-bottom: 0; }
+.faq summary { cursor: pointer; list-style: none; padding: 17px 20px; font-family: var(--mono); font-size: 14px; color: var(--text); display: flex; gap: 12px; align-items: baseline; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "+"; color: var(--live); flex: none; width: 10px; }
+.faq details[open] summary::before { content: "−"; }
+.faq summary:hover { background: var(--surface-2); }
+.faq .a { padding: 0 20px 18px 42px; color: var(--muted); font-size: 14.5px; line-height: 1.62; max-width: 78ch; }
+.faq .a a { color: var(--live); }
+.faq .a a:hover { text-decoration: underline; }
+
+/* ---- final cta ---- */
+.final { border: 1px solid var(--border-lit); border-radius: 16px; background: linear-gradient(180deg, var(--surface-2), var(--panel)); padding: 46px; text-align: center; position: relative; overflow: hidden; }
+.final::before { content:""; position:absolute; inset:0; background: radial-gradient(600px 200px at 50% 0%, rgba(0,210,106,0.10), transparent 70%); pointer-events:none; }
+.final h2 { font-size: clamp(22px, 3vw, 32px); margin: 0 0 12px; }
+.final p { color: var(--muted); max-width: 52ch; margin: 0 auto 26px; }
+
+/* ---- footer ---- */
+footer { border-top: 1px solid var(--border); margin-top: 20px; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 26px 0; font-family: var(--mono); font-size: 12.5px; color: var(--faint); }
+.foot a { color: var(--muted); } .foot a:hover { color: var(--text); }
+.foot .sep { color: var(--faint); }
+
+/* ---- phones: tighten the gutter and vertical rhythm ---- */
 @media (max-width: 640px) {
-  .site-header nav { gap: 18px; }
-  .site-header .wide { display: none; }
-  main { padding: 0 20px; }
-  .hero { padding-top: 36px; }
-  h2 { font-size: 26px; }
-  .lead { margin-bottom: 28px; font-size: 19px; }
-  .demo { margin: 0 -8px; padding: 26px 22px 16px; border-radius: 16px; }
-  .verdicts { min-height: 150px; }
-  .facts { grid-template-columns: 1fr; gap: 22px; }
-  .build pre { font-size: 13px; }
-  .site-footer { padding: 0 20px 40px; }
-  .site-footer p:last-child { margin-left: 0; }
+  .wrap { padding: 0 18px; }
+
+  /* The console grid was tuned for a wide desktop. On a phone its big empty
+     squares are the loudest thing on screen and make the page feel bare, so
+     shrink the cell and let the radial mask swallow it faster. */
+  body { background-size: auto, 30px 30px, 30px 30px; }
+  body::before { background: radial-gradient(150% 55% at 50% 0%, transparent 20%, var(--ground) 62%); }
+
+  /* Tighter vertical rhythm — desktop section spacing reads as dead air here. */
+  .hero { padding: 34px 0 24px; }
+  section.block { padding: 44px 0; }
+  .sec-head { margin-bottom: 22px; }
+  .compat { margin-top: 34px; }
+
+  /* Headline down a notch; lede narrower so lines aren't too long. */
+  .hero h1 { font-size: 34px; line-height: 1.06; }
+  .hero .lede { font-size: 16px; }
+
+  /* Two hero buttons go full-width and stack, easier to tap. */
+  .hero .cta-row { flex-direction: column; align-items: stretch; }
+  .hero .cta-row .btn { justify-content: center; }
+
+  /* Compat strip: smaller, tighter, no dead columns. */
+  .compat .row { gap: 10px 18px; padding: 16px 0; }
+  .compat .lab, .compat .name { font-size: 11px; }
+
+  /* Code WRAPS on a phone instead of scrolling sideways. A horizontal
+     scroll region chops every long line at the panel's right edge — the
+     "cut" that looked broken. Wrapping shows every character; the one long
+     string (the wss:// URL) breaks anywhere rather than forcing an overflow. */
+  pre { font-size: 12px; line-height: 1.6; padding: 18px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre .swap { white-space: normal; }   /* the sentence breaks where the screen does */
+  .code-top { padding: 9px 12px; }
+  .code-top .file, .code-top .ep { font-size: 11px; }
+  .code-top .ep { max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Comparison table: three columns don't fit 390px comfortably. Drop the
+     empty spacer header, tighten padding, shrink type, and let the cells
+     wrap so nothing is cut. */
+  .cmp th, .cmp td { padding: 11px 12px; font-size: 12.5px; }
+  .cmp thead th { font-size: 10.5px; letter-spacing: 0.04em; }
+  .cmp td.q { font-size: 11.5px; }
+
+  /* Section index numbers add clutter at this size. */
+  .sec-head .idx { display: none; }
+
+  .cell { padding: 18px; }
+  .faq summary { padding: 15px 16px; font-size: 13px; }
+  .faq .a { padding: 0 16px 16px 38px; font-size: 14px; }
+  .final { padding: 30px 20px; border-radius: 14px; }
+  /* Clear the iOS Safari bottom toolbar so the footer isn't tucked under it. */
+  .foot { justify-content: flex-start; gap: 8px 16px; padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 380px) {
+  .hero h1 { font-size: 30px; }
 }

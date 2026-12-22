@@ -12,18 +12,22 @@
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -32,38 +36,49 @@
     <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
     <div class="menu">
       <span class="nav-title">Start</span>
-      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
-      <a class="nav-link" href="/docs/concepts">How it works</a>
-      <a class="nav-link" href="/docs/guide-checks">Checks</a>
-      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
-      <span class="nav-title">In your build</span>
-      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
-      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
-      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
-      <span class="nav-title">Other tools</span>
-      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
-      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
-      <a class="nav-link" href="/docs/mcp">MCP server</a>
-      <span class="nav-title">Look it up</span>
-      <a class="nav-link" href="/docs/plans">Plans and limits</a>
-      <a class="nav-link" href="/docs/api-reference">API</a>
-      <a class="nav-link" href="/docs/errors">Errors</a>
-      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
-      <span class="nav-title">Self-hosting</span>
-      <a class="nav-link" href="/docs/unlisted">Unlisted endpoints</a>
-      <a class="nav-link" href="/docs/unlisted-api">Unlisted API</a>
-      <a class="nav-link" href="/docs/unlisted-errors">Unlisted errors</a>
-      <a class="nav-link" href="/docs/platform-concepts">Platform concepts</a>
-      <a class="nav-link" href="/docs/guide-sessions">Sessions</a>
-      <a class="nav-link" href="/docs/guide-viewer">The live viewer</a>
-      <a class="nav-link active" aria-current="page" href="/docs/guide-extract">Structured extraction</a>
-      <a class="nav-link" href="/docs/guide-crawling">Crawling a site</a>
-      <a class="nav-link" href="/docs/recipes">Recipes</a>
-      <a class="nav-link" href="/docs/guide-sdk">SDKs</a>
-      <a class="nav-link" href="/docs/guide-integrations">LangChain and n8n</a>
+      <div class="nav-links">
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/concepts">How it works</a>
+        <a href="/docs/guide-checks">Checks</a>
+        <a href="/docs/guide-sign-in">Behind a login</a>
+      </div>
+      <span class="nav-title nav-title-spaced">In your build</span>
+      <div class="nav-links">
+        <a href="/docs/guide-github-actions">GitHub Actions</a>
+        <a href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a href="/docs/guide-tunnel">Private sites</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Other tools</span>
+      <div class="nav-links">
+        <a href="/docs/guide-autopilot">Autopilot</a>
+        <a href="/docs/guide-capture">Screenshots</a>
+        <a href="/docs/mcp">MCP server</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Look it up</span>
+      <div class="nav-links">
+        <a href="/docs/plans">Plans and limits</a>
+        <a href="/docs/api-reference">API</a>
+        <a href="/docs/errors">Errors</a>
+        <a href="/docs/guide-device-profile">Our browsers</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Self-hosting</span>
+      <div class="nav-links">
+        <a href="/docs/unlisted">Unlisted endpoints</a>
+        <a href="/docs/unlisted-api">Unlisted API</a>
+        <a href="/docs/unlisted-errors">Unlisted errors</a>
+        <a href="/docs/platform-concepts">Platform concepts</a>
+        <a href="/docs/guide-sessions">Sessions</a>
+        <a href="/docs/guide-viewer">The live viewer</a>
+        <a class="active" aria-current="page" href="/docs/guide-extract">Structured extraction</a>
+        <a href="/docs/guide-crawling">Crawling a site</a>
+        <a href="/docs/recipes">Recipes</a>
+        <a href="/docs/guide-sdk">SDKs</a>
+        <a href="/docs/guide-integrations">LangChain and n8n</a>
+      </div>
     </div>
   </nav>
   <main class="prose">
+    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Structured extraction</span></div>
 <h1 id="structured-extraction">Structured extraction</h1>
 <div class="note"><p><strong>Unlisted.</strong> <code>/v1/extract</code> answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
 </div><p>Give <code>/v1/extract</code> a URL and a JSON Schema; get back JSON that matches the
@@ -164,16 +179,7 @@ const { data } = await res.json()
 <span class="token punctuation">}</span><span class="token punctuation">)</span>
 <span class="token keyword">const</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
 <span class="token comment">// data.priceUsd is a number, not a string you have to clean.</span></code></pre></div></div><p><strong>Response</strong></p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"data"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-    <span class="token property">"title"</span><span class="token operator">:</span> <span class="token string">"Merino Runner"</span><span class="token punctuation">,</span>
-    <span class="token property">"priceUsd"</span><span class="token operator">:</span> <span class="token number">129</span><span class="token punctuation">,</span>
-    <span class="token property">"inStock"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
-    <span class="token property">"sizes"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"S"</span><span class="token punctuation">,</span> <span class="token string">"M"</span><span class="token punctuation">,</span> <span class="token string">"L"</span><span class="token punctuation">,</span> <span class="token string">"XL"</span><span class="token punctuation">]</span>
-  <span class="token punctuation">}</span><span class="token punctuation">,</span>
-  <span class="token property">"usage"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"promptTokens"</span><span class="token operator">:</span> <span class="token number">4210</span><span class="token punctuation">,</span> <span class="token property">"completionTokens"</span><span class="token operator">:</span> <span class="token number">96</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-  <span class="token property">"trace"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"screenshotUrl"</span><span class="token operator">:</span> <span class="token null keyword">null</span> <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;data&quot;: {
     &quot;title&quot;: &quot;Merino Runner&quot;,
     &quot;priceUsd&quot;: 129,
@@ -182,7 +188,16 @@ const { data } = await res.json()
   },
   &quot;usage&quot;: { &quot;promptTokens&quot;: 4210, &quot;completionTokens&quot;: 96 },
   &quot;trace&quot;: { &quot;screenshotUrl&quot;: null }
-}">Copy</button></div><h2 id="steering-it">Steering it<a class="anchor" href="#steering-it" aria-label="Link to this section">#</a></h2>
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"data"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"title"</span><span class="token operator">:</span> <span class="token string">"Merino Runner"</span><span class="token punctuation">,</span>
+    <span class="token property">"priceUsd"</span><span class="token operator">:</span> <span class="token number">129</span><span class="token punctuation">,</span>
+    <span class="token property">"inStock"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+    <span class="token property">"sizes"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"S"</span><span class="token punctuation">,</span> <span class="token string">"M"</span><span class="token punctuation">,</span> <span class="token string">"L"</span><span class="token punctuation">,</span> <span class="token string">"XL"</span><span class="token punctuation">]</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token property">"usage"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"promptTokens"</span><span class="token operator">:</span> <span class="token number">4210</span><span class="token punctuation">,</span> <span class="token property">"completionTokens"</span><span class="token operator">:</span> <span class="token number">96</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token property">"trace"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"screenshotUrl"</span><span class="token operator">:</span> <span class="token null keyword">null</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></div><h2 id="steering-it">Steering it<a class="anchor" href="#steering-it" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong><code>instructions</code></strong> — a sentence of natural-language guidance, for when the
 schema alone is ambiguous. <em>&quot;Only in-stock items.&quot;</em> <em>&quot;Prices in USD, convert
@@ -195,21 +210,21 @@ makes small models markedly more accurate.</li>
 <li><strong><code>waitForSelector</code></strong> — hold until an element appears before extracting, for
 pages that render their content late.</li>
 </ul>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"https://example.com/search?q=boots"</span><span class="token punctuation">,</span>
-  <span class="token property">"instructions"</span><span class="token operator">:</span> <span class="token string">"Only the sponsored results."</span><span class="token punctuation">,</span>
-  <span class="token property">"contentFormat"</span><span class="token operator">:</span> <span class="token string">"markdown-full"</span><span class="token punctuation">,</span>
-  <span class="token property">"waitForSelector"</span><span class="token operator">:</span> <span class="token string">".results"</span><span class="token punctuation">,</span>
-  <span class="token property">"schema"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"array"</span><span class="token punctuation">,</span> <span class="token property">"items"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"object"</span><span class="token punctuation">,</span> <span class="token property">"properties"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-    <span class="token property">"name"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"string"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"string"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;url&quot;: &quot;https://example.com/search?q=boots&quot;,
   &quot;instructions&quot;: &quot;Only the sponsored results.&quot;,
   &quot;contentFormat&quot;: &quot;markdown-full&quot;,
   &quot;waitForSelector&quot;: &quot;.results&quot;,
   &quot;schema&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
     &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; }, &quot;url&quot;: { &quot;type&quot;: &quot;string&quot; } } } }
-}">Copy</button></div><h2 id="billing-failure">Billing &amp; failure<a class="anchor" href="#billing-failure" aria-label="Link to this section">#</a></h2>
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"https://example.com/search?q=boots"</span><span class="token punctuation">,</span>
+  <span class="token property">"instructions"</span><span class="token operator">:</span> <span class="token string">"Only the sponsored results."</span><span class="token punctuation">,</span>
+  <span class="token property">"contentFormat"</span><span class="token operator">:</span> <span class="token string">"markdown-full"</span><span class="token punctuation">,</span>
+  <span class="token property">"waitForSelector"</span><span class="token operator">:</span> <span class="token string">".results"</span><span class="token punctuation">,</span>
+  <span class="token property">"schema"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"array"</span><span class="token punctuation">,</span> <span class="token property">"items"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"object"</span><span class="token punctuation">,</span> <span class="token property">"properties"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"name"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"string"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"string"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></div><h2 id="billing-failure">Billing &amp; failure<a class="anchor" href="#billing-failure" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Counts against a separate monthly <strong>extract</strong> allowance, because each call
 spends both browser-time and model tokens. The <code>usage</code> block reports the exact
@@ -223,8 +238,9 @@ wall were the content.</li>
 text without a model, and <a href="/docs/guide-crawling">crawling</a> to extract across a
 whole site.</p>
 
-    <a class="next-page" href="/docs/guide-crawling">Next: Crawling a site</a>
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Structured%20extraction">Tell us</a>. Updated 2026-12-22.</p>
+    <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/guide-viewer"><span>Previous</span>The live viewer</a><a class="next" href="/docs/guide-crawling"><span>Next</span>Crawling a site</a></nav>
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Structured%20extraction">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

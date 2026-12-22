@@ -12,18 +12,22 @@
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -32,26 +36,35 @@
     <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
     <div class="menu">
       <span class="nav-title">Start</span>
-      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
-      <a class="nav-link" href="/docs/concepts">How it works</a>
-      <a class="nav-link" href="/docs/guide-checks">Checks</a>
-      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
-      <span class="nav-title">In your build</span>
-      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
-      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
-      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
-      <span class="nav-title">Other tools</span>
-      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
-      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
-      <a class="nav-link" href="/docs/mcp">MCP server</a>
-      <span class="nav-title">Look it up</span>
-      <a class="nav-link" href="/docs/plans">Plans and limits</a>
-      <a class="nav-link active" aria-current="page" href="/docs/api-reference">API</a>
-      <a class="nav-link" href="/docs/errors">Errors</a>
-      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+      <div class="nav-links">
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/concepts">How it works</a>
+        <a href="/docs/guide-checks">Checks</a>
+        <a href="/docs/guide-sign-in">Behind a login</a>
+      </div>
+      <span class="nav-title nav-title-spaced">In your build</span>
+      <div class="nav-links">
+        <a href="/docs/guide-github-actions">GitHub Actions</a>
+        <a href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a href="/docs/guide-tunnel">Private sites</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Other tools</span>
+      <div class="nav-links">
+        <a href="/docs/guide-autopilot">Autopilot</a>
+        <a href="/docs/guide-capture">Screenshots</a>
+        <a href="/docs/mcp">MCP server</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Look it up</span>
+      <div class="nav-links">
+        <a href="/docs/plans">Plans and limits</a>
+        <a class="active" aria-current="page" href="/docs/api-reference">API</a>
+        <a href="/docs/errors">Errors</a>
+        <a href="/docs/guide-device-profile">Our browsers</a>
+      </div>
     </div>
   </nav>
   <main class="prose">
+    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>API reference</span></div>
 <h1 id="api-reference">API reference</h1>
 <p>Send your key with every call: <code>Authorization: Bearer ab_…</code></p>
 <div class="table-wrap"><table>
@@ -76,15 +89,15 @@
 <p>What a check is, and how to write one, is in <a href="/docs/guide-checks">the guide</a>.</p>
 <h3 id="post-v1checks"><code>POST /v1/checks</code><a class="anchor" href="#post-v1checks" aria-label="Link to this section">#</a></h3>
 <p>Makes a check. Only <code>name</code> and <code>task</code> are required.</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span>
-  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total."</span><span class="token punctuation">,</span>
-  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;name&quot;: &quot;Checkout reaches payment&quot;,
   &quot;task&quot;: &quot;Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total.&quot;,
   &quot;intervalMinutes&quot;: 60
-}">Copy</button></div><div class="table-wrap"><table>
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span>
+  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total."</span><span class="token punctuation">,</span>
+  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span>
+<span class="token punctuation">}</span></code></pre></div><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Field</th>
@@ -109,19 +122,19 @@
 </tr>
 </tbody></table>
 </div><p>It answers with the check:</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span> <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span>
-  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span> <span class="token property">"enabled"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"learned"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
-  <span class="token property">"lastStatus"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"lastRunAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"nextRunAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
-  <span class="token property">"consecutiveFailures"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
-  <span class="token property">"suiteId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"savesContext"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> <span class="token property">"tunnel"</span><span class="token operator">:</span> <span class="token null keyword">null</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;checkId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout reaches payment&quot;, &quot;task&quot;: &quot;…&quot;,
   &quot;intervalMinutes&quot;: 60, &quot;enabled&quot;: true, &quot;learned&quot;: false,
   &quot;lastStatus&quot;: null, &quot;lastRunAt&quot;: null, &quot;nextRunAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
   &quot;consecutiveFailures&quot;: 0, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
   &quot;suiteId&quot;: null, &quot;contextId&quot;: null, &quot;savesContext&quot;: false, &quot;tunnel&quot;: null
-}">Copy</button></div><p><code>learned</code> turns <code>true</code> once the first run has worked out the steps.</p>
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span> <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span>
+  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span> <span class="token property">"enabled"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"learned"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  <span class="token property">"lastStatus"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"lastRunAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"nextRunAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
+  <span class="token property">"consecutiveFailures"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
+  <span class="token property">"suiteId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"savesContext"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> <span class="token property">"tunnel"</span><span class="token operator">:</span> <span class="token null keyword">null</span>
+<span class="token punctuation">}</span></code></pre></div><p><code>learned</code> turns <code>true</code> once the first run has worked out the steps.</p>
 <h3 id="get-v1checks"><code>GET /v1/checks</code><a class="anchor" href="#get-v1checks" aria-label="Link to this section">#</a></h3>
 <p>Your checks. <code>GET /v1/checks/{checkId}</code> reads one.</p>
 <h3 id="patch-v1checkscheckid"><code>PATCH /v1/checks/{checkId}</code><a class="anchor" href="#patch-v1checkscheckid" aria-label="Link to this section">#</a></h3>
@@ -136,21 +149,21 @@ work out its steps again.</p>
 that tunnel for this run only.</p>
 <h3 id="get-v1checkscheckidruns"><code>GET /v1/checks/{checkId}/runs</code><a class="anchor" href="#get-v1checkscheckidruns" aria-label="Link to this section">#</a></h3>
 <p>The latest 50 runs, newest first.</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">[</span>
-  <span class="token punctuation">{</span>
-    <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"failed"</span><span class="token punctuation">,</span>
-    <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"1 assertion(s) no longer hold: page no longer contains \"€98.44\""</span><span class="token punctuation">,</span>
-    <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[{\"key\":\"total\",\"held\":false,\"expected\":\"€98.44\",\"detail\":\"…\"}]"</span><span class="token punctuation">,</span>
-    <span class="token property">"learnings"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">8400</span>
-  <span class="token punctuation">}</span>
-<span class="token punctuation">]</span></code></pre><button class="copy" type="button" data-code="[
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="[
   {
     &quot;runId&quot;: &quot;…&quot;, &quot;checkId&quot;: &quot;…&quot;, &quot;status&quot;: &quot;failed&quot;,
     &quot;detail&quot;: &quot;1 assertion(s) no longer hold: page no longer contains \&quot;€98.44\&quot;&quot;,
     &quot;results&quot;: &quot;[{\&quot;key\&quot;:\&quot;total\&quot;,\&quot;held\&quot;:false,\&quot;expected\&quot;:\&quot;€98.44\&quot;,\&quot;detail\&quot;:\&quot;…\&quot;}]&quot;,
     &quot;learnings&quot;: 0, &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 8400
   }
-]">Copy</button></div><div class="table-wrap"><table>
+]">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>
+    <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"failed"</span><span class="token punctuation">,</span>
+    <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"1 assertion(s) no longer hold: page no longer contains \"€98.44\""</span><span class="token punctuation">,</span>
+    <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[{\"key\":\"total\",\"held\":false,\"expected\":\"€98.44\",\"detail\":\"…\"}]"</span><span class="token punctuation">,</span>
+    <span class="token property">"learnings"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">8400</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">]</span></code></pre></div><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Field</th>
@@ -180,39 +193,30 @@ that tunnel for this run only.</p>
 </tbody></table>
 </div><h3 id="get-v1checksusage"><code>GET /v1/checks/usage</code><a class="anchor" href="#get-v1checksusage" aria-label="Link to this section">#</a></h3>
 <p>This month&#39;s use. Money is in millionths of a euro, so <code>2500000</code> is €2.50.</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"plan"</span><span class="token operator">:</span> <span class="token string">"Starter"</span><span class="token punctuation">,</span> <span class="token property">"runsUsed"</span><span class="token operator">:</span> <span class="token number">15500</span><span class="token punctuation">,</span> <span class="token property">"runsIncluded"</span><span class="token operator">:</span> <span class="token number">15000</span><span class="token punctuation">,</span>
-  <span class="token property">"learningsUsed"</span><span class="token operator">:</span> <span class="token number">510</span><span class="token punctuation">,</span> <span class="token property">"learningsIncluded"</span><span class="token operator">:</span> <span class="token number">500</span><span class="token punctuation">,</span>
-  <span class="token property">"overageMicros"</span><span class="token operator">:</span> <span class="token number">2500000</span><span class="token punctuation">,</span> <span class="token property">"overageCapMicros"</span><span class="token operator">:</span> <span class="token number">49000000</span><span class="token punctuation">,</span> <span class="token property">"overageBilled"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;plan&quot;: &quot;Starter&quot;, &quot;runsUsed&quot;: 15500, &quot;runsIncluded&quot;: 15000,
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;plan&quot;: &quot;Starter&quot;, &quot;runsUsed&quot;: 15500, &quot;runsIncluded&quot;: 15000,
   &quot;learningsUsed&quot;: 510, &quot;learningsIncluded&quot;: 500,
-  &quot;overageMicros&quot;: 2500000, &quot;overageCapMicros&quot;: 49000000, &quot;overageBilled&quot;: true }">Copy</button></div><h2 id="suites">Suites<a class="anchor" href="#suites" aria-label="Link to this section">#</a></h2>
+  &quot;overageMicros&quot;: 2500000, &quot;overageCapMicros&quot;: 49000000, &quot;overageBilled&quot;: true }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"plan"</span><span class="token operator">:</span> <span class="token string">"Starter"</span><span class="token punctuation">,</span> <span class="token property">"runsUsed"</span><span class="token operator">:</span> <span class="token number">15500</span><span class="token punctuation">,</span> <span class="token property">"runsIncluded"</span><span class="token operator">:</span> <span class="token number">15000</span><span class="token punctuation">,</span>
+  <span class="token property">"learningsUsed"</span><span class="token operator">:</span> <span class="token number">510</span><span class="token punctuation">,</span> <span class="token property">"learningsIncluded"</span><span class="token operator">:</span> <span class="token number">500</span><span class="token punctuation">,</span>
+  <span class="token property">"overageMicros"</span><span class="token operator">:</span> <span class="token number">2500000</span><span class="token punctuation">,</span> <span class="token property">"overageCapMicros"</span><span class="token operator">:</span> <span class="token number">49000000</span><span class="token punctuation">,</span> <span class="token property">"overageBilled"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><h2 id="suites">Suites<a class="anchor" href="#suites" aria-label="Link to this section">#</a></h2>
 <p>Make suites and put checks in them on the <strong>Checks</strong> page.</p>
 <h3 id="get-v1suites"><code>GET /v1/suites</code><a class="anchor" href="#get-v1suites" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">[</span>
-  <span class="token punctuation">{</span>
-    <span class="token property">"suiteId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout"</span><span class="token punctuation">,</span> <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">15</span><span class="token punctuation">,</span> <span class="token property">"checkCount"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span>
-    <span class="token property">"lastRun"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"suiteRunId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"passed"</span><span class="token operator">:</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token property">"passRate"</span><span class="token operator">:</span> <span class="token number">86</span><span class="token punctuation">,</span>
-                 <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">41000</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-    <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-20T09:00:00Z"</span>
-  <span class="token punctuation">}</span>
-<span class="token punctuation">]</span></code></pre><button class="copy" type="button" data-code="[
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="[
   {
     &quot;suiteId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout&quot;, &quot;intervalMinutes&quot;: 15, &quot;checkCount&quot;: 7,
     &quot;lastRun&quot;: { &quot;suiteRunId&quot;: &quot;…&quot;, &quot;passed&quot;: 6, &quot;failed&quot;: 1, &quot;total&quot;: 7, &quot;passRate&quot;: 86,
                  &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 41000 },
     &quot;createdAt&quot;: &quot;2026-08-20T09:00:00Z&quot;
   }
-]">Copy</button></div><h3 id="post-v1suitessuiteidrun"><code>POST /v1/suites/{suiteId}/run</code><a class="anchor" href="#post-v1suitessuiteidrun" aria-label="Link to this section">#</a></h3>
+]">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>
+    <span class="token property">"suiteId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout"</span><span class="token punctuation">,</span> <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">15</span><span class="token punctuation">,</span> <span class="token property">"checkCount"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span>
+    <span class="token property">"lastRun"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"suiteRunId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"passed"</span><span class="token operator">:</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token property">"passRate"</span><span class="token operator">:</span> <span class="token number">86</span><span class="token punctuation">,</span>
+                 <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">41000</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-20T09:00:00Z"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">]</span></code></pre></div><h3 id="post-v1suitessuiteidrun"><code>POST /v1/suites/{suiteId}/run</code><a class="anchor" href="#post-v1suitessuiteidrun" aria-label="Link to this section">#</a></h3>
 <p>Runs every check in the suite and waits for all of them. Starter and up.</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"run"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"suiteRunId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"passed"</span><span class="token operator">:</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token property">"passRate"</span><span class="token operator">:</span> <span class="token number">86</span><span class="token punctuation">,</span>
-           <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">41000</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-  <span class="token property">"cases"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-    <span class="token punctuation">{</span> <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span>
-      <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"failed"</span><span class="token punctuation">,</span> <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[…]"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9100</span><span class="token punctuation">,</span>
-      <span class="token property">"healId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"reviewUrl"</span><span class="token operator">:</span> <span class="token null keyword">null</span> <span class="token punctuation">}</span>
-  <span class="token punctuation">]</span><span class="token punctuation">,</span>
-  <span class="token property">"fixesNeedApproval"</span><span class="token operator">:</span> <span class="token boolean">true</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;run&quot;: { &quot;suiteRunId&quot;: &quot;…&quot;, &quot;passed&quot;: 6, &quot;failed&quot;: 1, &quot;total&quot;: 7, &quot;passRate&quot;: 86,
            &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 41000 },
   &quot;cases&quot;: [
@@ -221,7 +225,16 @@ that tunnel for this run only.</p>
       &quot;healId&quot;: null, &quot;reviewUrl&quot;: null }
   ],
   &quot;fixesNeedApproval&quot;: true
-}">Copy</button></div><p><strong>It answers <code>200</code> even when checks failed.</strong> Read <code>run.failed</code>, which counts
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"run"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"suiteRunId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"passed"</span><span class="token operator">:</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token property">"passRate"</span><span class="token operator">:</span> <span class="token number">86</span><span class="token punctuation">,</span>
+           <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">41000</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token property">"cases"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span> <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span>
+      <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"failed"</span><span class="token punctuation">,</span> <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[…]"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9100</span><span class="token punctuation">,</span>
+      <span class="token property">"healId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"reviewUrl"</span><span class="token operator">:</span> <span class="token null keyword">null</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+  <span class="token property">"fixesNeedApproval"</span><span class="token operator">:</span> <span class="token boolean">true</span>
+<span class="token punctuation">}</span></code></pre></div><p><strong>It answers <code>200</code> even when checks failed.</strong> Read <code>run.failed</code>, which counts
 everything that did not pass.</p>
 <p><code>fixesNeedApproval</code> is <code>true</code> on Team and up: a <code>healed</code> check then counts as
 failed until a person approves it. Below that it counts as passed.</p>
@@ -233,43 +246,43 @@ suites share the name, it answers <code>409</code> and runs neither.</p>
 <p>A saved sign-in, for <a href="/docs/guide-sign-in">checks behind a login</a>. It keeps cookies
 only, and never gives them back.</p>
 <h3 id="post-v1contexts"><code>POST /v1/contexts</code><a class="anchor" href="#post-v1contexts" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"qa-admin"</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;qa-admin&quot; }">Copy</button></div><div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"qa-admin"</span><span class="token punctuation">,</span> <span class="token property">"hasState"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
-  <span class="token property">"updatedAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;contextId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;qa-admin&quot;, &quot;hasState&quot;: false,
-  &quot;updatedAt&quot;: null, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot; }">Copy</button></div><p><code>hasState</code> turns <code>true</code> once something is saved in it.</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;qa-admin&quot; }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"qa-admin"</span> <span class="token punctuation">}</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;contextId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;qa-admin&quot;, &quot;hasState&quot;: false,
+  &quot;updatedAt&quot;: null, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot; }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"qa-admin"</span><span class="token punctuation">,</span> <span class="token property">"hasState"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  <span class="token property">"updatedAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span> <span class="token punctuation">}</span></code></pre></div><p><code>hasState</code> turns <code>true</code> once something is saved in it.</p>
 <h3 id="get-v1contexts"><code>GET /v1/contexts</code><a class="anchor" href="#get-v1contexts" aria-label="Link to this section">#</a></h3>
 <p>Your contexts, newest first. <code>DELETE /v1/contexts/{contextId}</code> removes one.</p>
 <h2 id="autopilot">Autopilot<a class="anchor" href="#autopilot" aria-label="Link to this section">#</a></h2>
 <p><a href="/docs/guide-autopilot">Autopilot</a> takes minutes, so you start a run and ask for the
 result later.</p>
 <h3 id="post-v1agentsruns"><code>POST /v1/agents/runs</code><a class="anchor" href="#post-v1agentsruns" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to news.ycombinator.com and give me the title of the top story."</span><span class="token punctuation">,</span>
-  <span class="token property">"expect"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-    <span class="token punctuation">{</span> <span class="token property">"key"</span><span class="token operator">:</span> <span class="token string">"top_story"</span><span class="token punctuation">,</span> <span class="token property">"what"</span><span class="token operator">:</span> <span class="token string">"headline of the number one story"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-    <span class="token punctuation">{</span> <span class="token property">"key"</span><span class="token operator">:</span> <span class="token string">"site_name"</span><span class="token punctuation">,</span> <span class="token property">"what"</span><span class="token operator">:</span> <span class="token string">"the site's own name"</span><span class="token punctuation">,</span> <span class="token property">"equals"</span><span class="token operator">:</span> <span class="token string">"Hacker News"</span> <span class="token punctuation">}</span>
-  <span class="token punctuation">]</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;task&quot;: &quot;Go to news.ycombinator.com and give me the title of the top story.&quot;,
   &quot;expect&quot;: [
     { &quot;key&quot;: &quot;top_story&quot;, &quot;what&quot;: &quot;headline of the number one story&quot; },
     { &quot;key&quot;: &quot;site_name&quot;, &quot;what&quot;: &quot;the site's own name&quot;, &quot;equals&quot;: &quot;Hacker News&quot; }
   ]
-}">Copy</button></div><p>It answers <code>202</code> with a <code>runId</code>. <code>expect</code> is optional, up to 10 entries. An entry
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to news.ycombinator.com and give me the title of the top story."</span><span class="token punctuation">,</span>
+  <span class="token property">"expect"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span> <span class="token property">"key"</span><span class="token operator">:</span> <span class="token string">"top_story"</span><span class="token punctuation">,</span> <span class="token property">"what"</span><span class="token operator">:</span> <span class="token string">"headline of the number one story"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span> <span class="token property">"key"</span><span class="token operator">:</span> <span class="token string">"site_name"</span><span class="token punctuation">,</span> <span class="token property">"what"</span><span class="token operator">:</span> <span class="token string">"the site's own name"</span><span class="token punctuation">,</span> <span class="token property">"equals"</span><span class="token operator">:</span> <span class="token string">"Hacker News"</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">}</span></code></pre></div><p>It answers <code>202</code> with a <code>runId</code>. <code>expect</code> is optional, up to 10 entries. An entry
 with <code>equals</code> gets a verdict, one without gets a value.</p>
 <h3 id="get-v1agentsrunsrunid"><code>GET /v1/agents/runs/{runId}</code><a class="anchor" href="#get-v1agentsrunsrunid" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"complete"</span><span class="token punctuation">,</span> <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"result"</span><span class="token operator">:</span> <span class="token string">"The top story is …"</span><span class="token punctuation">,</span>
-  <span class="token property">"facts"</span><span class="token operator">:</span> <span class="token string">"{\"top_story\":\"…\",\"site_name\":\"Hacker News\"}"</span><span class="token punctuation">,</span>
-  <span class="token property">"evidence"</span><span class="token operator">:</span> <span class="token string">"{\"site_name\":{\"url\":\"https://news.ycombinator.com/\",\"quote\":\"Hacker News\",\"seenAt\":\"…\"}}"</span><span class="token punctuation">,</span>
-  <span class="token property">"verdicts"</span><span class="token operator">:</span> <span class="token string">"{\"site_name\":\"passed\"}"</span><span class="token punctuation">,</span>
-  <span class="token property">"steps"</span><span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9800</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;runId&quot;: &quot;…&quot;, &quot;status&quot;: &quot;complete&quot;, &quot;task&quot;: &quot;…&quot;, &quot;result&quot;: &quot;The top story is …&quot;,
   &quot;facts&quot;: &quot;{\&quot;top_story\&quot;:\&quot;…\&quot;,\&quot;site_name\&quot;:\&quot;Hacker News\&quot;}&quot;,
   &quot;evidence&quot;: &quot;{\&quot;site_name\&quot;:{\&quot;url\&quot;:\&quot;https://news.ycombinator.com/\&quot;,\&quot;quote\&quot;:\&quot;Hacker News\&quot;,\&quot;seenAt\&quot;:\&quot;…\&quot;}}&quot;,
   &quot;verdicts&quot;: &quot;{\&quot;site_name\&quot;:\&quot;passed\&quot;}&quot;,
   &quot;steps&quot;: 2, &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 9800
-}">Copy</button></div><div class="table-wrap"><table>
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"complete"</span><span class="token punctuation">,</span> <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"result"</span><span class="token operator">:</span> <span class="token string">"The top story is …"</span><span class="token punctuation">,</span>
+  <span class="token property">"facts"</span><span class="token operator">:</span> <span class="token string">"{\"top_story\":\"…\",\"site_name\":\"Hacker News\"}"</span><span class="token punctuation">,</span>
+  <span class="token property">"evidence"</span><span class="token operator">:</span> <span class="token string">"{\"site_name\":{\"url\":\"https://news.ycombinator.com/\",\"quote\":\"Hacker News\",\"seenAt\":\"…\"}}"</span><span class="token punctuation">,</span>
+  <span class="token property">"verdicts"</span><span class="token operator">:</span> <span class="token string">"{\"site_name\":\"passed\"}"</span><span class="token punctuation">,</span>
+  <span class="token property">"steps"</span><span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9800</span>
+<span class="token punctuation">}</span></code></pre></div><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Field</th>
@@ -343,25 +356,26 @@ with <code>equals</code> gets a verdict, one without gets a value.</p>
 <p>On <code>connect.runbrowser.dev</code>. How to run one is in <a href="/docs/guide-tunnel">private sites</a>.</p>
 <h3 id="get-v1tunnels"><code>GET /v1/tunnels</code><a class="anchor" href="#get-v1tunnels" aria-label="Link to this section">#</a></h3>
 <p>The tunnels connected now.</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
-  <span class="token property">"tunnels"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-    <span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging"</span><span class="token punctuation">,</span> <span class="token property">"agents"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"connectedAt"</span><span class="token operator">:</span> <span class="token string">"2026-12-21T08:00:00Z"</span><span class="token punctuation">,</span>
-      <span class="token property">"allow"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"qa.internal"</span><span class="token punctuation">,</span> <span class="token string">"localhost:3000"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"from"</span><span class="token operator">:</span> <span class="token string">"198.51.100.4"</span> <span class="token punctuation">}</span>
-  <span class="token punctuation">]</span>
-<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{
   &quot;tunnels&quot;: [
     { &quot;name&quot;: &quot;staging&quot;, &quot;agents&quot;: 1, &quot;connectedAt&quot;: &quot;2026-12-21T08:00:00Z&quot;,
       &quot;allow&quot;: [&quot;qa.internal&quot;, &quot;localhost:3000&quot;], &quot;from&quot;: &quot;198.51.100.4&quot; }
   ]
-}">Copy</button></div><h3 id="get-tunnelagentplatform"><code>GET /tunnel/agent/{platform}</code><a class="anchor" href="#get-tunnelagentplatform" aria-label="Link to this section">#</a></h3>
+}">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"tunnels"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging"</span><span class="token punctuation">,</span> <span class="token property">"agents"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"connectedAt"</span><span class="token operator">:</span> <span class="token string">"2026-12-21T08:00:00Z"</span><span class="token punctuation">,</span>
+      <span class="token property">"allow"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"qa.internal"</span><span class="token punctuation">,</span> <span class="token string">"localhost:3000"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"from"</span><span class="token operator">:</span> <span class="token string">"198.51.100.4"</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">}</span></code></pre></div><h3 id="get-tunnelagentplatform"><code>GET /tunnel/agent/{platform}</code><a class="anchor" href="#get-tunnelagentplatform" aria-label="Link to this section">#</a></h3>
 <p>Downloads the program. No key needed.</p>
 <h2 id="our-address">Our address<a class="anchor" href="#our-address" aria-label="Link to this section">#</a></h2>
 <h3 id="get-egress"><code>GET /egress</code><a class="anchor" href="#get-egress" aria-label="Link to this section">#</a></h3>
 <p>The address all our browsers come from, for your firewall. No key needed.</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"ip"</span><span class="token operator">:</span> <span class="token string">"203.0.113.7"</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;ip&quot;: &quot;203.0.113.7&quot; }">Copy</button></div><p>Hosting the platform yourself? It has <a href="/docs/unlisted">more endpoints</a>.</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;ip&quot;: &quot;203.0.113.7&quot; }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"ip"</span><span class="token operator">:</span> <span class="token string">"203.0.113.7"</span> <span class="token punctuation">}</span></code></pre></div><p>Hosting the platform yourself? It has <a href="/docs/unlisted">more endpoints</a>.</p>
 
-    <a class="next-page" href="/docs/errors">Next: Errors</a>
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20API%20reference">Tell us</a>. Updated 2026-12-22.</p>
+    <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/plans"><span>Previous</span>Plans and limits</a><a class="next" href="/docs/errors"><span>Next</span>Errors</a></nav>
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20API%20reference">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

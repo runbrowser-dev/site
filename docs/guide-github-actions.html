@@ -12,18 +12,22 @@
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -32,61 +36,70 @@
     <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
     <div class="menu">
       <span class="nav-title">Start</span>
-      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
-      <a class="nav-link" href="/docs/concepts">How it works</a>
-      <a class="nav-link" href="/docs/guide-checks">Checks</a>
-      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
-      <span class="nav-title">In your build</span>
-      <a class="nav-link active" aria-current="page" href="/docs/guide-github-actions">GitHub Actions</a>
-      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
-      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
-      <span class="nav-title">Other tools</span>
-      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
-      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
-      <a class="nav-link" href="/docs/mcp">MCP server</a>
-      <span class="nav-title">Look it up</span>
-      <a class="nav-link" href="/docs/plans">Plans and limits</a>
-      <a class="nav-link" href="/docs/api-reference">API</a>
-      <a class="nav-link" href="/docs/errors">Errors</a>
-      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+      <div class="nav-links">
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/concepts">How it works</a>
+        <a href="/docs/guide-checks">Checks</a>
+        <a href="/docs/guide-sign-in">Behind a login</a>
+      </div>
+      <span class="nav-title nav-title-spaced">In your build</span>
+      <div class="nav-links">
+        <a class="active" aria-current="page" href="/docs/guide-github-actions">GitHub Actions</a>
+        <a href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a href="/docs/guide-tunnel">Private sites</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Other tools</span>
+      <div class="nav-links">
+        <a href="/docs/guide-autopilot">Autopilot</a>
+        <a href="/docs/guide-capture">Screenshots</a>
+        <a href="/docs/mcp">MCP server</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Look it up</span>
+      <div class="nav-links">
+        <a href="/docs/plans">Plans and limits</a>
+        <a href="/docs/api-reference">API</a>
+        <a href="/docs/errors">Errors</a>
+        <a href="/docs/guide-device-profile">Our browsers</a>
+      </div>
     </div>
   </nav>
   <main class="prose">
+    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>GitHub Actions</span></div>
 <h1 id="github-actions">GitHub Actions</h1>
 <p>One step after your deploy. The job fails when a check fails.</p>
-<div class="code-block"><pre class="language-yaml"><code><span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> Run browser checks
-  <span class="token key atrule">uses</span><span class="token punctuation">:</span> runbrowser<span class="token punctuation">-</span>dev/run<span class="token punctuation">-</span>checks@v0
-  <span class="token key atrule">with</span><span class="token punctuation">:</span>
-    <span class="token key atrule">suite-id</span><span class="token punctuation">:</span> 00000000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span><span class="token number">000000000000</span>
-    <span class="token key atrule">api-key</span><span class="token punctuation">:</span> $<span class="token punctuation">{</span><span class="token punctuation">{</span> secrets.RUNBROWSER_API_KEY <span class="token punctuation">}</span><span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="- name: Run browser checks
+<div class="code-block"><div class="code-bar"><span class="code-lang">yaml</span><button class="copy" type="button" data-code="- name: Run browser checks
   uses: runbrowser-dev/run-checks@v0
   with:
     suite-id: 00000000-0000-0000-0000-000000000000
-    api-key: ${{ secrets.RUNBROWSER_API_KEY }}">Copy</button></div><p>Copy the suite&#39;s id from its header on the <strong>Checks</strong> page. Make a key under
+    api-key: ${{ secrets.RUNBROWSER_API_KEY }}">Copy</button></div><pre class="language-yaml"><code><span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> Run browser checks
+  <span class="token key atrule">uses</span><span class="token punctuation">:</span> runbrowser<span class="token punctuation">-</span>dev/run<span class="token punctuation">-</span>checks@v0
+  <span class="token key atrule">with</span><span class="token punctuation">:</span>
+    <span class="token key atrule">suite-id</span><span class="token punctuation">:</span> 00000000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span><span class="token number">000000000000</span>
+    <span class="token key atrule">api-key</span><span class="token punctuation">:</span> $<span class="token punctuation">{</span><span class="token punctuation">{</span> secrets.RUNBROWSER_API_KEY <span class="token punctuation">}</span><span class="token punctuation">}</span></code></pre></div><p>Copy the suite&#39;s id from its header on the <strong>Checks</strong> page. Make a key under
 <strong>API keys</strong> and save it as a repository secret. This needs the
 <a href="/docs/plans">Starter plan</a> or higher.</p>
 <h2 id="what-you-see">What you see<a class="anchor" href="#what-you-see" aria-label="Link to this section">#</a></h2>
 <p>Each problem is a note on the run, and the job summary lists every check:</p>
-<div class="code-block"><pre class="language- wrap"><code>✗ Checkout reaches payment: step 3 (click #pay): the server answered HTTP 500
-? Search shows results: the page changed and a new way through was found</code></pre><button class="copy" type="button" data-code="✗ Checkout reaches payment: step 3 (click #pay): the server answered HTTP 500
-? Search shows results: the page changed and a new way through was found">Copy</button></div><p>A <code>?</code> links to <a href="/docs/guide-checks#real-bug-or-fine">&quot;real bug, or fine?&quot;</a>. On Team
+<div class="code-block"><div class="code-bar"><span class="code-lang">text</span><button class="copy" type="button" data-code="✗ Checkout reaches payment: step 3 (click #pay): the server answered HTTP 500
+? Search shows results: the page changed and a new way through was found">Copy</button></div><pre class="language- wrap"><code>✗ Checkout reaches payment: step 3 (click #pay): the server answered HTTP 500
+? Search shows results: the page changed and a new way through was found</code></pre></div><p>A <code>?</code> links to <a href="/docs/guide-checks#real-bug-or-fine">&quot;real bug, or fine?&quot;</a>. On Team
 and up the job fails: answer, then run it again. On Starter it is only a warning.</p>
 <h2 id="test-the-app-before-it-is-deployed">Test the app before it is deployed<a class="anchor" href="#test-the-app-before-it-is-deployed" aria-label="Link to this section">#</a></h2>
 <p>The app your job just started is on <code>localhost</code>, where our browsers can&#39;t reach
 it. Two more lines open it to them, and to nobody else (Business plan):</p>
-<div class="code-block"><pre class="language-yaml"><code><span class="token punctuation">-</span> <span class="token key atrule">run</span><span class="token punctuation">:</span> npm start &amp;
-<span class="token punctuation">-</span> <span class="token key atrule">uses</span><span class="token punctuation">:</span> runbrowser<span class="token punctuation">-</span>dev/run<span class="token punctuation">-</span>checks@v0
-  <span class="token key atrule">with</span><span class="token punctuation">:</span>
-    <span class="token key atrule">suite-id</span><span class="token punctuation">:</span> 00000000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span><span class="token number">000000000000</span>
-    <span class="token key atrule">api-key</span><span class="token punctuation">:</span> $<span class="token punctuation">{</span><span class="token punctuation">{</span> secrets.RUNBROWSER_API_KEY <span class="token punctuation">}</span><span class="token punctuation">}</span>
-    <span class="token key atrule">start-tunnel</span><span class="token punctuation">:</span> <span class="token boolean important">true</span>
-    <span class="token key atrule">tunnel-allow</span><span class="token punctuation">:</span> localhost<span class="token punctuation">:</span><span class="token number">3000</span></code></pre><button class="copy" type="button" data-code="- run: npm start &amp;
+<div class="code-block"><div class="code-bar"><span class="code-lang">yaml</span><button class="copy" type="button" data-code="- run: npm start &amp;
 - uses: runbrowser-dev/run-checks@v0
   with:
     suite-id: 00000000-0000-0000-0000-000000000000
     api-key: ${{ secrets.RUNBROWSER_API_KEY }}
     start-tunnel: true
-    tunnel-allow: localhost:3000">Copy</button></div><p>Write those checks for <code>http://localhost:3000</code>.</p>
+    tunnel-allow: localhost:3000">Copy</button></div><pre class="language-yaml"><code><span class="token punctuation">-</span> <span class="token key atrule">run</span><span class="token punctuation">:</span> npm start &amp;
+<span class="token punctuation">-</span> <span class="token key atrule">uses</span><span class="token punctuation">:</span> runbrowser<span class="token punctuation">-</span>dev/run<span class="token punctuation">-</span>checks@v0
+  <span class="token key atrule">with</span><span class="token punctuation">:</span>
+    <span class="token key atrule">suite-id</span><span class="token punctuation">:</span> 00000000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span><span class="token number">000000000000</span>
+    <span class="token key atrule">api-key</span><span class="token punctuation">:</span> $<span class="token punctuation">{</span><span class="token punctuation">{</span> secrets.RUNBROWSER_API_KEY <span class="token punctuation">}</span><span class="token punctuation">}</span>
+    <span class="token key atrule">start-tunnel</span><span class="token punctuation">:</span> <span class="token boolean important">true</span>
+    <span class="token key atrule">tunnel-allow</span><span class="token punctuation">:</span> localhost<span class="token punctuation">:</span><span class="token number">3000</span></code></pre></div><p>Write those checks for <code>http://localhost:3000</code>.</p>
 <h2 id="good-to-know">Good to know<a class="anchor" href="#good-to-know" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>A check opens the address in its task.</strong> Preview deploys with a new address
@@ -149,15 +162,16 @@ each time don&#39;t work yet.</li>
 </div><h2 id="without-the-action">Without the action<a class="anchor" href="#without-the-action" aria-label="Link to this section">#</a></h2>
 <p>Any build can make the call. It answers <code>200</code> even when a check failed, so read
 the result:</p>
-<div class="code-block"><pre class="language-bash wrap"><code><span class="token function">curl</span> <span class="token parameter variable">-sS</span> --fail-with-body <span class="token parameter variable">-X</span> POST <span class="token punctuation">\</span>
-  <span class="token string">"https://api.runbrowser.dev/v1/suites/run?name=Checkout"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
-  <span class="token operator">|</span> jq <span class="token parameter variable">-e</span> <span class="token string">'.run.total > 0 and .run.failed == 0'</span></code></pre><button class="copy" type="button" data-code="curl -sS --fail-with-body -X POST \
+<div class="code-block"><div class="code-bar"><span class="code-lang">bash</span><button class="copy" type="button" data-code="curl -sS --fail-with-body -X POST \
   &quot;https://api.runbrowser.dev/v1/suites/run?name=Checkout&quot; \
   -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; \
-  | jq -e '.run.total &gt; 0 and .run.failed == 0'">Copy</button></div>
-    <a class="next-page" href="/docs/guide-azure-devops">Next: Azure DevOps</a>
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20GitHub%20Actions">Tell us</a>. Updated 2026-12-22.</p>
+  | jq -e '.run.total &gt; 0 and .run.failed == 0'">Copy</button></div><pre class="language-bash wrap"><code><span class="token function">curl</span> <span class="token parameter variable">-sS</span> --fail-with-body <span class="token parameter variable">-X</span> POST <span class="token punctuation">\</span>
+  <span class="token string">"https://api.runbrowser.dev/v1/suites/run?name=Checkout"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
+  <span class="token operator">|</span> jq <span class="token parameter variable">-e</span> <span class="token string">'.run.total > 0 and .run.failed == 0'</span></code></pre></div>
+    <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/guide-sign-in"><span>Previous</span>Behind a login</a><a class="next" href="/docs/guide-azure-devops"><span>Next</span>Azure DevOps</a></nav>
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20GitHub%20Actions">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

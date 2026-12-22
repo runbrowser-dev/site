@@ -1,102 +1,45 @@
-/* What the home page and the docs share: colours, type, header, buttons, code.
-
-   The idea behind the look is a written test script that somebody has gone
-   through with a marker pen. So: paper, ink, and three highlighters that mean
-   the same thing everywhere. Green passed, red failed, yellow is a question
-   for you. Nothing else on the site is coloured, except links.
-
-   System fonts on purpose: they are the ones a reader's eyes already know, and
-   there is nothing to download before the first word shows. */
+/* The console: a dark developer surface, shared by the home page and the docs.
+   Every colour is painted explicitly, so it holds on any host ground. */
 :root {
-  color-scheme: light dark;
-  --paper: #ffffff;
-  --tint: #f3f6f4;
-  --line: #dde5e0;
-  --ink: #18231e;
-  --soft: #53615a;
-  --link: #0a7044;
-  --button: #0a7044;
-  --button-ink: #ffffff;
-  --passed: #c4f0d7;
-  --failed: #ffd2cc;
-  --asked: #ffe58a;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Soft grey, not black: white text on black glows at the edges. */
-    --paper: #1c2220;
-    --tint: #262d2a;
-    --line: #38413d;
-    --ink: #e2e8e4;
-    --soft: #a9b5af;
-    --link: #7fdcab;
-    --button: #7fdcab;
-    --button-ink: #10241a;
-    --passed: #27573f;
-    --failed: #7a3a34;
-    --asked: #6b5615;
-  }
+  color-scheme: dark;
+
+  --ground:      #08090b;
+  --surface:     #0d0f12;
+  --surface-2:   #121519;
+  --panel:       #0b0d10;
+  --border:      #1c2127;
+  --border-lit:  #2b323b;
+  --text:        #e7eae6;
+  --muted:       #99a09a;
+  --faint:       #808a83;   /* 5:1 on the ground: small print is still print */
+  --live:        #00d26a;
+  --live-soft:   rgba(0, 210, 106, 0.12);
+  --live-line:   rgba(0, 210, 106, 0.30);
+  --stream:      #74d0ff;   /* only the streamed-frame element; ties the 2nd hue to a meaning */
+  --stream-soft: rgba(116, 208, 255, 0.10);
+  --amber:       #ffcf6b;   /* per-second / billing signal, used once */
+
+  --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+
+  --max: 1120px;
+  --r: 10px;
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 17px/1.6 var(--sans);
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
-h1, h2, h3 { line-height: 1.2; letter-spacing: -0.015em; font-weight: 650; text-wrap: balance; }
-p { text-wrap: pretty; }
-code, pre, kbd { font-family: var(--mono); }
+::selection { background: var(--live); color: #04120a; }
+:focus-visible { outline: 2px solid var(--live); outline-offset: 3px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-
-.site-header {
-  display: flex; align-items: center; gap: 28px;
-  height: 64px; padding: 0 32px;
-}
-.site-header a { color: var(--ink); text-decoration: none; }
-.site-header a:hover { text-decoration: underline; }
-.site-header .logo { display: flex; align-items: center; gap: 10px; font-weight: 650; }
-.site-header .logo:hover { text-decoration: none; }
-.site-header .logo img { display: block; }
-
-.button {
-  display: inline-block; padding: 11px 20px; border-radius: 8px;
-  background: var(--button); color: var(--button-ink);
-  font-weight: 600; text-decoration: none;
-}
-.button:hover { filter: brightness(1.08); }
-
-/* A stroke of the marker. Uneven ends, because a pen's are. */
-.mark-passed, .mark-failed, .mark-asked {
-  color: inherit; padding: 0.08em 0.25em; margin: 0 -0.12em;
-  border-radius: 0.5em 0.25em 0.45em 0.2em;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-.mark-passed { background: var(--passed); }
-.mark-failed { background: var(--failed); }
-.mark-asked { background: var(--asked); }
-
-pre {
-  margin: 0; padding: 18px 20px; overflow-x: auto;
-  background: var(--tint); border-radius: 10px;
-  font-size: 14px; line-height: 1.65; tab-size: 2;
-}
-/* Three quiet inks are enough to read code by. */
-.token.comment, .token.punctuation, .token.operator { color: var(--soft); }
-.token.string, .token.attr-value { color: var(--link); }
-.token.keyword, .token.function, .token.property, .token.atrule, .token.key { font-weight: 600; }
-
-@media (max-width: 640px) {
-  .site-header { padding: 0 20px; gap: 18px; }
-  pre { font-size: 13px; padding: 16px; }
+  *, *::before, *::after { transition: none !important; }
 }

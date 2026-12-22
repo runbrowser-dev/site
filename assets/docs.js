@@ -169,6 +169,7 @@
       if (s > 0) found++
       total += s
     }
+    if (terms.length > 1 && (heading + ' ' + body).indexOf(terms.join(' ')) !== -1) total += 60
     // The main pages outrank the others on an otherwise equal match.
     return { e: entry, s: total * (entry.w || 1), found: found }
   }

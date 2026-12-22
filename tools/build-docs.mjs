@@ -154,7 +154,7 @@ function pre(text, language) {
 function codeBlock(text, language) {
   // The raw source rides on a data attribute so copy never has to reconstruct
   // it from highlighted markup.
-  return `<div class="code-block">${pre(text, language)}<button class="copy" type="button" data-code="${escapeHtml(text)}">Copy</button></div>`
+  return `<div class="code-block"><div class="code-bar"><span class="code-lang">${escapeHtml(language || 'text')}</span><button class="copy" type="button" data-code="${escapeHtml(text)}">Copy</button></div>${pre(text, language)}</div>`
 }
 
 const renderer = new marked.Renderer()
@@ -188,7 +188,7 @@ renderer.blockquote = function ({ tokens }) {
   const html = this.parser.parse(tokens)
   return html.startsWith('<p><strong>')
     ? `<div class="note">${html}</div>`
-    : `<blockquote>${html.replace(/<p>/g, '<p><span>').replace(/<\/p>/g, '</span></p>')}</blockquote>`
+    : `<blockquote>${html}</blockquote>`
 }
 
 renderer.heading = function ({ tokens, depth, text: raw }) {
@@ -299,19 +299,23 @@ function lastUpdated(file) {
 }
 
 function sidebarHtml(currentSlug) {
-  const link = ([slug, label]) => {
-    const here = slug === currentSlug
-    return `<a class="nav-link${here ? ' active' : ''}"${here ? ' aria-current="page"' : ''} href="/docs/${slug}">${escapeHtml(label)}</a>`
-  }
+  const link = ([slug, label]) =>
+    `<a${slug === currentSlug ? ' class="active" aria-current="page"' : ''} href="/docs/${slug}">${escapeHtml(label)}</a>`
   const menu = isSelfHosted(currentSlug) ? [...MENU, ...SELF_HOSTED] : MENU
   return menu
-    .map(([title, pages]) => `<span class="nav-title">${title}</span>\n      ${pages.map(link).join('\n      ')}`)
+    .map(([title, pages], i) => `<span class="nav-title${i ? ' nav-title-spaced' : ''}">${title}</span>
+      <div class="nav-links">
+        ${pages.map(link).join('\n        ')}
+      </div>`)
     .join('\n      ')
 }
 
 function layout({ title, body, slug, toc, description, updated }) {
   const order = pagesOf(isSelfHosted(slug) ? SELF_HOSTED : MENU)
-  const next = slug && order[order.findIndex(([s]) => s === slug) + 1]
+  const at = order.findIndex(([s]) => s === slug)
+  const [previous, next] = at < 0 ? [] : [order[at - 1], order[at + 1]]
+  const pagerLink = (page, kind, label) =>
+    page ? `<a class="${kind}" href="/docs/${page[0]}"><span>${label}</span>${escapeHtml(page[1])}</a>` : '<span></span>'
   const sections = toc.filter((h) => h.depth === 2)
 
   return `<!doctype html>
@@ -328,18 +332,22 @@ function layout({ title, body, slug, toc, description, updated }) {
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -351,9 +359,11 @@ function layout({ title, body, slug, toc, description, updated }) {
     </div>
   </nav>
   <main class="prose">
+    ${slug ? `<div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>${escapeHtml(title)}</span></div>` : ''}
 ${body}
-    ${next ? `<a class="next-page" href="/docs/${next[0]}">Next: ${escapeHtml(next[1])}</a>` : ''}
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=${encodeURIComponent('Docs: ' + title)}">Tell us</a>.${updated ? ` Updated ${escapeHtml(updated)}.` : ''}</p>
+    ${at < 0 ? '' : `<nav class="pager" aria-label="More pages">${pagerLink(previous, 'prev', 'Previous')}${pagerLink(next, 'next', 'Next')}</nav>`}
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=${encodeURIComponent('Docs: ' + title)}">Tell us</a>.${updated ? ` Updated ${escapeHtml(updated)}.` : ''}</p>
   </main>
   <aside class="toc">${sections.length > 1 ? `
     <span class="toc-title">On this page</span>
@@ -418,14 +428,6 @@ for (const file of files) {
   count++
 }
 
-const [[, [first, ...rest]], ...groups] = MENU
-const frontList = ([title, pages]) => `      <section>
-        <h2>${title}</h2>
-        <ul>
-${pages.map(([s, t, blurb]) => `          <li><a href="/docs/${s}">${escapeHtml(t)}</a><span>${escapeHtml(blurb)}</span></li>`).join('\n')}
-        </ul>
-      </section>`
-
 writeFileSync(
   join(OUT, 'index.html'),
   layout({
@@ -435,9 +437,8 @@ writeFileSync(
     description: 'Say in one sentence what your site should do, and a real browser checks it. Quickstart, guides and API.',
     body: `    <h1>Docs</h1>
     <p>Say in one sentence what your site should do. A real browser checks it.</p>
-    <a class="start-here" href="/docs/${first[0]}"><strong>${escapeHtml(first[1])}</strong>${escapeHtml(first[2])}</a>
-    <div class="index">
-${[['The basics', rest], ...groups].map(frontList).join('\n')}
+    <div class="cards">
+${pagesOf(MENU).map(([s, t, blurb]) => `      <a class="card" href="/docs/${s}"><span class="card-title">${escapeHtml(t)}</span><span class="card-blurb">${escapeHtml(blurb)}</span></a>`).join('\n')}
     </div>`,
   }),
 )

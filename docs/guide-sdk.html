@@ -12,18 +12,22 @@
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -32,38 +36,49 @@
     <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
     <div class="menu">
       <span class="nav-title">Start</span>
-      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
-      <a class="nav-link" href="/docs/concepts">How it works</a>
-      <a class="nav-link" href="/docs/guide-checks">Checks</a>
-      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
-      <span class="nav-title">In your build</span>
-      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
-      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
-      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
-      <span class="nav-title">Other tools</span>
-      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
-      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
-      <a class="nav-link" href="/docs/mcp">MCP server</a>
-      <span class="nav-title">Look it up</span>
-      <a class="nav-link" href="/docs/plans">Plans and limits</a>
-      <a class="nav-link" href="/docs/api-reference">API</a>
-      <a class="nav-link" href="/docs/errors">Errors</a>
-      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
-      <span class="nav-title">Self-hosting</span>
-      <a class="nav-link" href="/docs/unlisted">Unlisted endpoints</a>
-      <a class="nav-link" href="/docs/unlisted-api">Unlisted API</a>
-      <a class="nav-link" href="/docs/unlisted-errors">Unlisted errors</a>
-      <a class="nav-link" href="/docs/platform-concepts">Platform concepts</a>
-      <a class="nav-link" href="/docs/guide-sessions">Sessions</a>
-      <a class="nav-link" href="/docs/guide-viewer">The live viewer</a>
-      <a class="nav-link" href="/docs/guide-extract">Structured extraction</a>
-      <a class="nav-link" href="/docs/guide-crawling">Crawling a site</a>
-      <a class="nav-link" href="/docs/recipes">Recipes</a>
-      <a class="nav-link active" aria-current="page" href="/docs/guide-sdk">SDKs</a>
-      <a class="nav-link" href="/docs/guide-integrations">LangChain and n8n</a>
+      <div class="nav-links">
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/concepts">How it works</a>
+        <a href="/docs/guide-checks">Checks</a>
+        <a href="/docs/guide-sign-in">Behind a login</a>
+      </div>
+      <span class="nav-title nav-title-spaced">In your build</span>
+      <div class="nav-links">
+        <a href="/docs/guide-github-actions">GitHub Actions</a>
+        <a href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a href="/docs/guide-tunnel">Private sites</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Other tools</span>
+      <div class="nav-links">
+        <a href="/docs/guide-autopilot">Autopilot</a>
+        <a href="/docs/guide-capture">Screenshots</a>
+        <a href="/docs/mcp">MCP server</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Look it up</span>
+      <div class="nav-links">
+        <a href="/docs/plans">Plans and limits</a>
+        <a href="/docs/api-reference">API</a>
+        <a href="/docs/errors">Errors</a>
+        <a href="/docs/guide-device-profile">Our browsers</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Self-hosting</span>
+      <div class="nav-links">
+        <a href="/docs/unlisted">Unlisted endpoints</a>
+        <a href="/docs/unlisted-api">Unlisted API</a>
+        <a href="/docs/unlisted-errors">Unlisted errors</a>
+        <a href="/docs/platform-concepts">Platform concepts</a>
+        <a href="/docs/guide-sessions">Sessions</a>
+        <a href="/docs/guide-viewer">The live viewer</a>
+        <a href="/docs/guide-extract">Structured extraction</a>
+        <a href="/docs/guide-crawling">Crawling a site</a>
+        <a href="/docs/recipes">Recipes</a>
+        <a class="active" aria-current="page" href="/docs/guide-sdk">SDKs</a>
+        <a href="/docs/guide-integrations">LangChain and n8n</a>
+      </div>
     </div>
   </nav>
   <main class="prose">
+    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>SDKs</span></div>
 <h1 id="sdks">SDKs</h1>
 <div class="note"><p><strong>Unlisted.</strong> Every endpoint these clients call, apart from <code>/screenshot</code>, answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
 </div><p>Typed clients for TypeScript and Python. Both are thin, both are optional, and
@@ -305,8 +320,9 @@ Python client needs 3.9+ and uses only the standard library.</p>
 <p>See also: <a href="/docs/guide-sessions">Sessions</a> and the
 <a href="/docs/mcp">MCP server</a> if you&#39;re wiring an agent rather than writing code.</p>
 
-    <a class="next-page" href="/docs/guide-integrations">Next: LangChain and n8n</a>
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20SDKs">Tell us</a>. Updated 2026-12-22.</p>
+    <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/recipes"><span>Previous</span>Recipes</a><a class="next" href="/docs/guide-integrations"><span>Next</span>LangChain and n8n</a></nav>
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20SDKs">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

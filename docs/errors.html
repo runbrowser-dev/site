@@ -12,18 +12,22 @@
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+<header class="docs-header">
+  <a class="logo" href="/docs/">
+    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
+    <span>runbrowser <span class="logo-docs">docs</span></span>
+  </a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
   </button>
-  <a class="home" href="/">runbrowser.dev</a>
+  <a class="back" href="/">runbrowser.dev &rarr;</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
     <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
+    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
 
@@ -32,26 +36,35 @@
     <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
     <div class="menu">
       <span class="nav-title">Start</span>
-      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
-      <a class="nav-link" href="/docs/concepts">How it works</a>
-      <a class="nav-link" href="/docs/guide-checks">Checks</a>
-      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
-      <span class="nav-title">In your build</span>
-      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
-      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
-      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
-      <span class="nav-title">Other tools</span>
-      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
-      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
-      <a class="nav-link" href="/docs/mcp">MCP server</a>
-      <span class="nav-title">Look it up</span>
-      <a class="nav-link" href="/docs/plans">Plans and limits</a>
-      <a class="nav-link" href="/docs/api-reference">API</a>
-      <a class="nav-link active" aria-current="page" href="/docs/errors">Errors</a>
-      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+      <div class="nav-links">
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/concepts">How it works</a>
+        <a href="/docs/guide-checks">Checks</a>
+        <a href="/docs/guide-sign-in">Behind a login</a>
+      </div>
+      <span class="nav-title nav-title-spaced">In your build</span>
+      <div class="nav-links">
+        <a href="/docs/guide-github-actions">GitHub Actions</a>
+        <a href="/docs/guide-azure-devops">Azure DevOps</a>
+        <a href="/docs/guide-tunnel">Private sites</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Other tools</span>
+      <div class="nav-links">
+        <a href="/docs/guide-autopilot">Autopilot</a>
+        <a href="/docs/guide-capture">Screenshots</a>
+        <a href="/docs/mcp">MCP server</a>
+      </div>
+      <span class="nav-title nav-title-spaced">Look it up</span>
+      <div class="nav-links">
+        <a href="/docs/plans">Plans and limits</a>
+        <a href="/docs/api-reference">API</a>
+        <a class="active" aria-current="page" href="/docs/errors">Errors</a>
+        <a href="/docs/guide-device-profile">Our browsers</a>
+      </div>
     </div>
   </nav>
   <main class="prose">
+    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Errors</span></div>
 <h1 id="errors">Errors</h1>
 <p>Search for the code or message you got.</p>
 <h2 id="should-i-try-again">Should I try again?<a class="anchor" href="#should-i-try-again" aria-label="Link to this section">#</a></h2>
@@ -104,9 +117,9 @@
 <h2 id="what-an-error-looks-like">What an error looks like<a class="anchor" href="#what-an-error-looks-like" aria-label="Link to this section">#</a></h2>
 <p><code>api.runbrowser.dev</code> answers with JSON. <code>error</code> is always there. <code>message</code> or
 <code>fields</code> may be:</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"error"</span><span class="token operator">:</span> <span class="token string">"invalid_request"</span><span class="token punctuation">,</span> <span class="token property">"fields"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"task: must not be blank"</span><span class="token punctuation">]</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;error&quot;: &quot;invalid_request&quot;, &quot;fields&quot;: [&quot;task: must not be blank&quot;] }">Copy</button></div><p><code>connect.runbrowser.dev</code> answers with <strong>plain text</strong>, except when your monthly
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;error&quot;: &quot;invalid_request&quot;, &quot;fields&quot;: [&quot;task: must not be blank&quot;] }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"error"</span><span class="token operator">:</span> <span class="token string">"invalid_request"</span><span class="token punctuation">,</span> <span class="token property">"fields"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"task: must not be blank"</span><span class="token punctuation">]</span> <span class="token punctuation">}</span></code></pre></div><p><code>connect.runbrowser.dev</code> answers with <strong>plain text</strong>, except when your monthly
 browser time is used up:</p>
-<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"error"</span><span class="token operator">:</span> <span class="token string">"monthly_quota_exceeded"</span><span class="token punctuation">,</span> <span class="token property">"used_seconds"</span><span class="token operator">:</span> <span class="token number">3600</span><span class="token punctuation">,</span> <span class="token property">"limit_seconds"</span><span class="token operator">:</span> <span class="token number">3600</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;error&quot;: &quot;monthly_quota_exceeded&quot;, &quot;used_seconds&quot;: 3600, &quot;limit_seconds&quot;: 3600 }">Copy</button></div><h2 id="checks-and-suites">Checks and suites<a class="anchor" href="#checks-and-suites" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;error&quot;: &quot;monthly_quota_exceeded&quot;, &quot;used_seconds&quot;: 3600, &quot;limit_seconds&quot;: 3600 }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"error"</span><span class="token operator">:</span> <span class="token string">"monthly_quota_exceeded"</span><span class="token punctuation">,</span> <span class="token property">"used_seconds"</span><span class="token operator">:</span> <span class="token number">3600</span><span class="token punctuation">,</span> <span class="token property">"limit_seconds"</span><span class="token operator">:</span> <span class="token number">3600</span> <span class="token punctuation">}</span></code></pre></div><h2 id="checks-and-suites">Checks and suites<a class="anchor" href="#checks-and-suites" aria-label="Link to this section">#</a></h2>
 <p>A check that fails is not an error. The call answers <code>200</code>, and the result is in
 <code>status</code>. These are the real errors:</p>
 <div class="table-wrap"><table>
@@ -535,8 +548,9 @@ and we will look it up.</p>
 <a href="mailto:abuse@runbrowser.dev">abuse@runbrowser.dev</a> with the time and your log
 lines. We can suspend the account behind it.</p>
 
-    <a class="next-page" href="/docs/guide-device-profile">Next: Our browsers</a>
-    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Errors">Tell us</a>. Updated 2026-12-22.</p>
+    <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/api-reference"><span>Previous</span>API</a><a class="next" href="/docs/guide-device-profile"><span>Next</span>Our browsers</a></nav>
+    <hr>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Errors">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
