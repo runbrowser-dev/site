@@ -94,4 +94,4 @@ await page.goto('https://example.com')
 - Available on **every plan**, including Free — it isn't gated to a higher tier.
 
 See also: [Sessions](guide-sessions.md) for creating something to watch, and
-the [API reference](api-reference.md#sessions) for the token fields.
+the [API reference](unlisted-api.md#sessions) for the token fields.

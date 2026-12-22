@@ -21,17 +21,17 @@ The guides linked below still describe how each one works, for that case.
 
 | Route | Documented in |
 |---|---|
-| `wss://connect.runbrowser.dev?token=…` and `/devtools/*`, the CDP connect | [Connecting a browser](api-reference.md#connecting-a-browser), [Sessions](guide-sessions.md) |
-| `/json`, `/json/*`, CDP discovery such as `/json/version` | Part of CDP; see [connecting a browser](api-reference.md#connecting-a-browser) |
+| `wss://connect.runbrowser.dev?token=…` and `/devtools/*`, the CDP connect | [Connecting a browser](unlisted-api.md#connecting-a-browser), [Sessions](guide-sessions.md) |
+| `/json`, `/json/*`, CDP discovery such as `/json/version` | Part of CDP; see [connecting a browser](unlisted-api.md#connecting-a-browser) |
 
 ## Sessions
 
 | Route | Documented in |
 |---|---|
-| `POST /v1/sessions`, `GET /v1/sessions` | [Sessions](api-reference.md#sessions), [the sessions guide](guide-sessions.md), [stable sessions](platform-concepts.md#stable-sessions) |
-| `GET /v1/sessions/{id}/recording` | [Recording](api-reference.md#get-v1sessionsidrecording), [session recording](platform-concepts.md#session-recording) |
-| `POST /v1/sessions/{id}/close` | [Close](api-reference.md#post-v1sessionsidclose) |
-| `POST /v1/sessions/{id}/viewer-token` | [Viewer token](api-reference.md#post-v1sessionsidviewer-token), [the live viewer](guide-viewer.md), [live viewer](platform-concepts.md#live-viewer) |
+| `POST /v1/sessions`, `GET /v1/sessions` | [Sessions](unlisted-api.md#sessions), [the sessions guide](guide-sessions.md), [stable sessions](platform-concepts.md#stable-sessions) |
+| `GET /v1/sessions/{id}/recording` | [Recording](unlisted-api.md#get-v1sessionsidrecording), [session recording](platform-concepts.md#session-recording) |
+| `POST /v1/sessions/{id}/close` | [Close](unlisted-api.md#post-v1sessionsidclose) |
+| `POST /v1/sessions/{id}/viewer-token` | [Viewer token](unlisted-api.md#post-v1sessionsidviewer-token), [the live viewer](guide-viewer.md), [live viewer](platform-concepts.md#live-viewer) |
 
 A live viewer link is minted from a session, so watching a browser you drive
 yourself goes with them.
@@ -42,18 +42,18 @@ All on `connect.runbrowser.dev`. `POST /screenshot` is still served.
 
 | Route | Documented in |
 |---|---|
-| `POST /pdf` | [REST shortcuts](api-reference.md#rest-shortcuts), [a PDF](guide-capture.md#a-pdf) |
-| `POST /content`, `POST /scrape`, `POST /function`, `POST /export` | [REST shortcuts](api-reference.md#rest-shortcuts) |
-| `POST /smart-scrape`, `POST /map`, `POST /crawl` | [REST shortcuts](api-reference.md#rest-shortcuts), [crawling a site](guide-crawling.md) |
-| `POST /download` | [REST shortcuts](api-reference.md#rest-shortcuts), [recipes](recipes.md#fill-in-a-form-and-grab-the-file-it-generates) |
+| `POST /pdf` | [REST shortcuts](unlisted-api.md#rest-shortcuts) |
+| `POST /content`, `POST /scrape`, `POST /function`, `POST /export` | [REST shortcuts](unlisted-api.md#rest-shortcuts) |
+| `POST /smart-scrape`, `POST /map`, `POST /crawl` | [REST shortcuts](unlisted-api.md#rest-shortcuts), [crawling a site](guide-crawling.md) |
+| `POST /download` | [REST shortcuts](unlisted-api.md#rest-shortcuts), [recipes](recipes.md#fill-in-a-form-and-grab-the-file-it-generates) |
 
 ## Reading the web
 
 | Route | Documented in |
 |---|---|
-| `POST /v1/fetch` | [`/v1/fetch`](api-reference.md#post-v1fetch) |
-| `POST /v1/search` | [`/v1/search`](api-reference.md#post-v1search) |
-| `POST /v1/extract` | [`/v1/extract`](api-reference.md#post-v1extract), [structured extraction](guide-extract.md) |
+| `POST /v1/fetch` | [`/v1/fetch`](unlisted-api.md#post-v1fetch) |
+| `POST /v1/search` | [`/v1/search`](unlisted-api.md#post-v1search) |
+| `POST /v1/extract` | [`/v1/extract`](unlisted-api.md#post-v1extract), [structured extraction](guide-extract.md) |
 | MCP tools `fetch`, `search`, `extract` | [MCP tools](mcp.md#tools). Left out of `tools/list`, and calling one returns "unknown tool". The `browser_*` tools stay |
 | The dashboard's **Fetch** page | Not documented; the dashboard leaves it out |
 
@@ -112,7 +112,7 @@ const browser = await puppeteer.connect({
 
 Selectors, waits and assertions stay as they are. If the connection is
 refused, the reason is in the status: see
-[connecting a browser](errors.md#connecting-a-browser).
+[connecting a browser](unlisted-errors.md#connecting-a-browser).
 
 A **stable session** is driven the same way, but its connect URL carries the
 session id rather than a credential, so it needs your key appended.

@@ -167,10 +167,10 @@ reference too:
 
 | Client | Endpoint |
 |---|---|
-| `screenshot` `pdf` `content` `scrape` `function` | [REST shortcuts](api-reference.md#rest-shortcuts) |
+| `screenshot` `pdf` `content` `scrape` `function` | [REST shortcuts](unlisted-api.md#rest-shortcuts) |
 | `map` `crawl` `download` | [Crawling](guide-crawling.md) |
-| `fetch` `extract` | [Primitives](api-reference.md#primitives) |
-| `sessions.*` | [Sessions](api-reference.md#sessions) |
+| `fetch` `extract` | [Primitives](unlisted-api.md#primitives) |
+| `sessions.*` | [Sessions](unlisted-api.md#sessions) |
 
 If a client is ever missing something, the endpoint is right there and a plain
 HTTP call is a supported way to use this platform — not a workaround.

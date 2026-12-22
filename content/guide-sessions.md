@@ -85,7 +85,7 @@ Note the two `connectUrl` shapes, because they authenticate differently:
 `connectUrl` identifies the machine holding that browser, and a browser cannot
 move between machines. Rebuilding the URL from the id against a generic
 hostname can reach a machine that isn't holding it, which answers
-[`421`](errors.md#connecting-a-browser) and names the host you actually
+[`421`](unlisted-errors.md#connecting-a-browser) and names the host you actually
 want. Storing `connectUrl` alongside `sessionId` avoids the round trip
 entirely.
 
@@ -132,4 +132,4 @@ await fetch(`https://connect.runbrowser.dev/v1/sessions/${sessionId}/close`, {
   every time.
 
 See also: [the live viewer](guide-viewer.md) to watch a session run, and the
-[API reference](api-reference.md#sessions) for every session field.
+[API reference](unlisted-api.md#sessions) for every session field.

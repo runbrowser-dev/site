@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans and limits — runbrowser docs</title>
+<meta name="description" content="You pay for runs. AI is only used to work a check out, and has its own allowance.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+  <button id="search-open" class="search-trigger" type="button">
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+  </button>
+  <a class="home" href="/">runbrowser.dev</a>
+</header>
+
+<div id="search-modal" class="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+    <div id="search-results" class="search-results"></div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link active" aria-current="page" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+    </div>
+  </nav>
+  <main class="prose">
+<h1 id="plans-and-limits">Plans and limits</h1>
+<p>You pay for runs. AI is only used to work a check out, and has its own allowance.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Free</th>
+<th>Starter</th>
+<th>Team</th>
+<th>Business</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Price</td>
+<td>€0</td>
+<td>€49/mo</td>
+<td>€249/mo</td>
+<td>€799/mo</td>
+</tr>
+<tr>
+<td>Checks</td>
+<td>25</td>
+<td>250</td>
+<td>unlimited</td>
+<td>unlimited</td>
+</tr>
+<tr>
+<td>Runs a month</td>
+<td>1,000</td>
+<td>15,000</td>
+<td>100,000</td>
+<td>500,000</td>
+</tr>
+<tr>
+<td>AI learnings a month</td>
+<td>50</td>
+<td>500</td>
+<td>2,500</td>
+<td>8,000</td>
+</tr>
+<tr>
+<td>Runs at once</td>
+<td>1</td>
+<td>3</td>
+<td>10</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Fastest schedule</td>
+<td>hourly</td>
+<td>15 min</td>
+<td>5 min</td>
+<td>5 min</td>
+</tr>
+<tr>
+<td>Runs from CI (with an API key)</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Checks that start signed in</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Approve-the-fix holds a pull request</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Run recordings</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Tunnel to private sites</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>People</td>
+<td>1</td>
+<td>3</td>
+<td>10</td>
+<td>unlimited</td>
+</tr>
+</tbody></table>
+</div><p><strong>Enterprise</strong> starts at €2,000 a month, with an SLA and a DPA. Write to
+<a href="mailto:sales@runbrowser.dev">sales@runbrowser.dev</a>.</p>
+<h2 id="how-far-do-the-runs-go">How far do the runs go?<a class="anchor" href="#how-far-do-the-runs-go" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>One check, running</th>
+<th>Runs a month</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Every 15 minutes</td>
+<td>about 2,900</td>
+</tr>
+<tr>
+<td>Hourly</td>
+<td>about 730</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>about 30</td>
+</tr>
+</tbody></table>
+</div><p>Allowances start again on the 1st, at 00:00 UTC.</p>
+<h2 id="what-counts">What counts<a class="anchor" href="#what-counts" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>A run</strong> is one check opening its pages once, whoever started it.</li>
+<li><strong>An AI learning</strong> is used when a check&#39;s steps are worked out: the first time,
+and again after a page changed. Most take one, a very long one up to nine. A
+try that finds no way through counts too.</li>
+<li><strong>Not counted:</strong> how long the browser stays open, and checks you paused.</li>
+</ul>
+<h2 id="the-other-tools">The other tools<a class="anchor" href="#the-other-tools" aria-label="Link to this section">#</a></h2>
+<p>Not needed for checks. Their runs and hours are counted apart.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Free</th>
+<th>Starter</th>
+<th>Team</th>
+<th>Business</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Autopilot runs a month</td>
+<td>3</td>
+<td>20</td>
+<td>50</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Browser hours a month, for MCP and screenshots</td>
+<td>1</td>
+<td>200</td>
+<td>1,200</td>
+<td>6,500</td>
+</tr>
+<tr>
+<td>Browsers at once, check runs included</td>
+<td>3</td>
+<td>5</td>
+<td>12</td>
+<td>32</td>
+</tr>
+</tbody></table>
+</div><h2 id="when-you-go-over">When you go over<a class="anchor" href="#when-you-go-over" aria-label="Link to this section">#</a></h2>
+<p><strong>On a paid plan your checks keep running.</strong> Extra use goes on a separate invoice
+on the 1st:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Extra run</td>
+<td>€0.004</td>
+</tr>
+<tr>
+<td>Extra AI learning</td>
+<td>€0.05</td>
+</tr>
+</tbody></table>
+</div><p>It can never cost more than your plan&#39;s price again, unless you raise that limit
+under <strong>Plan &amp; billing → Limits &amp; caps</strong>. Set the limit to zero and checks pause
+instead. Owners get an email at 80%.</p>
+<p><strong>On Free, checks pause.</strong> Plans bought through Azure Marketplace work the same way.</p>
+<p><strong>A paused check doesn&#39;t start again by itself.</strong> On the 1st, or once you move up
+or raise the limit, press <strong>Resume</strong> on it.</p>
+<p><strong>Out of AI learnings?</strong> Paid plans buy extra ones, up to your limit. Without
+them, checks that know their steps keep running, but new and changed ones fail
+and, after three tries, pause.</p>
+<h2 id="if-you-move-down-a-plan">If you move down a plan<a class="anchor" href="#if-you-move-down-a-plan" aria-label="Link to this section">#</a></h2>
+<p>The smaller allowance counts at once, for the whole month. A check that needs
+something the new plan lacks says so and pauses. One with a faster schedule runs
+as often as the new plan allows.</p>
+<h2 id="people">People<a class="anchor" href="#people" aria-label="Link to this section">#</a></h2>
+<p>Everybody shares the same checks. An <strong>owner</strong> can also invite people and manage
+the plan. A <strong>member</strong> can do everything else, including answer &quot;real bug, or
+fine?&quot;. An invitation holds a seat for 7 days.</p>
+
+    <a class="next-page" href="/docs/api-reference">Next: API</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Plans%20and%20limits">Tell us</a>. Updated 2026-12-22.</p>
+  </main>
+  <aside class="toc">
+    <span class="toc-title">On this page</span>
+    <a href="#how-far-do-the-runs-go">How far do the runs go?</a>
+    <a href="#what-counts">What counts</a>
+    <a href="#the-other-tools">The other tools</a>
+    <a href="#when-you-go-over">When you go over</a>
+    <a href="#if-you-move-down-a-plan">If you move down a plan</a>
+    <a href="#people">People</a>
+  </aside>
+</div>
+<script src="/assets/docs.js" defer></script>
+</body>
+</html>

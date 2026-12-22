@@ -1,6 +1,6 @@
 // Pulls the customer-facing docs out of the platform repo and rebuilds the
 // pages. The platform repo is the source of truth — these docs are tested
-// there (PublishedPricingTableTest reads concepts.md), so editing the copies
+// there (PlansPageTest reads plans.md), so editing the copies
 // here would silently diverge from the product.
 //
 //   npm run sync -- ../platform      # or set PLATFORM_REPO
@@ -16,9 +16,11 @@ import { execSync } from 'node:child_process'
 const PUBLIC_DOCS = [
   'quickstart.md',
   'concepts.md',
+  'plans.md',
   'platform-concepts.md',
   'guide-autopilot.md',
   'guide-checks.md',
+  'guide-sign-in.md',
   'guide-github-actions.md',
   'guide-azure-devops.md',
   'guide-tunnel.md',
@@ -35,6 +37,8 @@ const PUBLIC_DOCS = [
   'errors.md',
   'mcp.md',
   'unlisted.md',
+  'unlisted-api.md',
+  'unlisted-errors.md',
 ]
 
 // Pages that were published once and have since been deleted in the platform

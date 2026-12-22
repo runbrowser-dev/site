@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behind a login — runbrowser docs</title>
+<meta name="description" content="One check signs in and saves it. The others start signed in.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
+  <button id="search-open" class="search-trigger" type="button">
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
+  </button>
+  <a class="home" href="/">runbrowser.dev</a>
+</header>
+
+<div id="search-modal" class="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+    <div id="search-results" class="search-results"></div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link active" aria-current="page" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+    </div>
+  </nav>
+  <main class="prose">
+<h1 id="behind-a-login">Behind a login</h1>
+<p>One check signs in and saves it. The others start signed in.</p>
+<p>This needs the <a href="/docs/plans">Starter plan</a> or higher.</p>
+<h2 id="set-it-up">Set it up<a class="anchor" href="#set-it-up" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>On the <strong>Checks</strong> page, under <strong>Saved sign-ins</strong>, add a name such as
+<code>qa-admin</code>.</li>
+<li>Make a check that signs in, and choose <strong>signs in and saves to qa-admin</strong>:</li>
+</ol>
+<blockquote><p><span>Go to qa.shop.example/login, sign in as <a href="mailto:qa-admin@shop.example">qa-admin@shop.example</a> with password …, and confirm the dashboard greets QA Admin.</span></p>
+</blockquote><ol start="3">
+<li>For every other check, choose <strong>starts signed in as qa-admin</strong>. Its task begins
+after the login:</li>
+</ol>
+<blockquote><p><span>Open qa.shop.example/invoices/42 and confirm it shows a total.</span></p>
+</blockquote><h2 id="good-to-know">Good to know<a class="anchor" href="#good-to-know" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Use a test account.</strong> The password is part of the task, and AI reads it when
+it works out the steps.</li>
+<li><strong>Run it more often than the sign-in lasts.</strong> Once a day is about 30 runs a
+month.</li>
+<li><strong>A failed sign-in never replaces one that works.</strong></li>
+<li><strong>It doesn&#39;t use up a check</strong> in your plan while another active check starts
+from it. Its runs do count.</li>
+<li><strong>Two roles need two saved sign-ins</strong>, each with its own check.</li>
+<li><strong>Changing a check&#39;s sign-in</strong> makes it work out its steps again.</li>
+</ul>
+<h2 id="when-the-sign-in-has-expired">When the sign-in has expired<a class="anchor" href="#when-the-sign-in-has-expired" aria-label="Link to this section">#</a></h2>
+<p>The checks fail with <code>signed out:</code> and name the check to run again. If the
+others have paused, press <strong>Resume</strong> on them. If this happens often, let the
+sign-in check run more often.</p>
+<p>An <code>error</code> that names the sign-in check means nothing has been saved yet. Run it
+once, then press <strong>Resume</strong> on any check that paused.</p>
+<h2 id="what-doesnt-work">What doesn&#39;t work<a class="anchor" href="#what-doesnt-work" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Sites that keep the login outside cookies</strong>, in <code>localStorage</code> for example.</li>
+<li><strong>A second factor.</strong> Nobody is there to type the code. Turn it off for the test
+account.</li>
+<li><strong>A login by emailed link.</strong> The check can&#39;t open the email.</li>
+</ul>
+<h2 id="with-the-api">With the API<a class="anchor" href="#with-the-api" aria-label="Link to this section">#</a></h2>
+<p>Make a place to keep the sign-in, then use its id:</p>
+<div class="code-block"><pre class="language-bash wrap"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://api.runbrowser.dev/v1/contexts <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-H</span> <span class="token string">'Content-Type: application/json'</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-d</span> <span class="token string">'{"name": "qa-admin"}'</span></code></pre><button class="copy" type="button" data-code="curl -X POST https://api.runbrowser.dev/v1/contexts \
+  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;name&quot;: &quot;qa-admin&quot;}'">Copy</button></div><p>The check that signs in takes <code>&quot;contextId&quot;: &quot;…&quot;, &quot;savesContext&quot;: true</code>. The others
+take only <code>contextId</code>. See <a href="/docs/api-reference#browser-contexts">browser contexts</a>.</p>
+
+    <a class="next-page" href="/docs/guide-github-actions">Next: GitHub Actions</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Behind%20a%20login">Tell us</a>. Updated 2026-12-22.</p>
+  </main>
+  <aside class="toc">
+    <span class="toc-title">On this page</span>
+    <a href="#set-it-up">Set it up</a>
+    <a href="#good-to-know">Good to know</a>
+    <a href="#when-the-sign-in-has-expired">When the sign-in has expired</a>
+    <a href="#what-doesnt-work">What doesn't work</a>
+    <a href="#with-the-api">With the API</a>
+  </aside>
+</div>
+<script src="/assets/docs.js" defer></script>
+</body>
+</html>

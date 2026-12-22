@@ -8,177 +8,78 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="docs-header">
-  <a class="logo" href="/">
-    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
-    <span>runbrowser <span class="logo-docs">docs</span></span>
-  </a>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
   </button>
-  <a class="back" href="/">runbrowser.dev &rarr;</a>
+  <a class="home" href="/">runbrowser.dev</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
-    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
   </div>
 </div>
 
 <div class="layout">
-  <nav class="sidebar">
-    <span class="nav-title">Get started</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
-        <a class="nav-link " href="/docs/concepts">Concepts</a>
-    </div>
-
-    <span class="nav-title nav-title-spaced">Guides</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-checks">Checks</a>
-        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
-        <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
-        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">API reference</summary>
-      <div class="nav-api">
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
-            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
-            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
-            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
-            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
-            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
-            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
-            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
-          
-        </div>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">Integrations</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/mcp">MCP server</a>
-    </div>
-
-    <details class="nav-group" open>
-      <summary class="nav-title nav-title-spaced">Unlisted</summary>
-      <div class="nav-links">
-        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
-        <a class="nav-link " href="/docs/platform-concepts">Platform concepts</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link active" href="/docs/guide-integrations">LangChain &amp; n8n</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">More</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/errors">Errors</a>
-        <a class="nav-link" href="/#pricing">Pricing</a>
-        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
+      <span class="nav-title">Self-hosting</span>
+      <a class="nav-link" href="/docs/unlisted">Unlisted endpoints</a>
+      <a class="nav-link" href="/docs/unlisted-api">Unlisted API</a>
+      <a class="nav-link" href="/docs/unlisted-errors">Unlisted errors</a>
+      <a class="nav-link" href="/docs/platform-concepts">Platform concepts</a>
+      <a class="nav-link" href="/docs/guide-sessions">Sessions</a>
+      <a class="nav-link" href="/docs/guide-viewer">The live viewer</a>
+      <a class="nav-link" href="/docs/guide-extract">Structured extraction</a>
+      <a class="nav-link" href="/docs/guide-crawling">Crawling a site</a>
+      <a class="nav-link" href="/docs/recipes">Recipes</a>
+      <a class="nav-link" href="/docs/guide-sdk">SDKs</a>
+      <a class="nav-link active" aria-current="page" href="/docs/guide-integrations">LangChain and n8n</a>
     </div>
   </nav>
   <main class="prose">
-    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Integrations</span></div>
 <h1 id="integrations">Integrations</h1>
 <p>RunBrowser inside the tools you already use — agent frameworks, workflow
 automation, and MCP clients.</p>
 <h2 id="langchain">LangChain<a class="anchor" href="#langchain" aria-label="Link to this section">#</a></h2>
-<blockquote>
-<p><strong>Unlisted.</strong> These tools call endpoints that answer <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>The tools ship inside the <a href="/docs/guide-sdk">SDKs</a> rather than as separate
+<div class="note"><p><strong>Unlisted.</strong> These tools call endpoints that answer <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</div><p>The tools ship inside the <a href="/docs/guide-sdk">SDKs</a> rather than as separate
 packages, so there&#39;s one thing to install and one version to track. LangChain
 itself is an optional peer dependency: installing the SDK never drags an agent
 framework into a project that just wants a screenshot.</p>
-<div class="tabs"><div class="tab-bar" role="tablist"><div class="tab-btns"><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="Python">Python</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="JavaScript">JavaScript</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="Python">Python</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="JavaScript">JavaScript</button></div><button class="copy tabs-copy" type="button" data-code="pip install &quot;runbrowser[langchain]&quot;">Copy</button></div><div class="tab-panel" role="tabpanel" data-lang="Python" data-code="pip install &quot;runbrowser[langchain]&quot;"><span class="code-lang panel-lang">Python</span><pre class="language-bash"><code>pip <span class="token function">install</span> <span class="token string">"runbrowser[langchain]"</span></code></pre></div><div class="tab-panel" role="tabpanel" data-lang="JavaScript" data-code="npm install runbrowser @langchain/core zod"><span class="code-lang panel-lang">JavaScript</span><pre class="language-bash"><code><span class="token function">npm</span> <span class="token function">install</span> runbrowser @langchain/core zod</code></pre></div><div class="tab-panel" role="tabpanel" data-lang="Python" data-code="from runbrowser.langchain import get_runbrowser_tools
+<div class="tabs"><div class="tab-bar" role="tablist"><div class="tab-btns"><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="Python">Python</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="JavaScript">JavaScript</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="Python">Python</button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-lang="JavaScript">JavaScript</button></div><button class="copy tabs-copy" type="button" data-code="pip install &quot;runbrowser[langchain]&quot;">Copy</button></div><div class="tab-panel" role="tabpanel" data-lang="Python" data-code="pip install &quot;runbrowser[langchain]&quot;"><span class="panel-lang">Python</span><pre class="language-bash wrap"><code>pip <span class="token function">install</span> <span class="token string">"runbrowser[langchain]"</span></code></pre></div><div class="tab-panel" role="tabpanel" data-lang="JavaScript" data-code="npm install runbrowser @langchain/core zod"><span class="panel-lang">JavaScript</span><pre class="language-bash wrap"><code><span class="token function">npm</span> <span class="token function">install</span> runbrowser @langchain/core zod</code></pre></div><div class="tab-panel" role="tabpanel" data-lang="Python" data-code="from runbrowser.langchain import get_runbrowser_tools
 from langgraph.prebuilt import create_react_agent
 
 tools = get_runbrowser_tools()          # reads RUNBROWSER_API_KEY
 agent = create_react_agent(llm, tools)
 
-agent.invoke({&quot;messages&quot;: [(&quot;user&quot;, &quot;What does example.com say?&quot;)]})"><span class="code-lang panel-lang">Python</span><pre class="language-python"><code><span class="token keyword">from</span> runbrowser<span class="token punctuation">.</span>langchain <span class="token keyword">import</span> get_runbrowser_tools
+agent.invoke({&quot;messages&quot;: [(&quot;user&quot;, &quot;What does example.com say?&quot;)]})"><span class="panel-lang">Python</span><pre class="language-python"><code><span class="token keyword">from</span> runbrowser<span class="token punctuation">.</span>langchain <span class="token keyword">import</span> get_runbrowser_tools
 <span class="token keyword">from</span> langgraph<span class="token punctuation">.</span>prebuilt <span class="token keyword">import</span> create_react_agent
 
 tools <span class="token operator">=</span> get_runbrowser_tools<span class="token punctuation">(</span><span class="token punctuation">)</span>          <span class="token comment"># reads RUNBROWSER_API_KEY</span>
@@ -186,7 +87,7 @@ agent <span class="token operator">=</span> create_react_agent<span class="token
 
 agent<span class="token punctuation">.</span>invoke<span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token string">"messages"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token punctuation">(</span><span class="token string">"user"</span><span class="token punctuation">,</span> <span class="token string">"What does example.com say?"</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">}</span><span class="token punctuation">)</span></code></pre></div><div class="tab-panel" role="tabpanel" data-lang="JavaScript" data-code="import { getRunBrowserTools } from 'runbrowser/langchain'
 
-const tools = getRunBrowserTools()      // reads RUNBROWSER_API_KEY"><span class="code-lang panel-lang">JavaScript</span><pre class="language-typescript"><code><span class="token keyword">import</span> <span class="token punctuation">{</span> getRunBrowserTools <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'runbrowser/langchain'</span>
+const tools = getRunBrowserTools()      // reads RUNBROWSER_API_KEY"><span class="panel-lang">JavaScript</span><pre class="language-typescript"><code><span class="token keyword">import</span> <span class="token punctuation">{</span> getRunBrowserTools <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'runbrowser/langchain'</span>
 
 <span class="token keyword">const</span> tools <span class="token operator">=</span> <span class="token function">getRunBrowserTools</span><span class="token punctuation">(</span><span class="token punctuation">)</span>      <span class="token comment">// reads RUNBROWSER_API_KEY</span></code></pre></div></div><p><strong>The tools</strong></p>
 <div class="table-wrap"><table>
@@ -197,15 +98,15 @@ const tools = getRunBrowserTools()      // reads RUNBROWSER_API_KEY"><span class
 </tr>
 </thead>
 <tbody><tr>
-<td><code>browse_page</code></td>
+<td><code class="name">browse_page</code></td>
 <td>Read a page as markdown, JavaScript rendered</td>
 </tr>
 <tr>
-<td><code>extract_structured</code></td>
+<td><code class="name">extract_structured</code></td>
 <td>Get named fields as JSON matching a schema</td>
 </tr>
 <tr>
-<td><code>crawl_site</code></td>
+<td><code class="name">crawl_site</code></td>
 <td>Read several linked pages in one step</td>
 </tr>
 </tbody></table>
@@ -221,15 +122,13 @@ Tool descriptions are prompt text; vague ones are the main reason agents pick
 wrong.</p>
 <p><strong>Failures say what would fix them.</strong> A model can&#39;t act on <code>HTTP 429</code>. It can
 act on this:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="FAILED: the account is out of browser quota this month. Do not retry.">Copy</button></div><pre class="language-"><code>FAILED: the account is out of browser quota this month. Do not retry.</code></pre></div><p>Told the truth, an agent moves on; told &quot;Error: 403&quot;, it retries the same call
+<div class="code-block"><pre class="language- wrap"><code>FAILED: the account is out of browser quota this month. Do not retry.</code></pre><button class="copy" type="button" data-code="FAILED: the account is out of browser quota this month. Do not retry.">Copy</button></div><p>Told the truth, an agent moves on; told &quot;Error: 403&quot;, it retries the same call
 until it runs out of steps.</p>
 <p>Page content is trimmed to 12,000 characters with the truncation stated, so one
 long page can&#39;t eat the context the model needs to reason.</p>
 <h2 id="n8n">n8n<a class="anchor" href="#n8n" aria-label="Link to this section">#</a></h2>
-<blockquote>
-<p><strong>Unlisted.</strong> Every operation but Screenshot calls an endpoint that answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="Settings → Community Nodes → Install → n8n-nodes-runbrowser">Copy</button></div><pre class="language-"><code>Settings → Community Nodes → Install → n8n-nodes-runbrowser</code></pre></div><p>Add a <strong>RunBrowser API</strong> credential with your key. It&#39;s tested when you save
+<div class="note"><p><strong>Unlisted.</strong> Every operation but Screenshot calls an endpoint that answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
+</div><div class="code-block"><pre class="language- wrap"><code>Settings → Community Nodes → Install → n8n-nodes-runbrowser</code></pre><button class="copy" type="button" data-code="Settings → Community Nodes → Install → n8n-nodes-runbrowser">Copy</button></div><p>Add a <strong>RunBrowser API</strong> credential with your key. It&#39;s tested when you save
 it, so a wrong key surfaces then rather than mid-workflow.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -275,25 +174,15 @@ point it at an endpoint with a bearer token. A plain HTTP call is a supported
 way to use this platform, not a workaround.</p>
 <p>See also: <a href="/docs/guide-sdk">SDKs</a>.</p>
 
-    <nav class="pager">
-      <a class="prev" href="/docs/guide-sdk"><span>Previous</span>SDKs</a>
-      <span></span>
-    </nav>
-    <hr>
-    <p class="foot">
-      Something wrong, missing, or just annoying here?
-      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Integrations">Tell us</a> —
-      we'd rather fix it than have you work around it.
-    </p>
-    <p class="updated">Last updated 2026-12-21</p>
+    
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Integrations">Tell us</a>. Updated 2026-12-21.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
-    <a class="toc-2" href="#langchain">LangChain</a>
-    <a class="toc-3" href="#written-for-the-model-not-the-developer">Written for the model, not the developer</a>
-    <a class="toc-2" href="#n8n">n8n</a>
-    <a class="toc-2" href="#mcp">MCP</a>
-    <a class="toc-2" href="#anything-else">Anything else</a>
+    <a href="#langchain">LangChain</a>
+    <a href="#n8n">n8n</a>
+    <a href="#mcp">MCP</a>
+    <a href="#anything-else">Anything else</a>
   </aside>
 </div>
 <script src="/assets/docs.js" defer></script>

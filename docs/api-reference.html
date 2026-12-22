@@ -4,1172 +4,374 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API reference — runbrowser docs</title>
-<meta name="description" content="Three surfaces, three hostnames:">
+<meta name="description" content="Send your key with every call: `Authorization: Bearer ab_…`">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="docs-header">
-  <a class="logo" href="/">
-    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
-    <span>runbrowser <span class="logo-docs">docs</span></span>
-  </a>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
   </button>
-  <a class="back" href="/">runbrowser.dev &rarr;</a>
+  <a class="home" href="/">runbrowser.dev</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
-    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
   </div>
 </div>
 
 <div class="layout">
-  <nav class="sidebar">
-    <span class="nav-title">Get started</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
-        <a class="nav-link " href="/docs/concepts">Concepts</a>
-    </div>
-
-    <span class="nav-title nav-title-spaced">Guides</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-checks">Checks</a>
-        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
-        <a class="nav-link " href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
-        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-    </div>
-
-    <details class="nav-group" open>
-      <summary class="nav-title nav-title-spaced">API reference</summary>
-      <div class="nav-api">
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
-            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
-            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
-            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
-            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
-            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
-            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
-            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
-          
-        </div>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">Integrations</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/mcp">MCP server</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">Unlisted</summary>
-      <div class="nav-links">
-        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
-        <a class="nav-link " href="/docs/platform-concepts">Platform concepts</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">More</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/errors">Errors</a>
-        <a class="nav-link" href="/#pricing">Pricing</a>
-        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link active" aria-current="page" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
     </div>
   </nav>
   <main class="prose">
-    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>API reference</span></div>
 <h1 id="api-reference">API reference</h1>
-<p>Three surfaces, three hostnames:</p>
+<p>Send your key with every call: <code>Authorization: Bearer ab_…</code></p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Host</th>
-<th>What lives there</th>
+<th>Address</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>api.runbrowser.dev</code></td>
-<td><a href="#checks">Checks</a> and suites, <a href="#browser-contexts">browser contexts</a>, <a href="#egress-ip">the egress IP</a>, <a href="#autopilot">autopilot</a></td>
+<td><code class="name">https://api.runbrowser.dev</code></td>
+<td>Checks, suites, sign-ins, autopilot</td>
 </tr>
 <tr>
-<td><code>connect.runbrowser.dev</code></td>
-<td><a href="#tunnels">Tunnels</a>, <a href="#mcp">MCP</a>, <a href="#screenshots"><code>POST /screenshot</code></a></td>
-</tr>
-<tr>
-<td><code>app.runbrowser.dev</code></td>
-<td>Dashboard, auth, keys, billing, usage</td>
+<td><code class="name">https://connect.runbrowser.dev</code></td>
+<td>Screenshots, tunnels, <a href="/docs/mcp">MCP</a></td>
 </tr>
 </tbody></table>
-</div><p>Auth everywhere is your API key, as <code>Authorization: Bearer ab_…</code>. The
-machine-readable spec for the <code>/v1</code> API is served at
-<code>GET https://api.runbrowser.dev/v1/openapi.yml</code>.</p>
-<p>Everything up to <a href="#errors">errors</a> is what a RunBrowser account can call. After
-that, under <strong>Unlisted</strong>, is what the browser platform under the checks offers
-besides them: CDP, sessions, the other REST shortcuts and the <code>/v1</code> primitives.
-They answer <code>404</code> on a RunBrowser account. See
-<a href="/docs/unlisted">unlisted endpoints</a>.</p>
-<hr>
+</div><p>The OpenAPI file is at <code>https://api.runbrowser.dev/v1/openapi.yml</code>. Failures are in
+<a href="/docs/errors">errors</a>.</p>
 <h2 id="checks">Checks<a class="anchor" href="#checks" aria-label="Link to this section">#</a></h2>
-<p>A journey worked out once and repeated on a schedule. Concepts, the heal rules
-and how to write a good task are in the <a href="/docs/guide-checks">checks guide</a>.</p>
+<p>What a check is, and how to write one, is in <a href="/docs/guide-checks">the guide</a>.</p>
 <h3 id="post-v1checks"><code>POST /v1/checks</code><a class="anchor" href="#post-v1checks" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;name&quot;: &quot;Checkout still reaches payment&quot;,
-  &quot;task&quot;: &quot;Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option.&quot;,
-  &quot;intervalMinutes&quot;: 60,
-  &quot;contextId&quot;: null,
-  &quot;savesContext&quot;: false,
-  &quot;tunnel&quot;: null
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout still reaches payment"</span><span class="token punctuation">,</span>
-  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total and a card payment option."</span><span class="token punctuation">,</span>
-  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span>
-  <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span>
-  <span class="token property">"savesContext"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
-  <span class="token property">"tunnel"</span><span class="token operator">:</span> <span class="token null keyword">null</span>
-<span class="token punctuation">}</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;checkId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout still reaches payment&quot;,
-  &quot;task&quot;: &quot;…&quot;, &quot;intervalMinutes&quot;: 60, &quot;enabled&quot;: true, &quot;learned&quot;: false,
-  &quot;lastStatus&quot;: null, &quot;lastRunAt&quot;: null, &quot;nextRunAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
-  &quot;consecutiveFailures&quot;: 0, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
-  &quot;suiteId&quot;: null, &quot;contextId&quot;: null, &quot;savesContext&quot;: false, &quot;tunnel&quot;: null
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout still reaches payment"</span><span class="token punctuation">,</span>
-  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span> <span class="token property">"enabled"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"learned"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+<p>Makes a check. Only <code>name</code> and <code>task</code> are required.</p>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span>
+  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total."</span><span class="token punctuation">,</span>
+  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;name&quot;: &quot;Checkout reaches payment&quot;,
+  &quot;task&quot;: &quot;Go to shop.example.com, add the first product to the basket, go to checkout, and confirm the page shows a total.&quot;,
+  &quot;intervalMinutes&quot;: 60
+}">Copy</button></div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code class="name">intervalMinutes</code></td>
+<td>How often it runs. Default 60. The fastest depends on <a href="/docs/plans">your plan</a></td>
+</tr>
+<tr>
+<td><code class="name">contextId</code></td>
+<td>Start signed in from this <a href="#browser-contexts">browser context</a>. Starter and up</td>
+</tr>
+<tr>
+<td><code class="name">savesContext</code></td>
+<td><code class="name">true</code> makes this the check that signs in and saves to <code>contextId</code></td>
+</tr>
+<tr>
+<td><code class="name">tunnel</code></td>
+<td>Open the site through this <a href="/docs/guide-tunnel">tunnel</a>. Business</td>
+</tr>
+</tbody></table>
+</div><p>It answers with the check:</p>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span> <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span>
+  <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">60</span><span class="token punctuation">,</span> <span class="token property">"enabled"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"learned"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
   <span class="token property">"lastStatus"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"lastRunAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"nextRunAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
   <span class="token property">"consecutiveFailures"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
   <span class="token property">"suiteId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"savesContext"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> <span class="token property">"tunnel"</span><span class="token operator">:</span> <span class="token null keyword">null</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>learned</code> is false until the first run has worked the steps out. A check that
-has not learned has never been able to fail. <code>suiteId</code> is the suite it belongs
-to, or <code>null</code>.</p>
-<p><code>intervalMinutes</code> defaults to 60. How low it can go depends on the plan: 60 on
-Free, 15 on Starter, 5 on Team and Business. Faster than the plan allows is
-<code>400</code> <code>schedule_too_frequent</code>, and the message says what the plan allows. Under
-5 is an <code>invalid_request</code> on every plan, because below that a run has not
-finished before the next is due.</p>
-<p><code>contextId</code> names a <a href="#browser-contexts">browser context</a>, and every browser the
-check opens starts with its cookies. With <code>savesContext: true</code> it is instead
-the check that signs in: it starts signed out, and when a run passes, the
-cookies it ended with replace the context&#39;s. One check saves into each context.
-How the two fit together is in <a href="/docs/guide-checks#logging-in">logging in</a>.
-Checks that start signed in are on Starter and up: on Free, <code>contextId</code> or
-<code>savesContext</code> is <code>403</code> <code>not_in_plan</code>. <code>savesContext</code> without <code>contextId</code> is
-<code>400</code> <code>context_required</code>, a <code>contextId</code> that is not an id is <code>400</code>
-<code>invalid_context</code>, a context that is not this org&#39;s is <code>404</code>, and a second
-check saving into the same context is <code>409</code> <code>context_has_a_saver</code>, which names
-the check that already does.</p>
-<p>A check that saves a sign-in another active check starts from is not counted
-towards the plan&#39;s check limit, and one that paused itself is, since it comes
-back on its own. The limit is 25 on Free and 250 on Starter; Team and Business
-have none. Past it, creating a check is <code>429</code> <code>check_limit_reached</code>.</p>
-<p><code>tunnel</code> names a <a href="#tunnels">tunnel</a>, and every page the check opens goes
-through it: for a site only your network reaches. Tunnels are on the Business
-plan; below it, <code>tunnel</code> is <code>403</code> <code>not_in_plan</code>. A name that could not name one
-is <code>400</code> <code>invalid_tunnel</code>; a tunnel that is not connected when the check runs
-makes that run an <code>error</code> saying so.</p>
-<p><code>GET /v1/checks</code> lists them. <code>GET /v1/checks/{checkId}</code> reads one.
-<code>PATCH /v1/checks/{checkId}</code> takes <code>name</code>, <code>intervalMinutes</code>, <code>enabled</code>,
-<code>contextId</code> (<code>&quot;&quot;</code> to start signed out), <code>savesContext</code> and <code>tunnel</code> (<code>&quot;&quot;</code> for
-none; the steps stay), and refuses them the same way as create. Re-enabling
-clears the failure count. Changing where it starts forgets the steps, and the
-next run works them out again. A check you disable stays out of suite
-runs. One that paused itself after repeated failures also reads
-<code>&quot;enabled&quot;: false</code>, but <a href="/docs/guide-checks#a-check-that-paused-itself-still-counts">stays in and fails</a>
-until a run passes. A change that would take the org past its check limit, such
-as switching a check back on, is <code>429</code> <code>check_limit_reached</code> and applies none
-of it. <code>DELETE /v1/checks/{checkId}</code> removes it.</p>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;checkId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout reaches payment&quot;, &quot;task&quot;: &quot;…&quot;,
+  &quot;intervalMinutes&quot;: 60, &quot;enabled&quot;: true, &quot;learned&quot;: false,
+  &quot;lastStatus&quot;: null, &quot;lastRunAt&quot;: null, &quot;nextRunAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
+  &quot;consecutiveFailures&quot;: 0, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
+  &quot;suiteId&quot;: null, &quot;contextId&quot;: null, &quot;savesContext&quot;: false, &quot;tunnel&quot;: null
+}">Copy</button></div><p><code>learned</code> turns <code>true</code> once the first run has worked out the steps.</p>
+<h3 id="get-v1checks"><code>GET /v1/checks</code><a class="anchor" href="#get-v1checks" aria-label="Link to this section">#</a></h3>
+<p>Your checks. <code>GET /v1/checks/{checkId}</code> reads one.</p>
+<h3 id="patch-v1checkscheckid"><code>PATCH /v1/checks/{checkId}</code><a class="anchor" href="#patch-v1checkscheckid" aria-label="Link to this section">#</a></h3>
+<p>Changes <code>name</code>, <code>intervalMinutes</code>, <code>enabled</code>, <code>contextId</code>, <code>savesContext</code> or
+<code>tunnel</code>. Send <code>&quot;&quot;</code> to clear a context or a tunnel. A new context makes the check
+work out its steps again.</p>
+<p>The task can&#39;t be changed. Make a new check instead.</p>
+<h3 id="delete-v1checkscheckid"><code>DELETE /v1/checks/{checkId}</code><a class="anchor" href="#delete-v1checkscheckid" aria-label="Link to this section">#</a></h3>
+<p>Removes it.</p>
 <h3 id="post-v1checkscheckidrun"><code>POST /v1/checks/{checkId}/run</code><a class="anchor" href="#post-v1checkscheckidrun" aria-label="Link to this section">#</a></h3>
-<p>Runs it now rather than waiting for the schedule, and returns the result, in
-the shape of one entry of <a href="#get-v1checkscheckidruns">its runs</a>.
-Synchronous, unlike an autopilot run: a replay is seconds, and &quot;is it working
-right now&quot; is worthless as a promise to answer later. <code>?tunnel=name</code> opens its
-pages through that <a href="#tunnels">tunnel</a> for this run instead of the check&#39;s own.</p>
-<p>A run started with an API key, which is what the GitHub Action and the Azure
-DevOps task do, is on Starter and up. On Free this is <code>403</code> <code>not_in_plan</code>, and
-checks run on their schedule and from the portal. <code>?tunnel=</code> below Business is
-<code>403</code> <code>not_in_plan</code> too.</p>
+<p>Runs it now and waits for the result. Starter and up. Add <code>?tunnel=name</code> to use
+that tunnel for this run only.</p>
 <h3 id="get-v1checkscheckidruns"><code>GET /v1/checks/{checkId}/runs</code><a class="anchor" href="#get-v1checkscheckidruns" aria-label="Link to this section">#</a></h3>
 <p>The latest 50 runs, newest first.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[
-  {
-    &quot;runId&quot;: &quot;…&quot;, &quot;checkId&quot;: &quot;…&quot;, &quot;status&quot;: &quot;failed&quot;,
-    &quot;detail&quot;: &quot;1 assertion(s) no longer hold: page no longer contains \&quot;€98.44\&quot;&quot;,
-    &quot;results&quot;: &quot;[{\&quot;key\&quot;:\&quot;total\&quot;,\&quot;held\&quot;:false,\&quot;expected\&quot;:\&quot;€98.44\&quot;,\&quot;detail\&quot;:\&quot;…\&quot;}]&quot;,
-    &quot;learnings&quot;: 0, &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 8400
-  }
-]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">[</span>
   <span class="token punctuation">{</span>
     <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"failed"</span><span class="token punctuation">,</span>
     <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"1 assertion(s) no longer hold: page no longer contains \"€98.44\""</span><span class="token punctuation">,</span>
     <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[{\"key\":\"total\",\"held\":false,\"expected\":\"€98.44\",\"detail\":\"…\"}]"</span><span class="token punctuation">,</span>
     <span class="token property">"learnings"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">8400</span>
   <span class="token punctuation">}</span>
-<span class="token punctuation">]</span></code></pre></div><p><code>status</code> is one of:</p>
-<div class="table-wrap"><table>
+<span class="token punctuation">]</span></code></pre><button class="copy" type="button" data-code="[
+  {
+    &quot;runId&quot;: &quot;…&quot;, &quot;checkId&quot;: &quot;…&quot;, &quot;status&quot;: &quot;failed&quot;,
+    &quot;detail&quot;: &quot;1 assertion(s) no longer hold: page no longer contains \&quot;€98.44\&quot;&quot;,
+    &quot;results&quot;: &quot;[{\&quot;key\&quot;:\&quot;total\&quot;,\&quot;held\&quot;:false,\&quot;expected\&quot;:\&quot;€98.44\&quot;,\&quot;detail\&quot;:\&quot;…\&quot;}]&quot;,
+    &quot;learnings&quot;: 0, &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 8400
+  }
+]">Copy</button></div><div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Status</th>
-<th>Meaning</th>
+<th>Field</th>
+<th></th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>passed</code></td>
-<td>Every step ran and every assertion held</td>
+<td><code class="name">status</code></td>
+<td><code class="name">passed</code>, <code>failed</code>, <code>healed</code>, <code>drifted</code> or <code>error</code>. <a href="/docs/guide-checks#what-can-happen">What each means</a></td>
 </tr>
 <tr>
-<td><code>failed</code></td>
-<td>Every step ran and an assertion no longer holds; or the site <a href="/docs/guide-checks#an-error-page-is-a-failure">answered with an error, or not at all</a>; or it <a href="/docs/guide-checks#when-the-sign-in-has-expired">no longer took the saved sign-in</a>, and <code>detail</code> starts <code>signed out:</code>; or the page changed and somebody said that was a bug. <strong>This is a finding</strong></td>
+<td><code class="name">detail</code></td>
+<td>What happened, in words</td>
 </tr>
 <tr>
-<td><code>drifted</code></td>
-<td>A step could not be carried out and the journey could not be re-derived</td>
+<td><code class="name">results</code></td>
+<td>Each thing it watched, as JSON in a string</td>
 </tr>
 <tr>
-<td><code>healed</code></td>
-<td>A step could not be carried out and another way through was found. <strong>Not a pass</strong> on its own: it waits for a person to say whether the change was meant. How a suite run counts it depends on the plan; see <a href="#post-v1suitessuiteidrun">running a suite</a></td>
+<td><code class="name">learnings</code></td>
+<td>AI learnings used. Nearly always 0</td>
 </tr>
 <tr>
-<td><code>error</code></td>
-<td>Something on our side; the browser context it starts from is empty or was deleted; the tunnel it names is not connected; the allowance is spent; or the plan no longer allows what the check asks for, after a move to a lower plan: starting signed in on Free, or a tunnel below Business. The last two also pause the check</td>
+<td><code class="name">reviewUrl</code></td>
+<td>Where a person answers &quot;real bug, or fine?&quot;. Set when the page changed</td>
 </tr>
 </tbody></table>
-</div><p><code>healId</code> and <code>reviewUrl</code> are set when a run was about a change like that. Open
-<code>reviewUrl</code> signed in to answer
-<a href="/docs/guide-checks#real-bug-or-fine">&quot;real bug, or fine?&quot;</a>; there is no endpoint
-for answering with an API key.</p>
-<p><code>learnings</code> is how many <a href="/docs/guide-checks#limits">AI learnings</a> the run used. It
-is zero for the overwhelming majority, because a replay uses no model.</p>
+</div><h3 id="get-v1checksusage"><code>GET /v1/checks/usage</code><a class="anchor" href="#get-v1checksusage" aria-label="Link to this section">#</a></h3>
+<p>This month&#39;s use. Money is in millionths of a euro, so <code>2500000</code> is €2.50.</p>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"plan"</span><span class="token operator">:</span> <span class="token string">"Starter"</span><span class="token punctuation">,</span> <span class="token property">"runsUsed"</span><span class="token operator">:</span> <span class="token number">15500</span><span class="token punctuation">,</span> <span class="token property">"runsIncluded"</span><span class="token operator">:</span> <span class="token number">15000</span><span class="token punctuation">,</span>
+  <span class="token property">"learningsUsed"</span><span class="token operator">:</span> <span class="token number">510</span><span class="token punctuation">,</span> <span class="token property">"learningsIncluded"</span><span class="token operator">:</span> <span class="token number">500</span><span class="token punctuation">,</span>
+  <span class="token property">"overageMicros"</span><span class="token operator">:</span> <span class="token number">2500000</span><span class="token punctuation">,</span> <span class="token property">"overageCapMicros"</span><span class="token operator">:</span> <span class="token number">49000000</span><span class="token punctuation">,</span> <span class="token property">"overageBilled"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;plan&quot;: &quot;Starter&quot;, &quot;runsUsed&quot;: 15500, &quot;runsIncluded&quot;: 15000,
+  &quot;learningsUsed&quot;: 510, &quot;learningsIncluded&quot;: 500,
+  &quot;overageMicros&quot;: 2500000, &quot;overageCapMicros&quot;: 49000000, &quot;overageBilled&quot;: true }">Copy</button></div><h2 id="suites">Suites<a class="anchor" href="#suites" aria-label="Link to this section">#</a></h2>
+<p>Make suites and put checks in them on the <strong>Checks</strong> page.</p>
 <h3 id="get-v1suites"><code>GET /v1/suites</code><a class="anchor" href="#get-v1suites" aria-label="Link to this section">#</a></h3>
-<p>This org&#39;s suites, oldest first. Suites are made, and checks moved into them,
-in the dashboard under <strong>Checks</strong>. This is where a pipeline gets the
-<code>suiteId</code> from.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[
-  {
-    &quot;suiteId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout&quot;, &quot;intervalMinutes&quot;: 15, &quot;checkCount&quot;: 7,
-    &quot;lastRun&quot;: { &quot;suiteRunId&quot;: &quot;…&quot;, &quot;passed&quot;: 6, &quot;failed&quot;: 1, &quot;total&quot;: 7, &quot;passRate&quot;: 86,
-                 &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 41000 },
-    &quot;createdAt&quot;: &quot;2026-08-20T09:00:00Z&quot;
-  }
-]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">[</span>
   <span class="token punctuation">{</span>
     <span class="token property">"suiteId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout"</span><span class="token punctuation">,</span> <span class="token property">"intervalMinutes"</span><span class="token operator">:</span> <span class="token number">15</span><span class="token punctuation">,</span> <span class="token property">"checkCount"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span>
     <span class="token property">"lastRun"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"suiteRunId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"passed"</span><span class="token operator">:</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token property">"passRate"</span><span class="token operator">:</span> <span class="token number">86</span><span class="token punctuation">,</span>
                  <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">41000</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
     <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-20T09:00:00Z"</span>
   <span class="token punctuation">}</span>
-<span class="token punctuation">]</span></code></pre></div><p><code>checkCount</code> is what a run would execute: every check in it except those a
-person paused.</p>
-<h3 id="post-v1suitessuiteidrun"><code>POST /v1/suites/{suiteId}/run</code><a class="anchor" href="#post-v1suitessuiteidrun" aria-label="Link to this section">#</a></h3>
-<p>Runs every check in the suite now and returns the result. This is the call a
-deploy pipeline makes. It is synchronous, and every check runs even after one
-fails; <a href="/docs/guide-checks#suites-and-running-them-after-a-deploy">suites</a> says
-why. Checks with <code>savesContext</code> run first and the rest wait for them, so what
-starts signed in starts from a sign-in made for this run.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;run&quot;: { &quot;suiteRunId&quot;: &quot;…&quot;, &quot;passed&quot;: 6, &quot;failed&quot;: 1, &quot;total&quot;: 7, &quot;passRate&quot;: 86,
-           &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 41000 },
-  &quot;cases&quot;: [
-    { &quot;runId&quot;: &quot;…&quot;, &quot;checkId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout reaches the payment step&quot;,
-      &quot;status&quot;: &quot;failed&quot;, &quot;detail&quot;: &quot;…&quot;, &quot;results&quot;: &quot;[…]&quot;, &quot;durationMs&quot;: 9100,
-      &quot;healId&quot;: null, &quot;reviewUrl&quot;: null }
-  ],
-  &quot;fixesNeedApproval&quot;: true
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
+<span class="token punctuation">]</span></code></pre><button class="copy" type="button" data-code="[
+  {
+    &quot;suiteId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout&quot;, &quot;intervalMinutes&quot;: 15, &quot;checkCount&quot;: 7,
+    &quot;lastRun&quot;: { &quot;suiteRunId&quot;: &quot;…&quot;, &quot;passed&quot;: 6, &quot;failed&quot;: 1, &quot;total&quot;: 7, &quot;passRate&quot;: 86,
+                 &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 41000 },
+    &quot;createdAt&quot;: &quot;2026-08-20T09:00:00Z&quot;
+  }
+]">Copy</button></div><h3 id="post-v1suitessuiteidrun"><code>POST /v1/suites/{suiteId}/run</code><a class="anchor" href="#post-v1suitessuiteidrun" aria-label="Link to this section">#</a></h3>
+<p>Runs every check in the suite and waits for all of them. Starter and up.</p>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
   <span class="token property">"run"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"suiteRunId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"passed"</span><span class="token operator">:</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token property">"passRate"</span><span class="token operator">:</span> <span class="token number">86</span><span class="token punctuation">,</span>
            <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">41000</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
   <span class="token property">"cases"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-    <span class="token punctuation">{</span> <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches the payment step"</span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span> <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"checkId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Checkout reaches payment"</span><span class="token punctuation">,</span>
       <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"failed"</span><span class="token punctuation">,</span> <span class="token property">"detail"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"results"</span><span class="token operator">:</span> <span class="token string">"[…]"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9100</span><span class="token punctuation">,</span>
       <span class="token property">"healId"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"reviewUrl"</span><span class="token operator">:</span> <span class="token null keyword">null</span> <span class="token punctuation">}</span>
   <span class="token punctuation">]</span><span class="token punctuation">,</span>
   <span class="token property">"fixesNeedApproval"</span><span class="token operator">:</span> <span class="token boolean">true</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>POST /v1/suites/run?name=Smoke</code> is the same run, for the suite with that name;
-upper and lower case are the same. When two suites share the name it answers
-<code>409 ambiguous_suite</code> and runs neither.</p>
-<p><code>?tunnel=name</code> runs every check of this run through that <a href="#tunnels">tunnel</a>,
-whatever each names itself, and only for this run: how a CI job checks the app
-it just started. See <a href="/docs/guide-tunnel#from-a-ci-job">from a CI job</a>.</p>
-<p><code>failed</code> counts everything that did not pass, including drift and errors; each
-case says which. A <code>healed</code> case depends on the plan. On Team and Business
-only <code>passed</code> counts as passed, so a <code>healed</code> case nobody has approved fails
-the run until a person approves the change at its <code>reviewUrl</code>. On Free and
-Starter a <code>healed</code> case counts as passed, and its <code>reviewUrl</code> still asks the
-question. <code>fixesNeedApproval</code> says which rule this run used: <code>true</code> on Team and
-Business, <code>false</code> below.</p>
-<p>The answer is <code>200</code> when the run worked, whatever it found, so read
-<code>run.failed</code>. A run started with an API key is on Starter and up, so on Free
-this is <code>403</code> <code>not_in_plan</code>, as is <code>?tunnel=</code> below Business. <code>400</code>
-<code>empty_suite</code> means the suite has nothing to run, and <code>404</code> that there is no
-such suite in this org.</p>
-<p><code>GET /v1/checks/usage</code> shows this month&#39;s runs and AI learnings against the
-plan; see <a href="/docs/guide-checks#going-over">going over</a>.</p>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;run&quot;: { &quot;suiteRunId&quot;: &quot;…&quot;, &quot;passed&quot;: 6, &quot;failed&quot;: 1, &quot;total&quot;: 7, &quot;passRate&quot;: 86,
+           &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 41000 },
+  &quot;cases&quot;: [
+    { &quot;runId&quot;: &quot;…&quot;, &quot;checkId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Checkout reaches payment&quot;,
+      &quot;status&quot;: &quot;failed&quot;, &quot;detail&quot;: &quot;…&quot;, &quot;results&quot;: &quot;[…]&quot;, &quot;durationMs&quot;: 9100,
+      &quot;healId&quot;: null, &quot;reviewUrl&quot;: null }
+  ],
+  &quot;fixesNeedApproval&quot;: true
+}">Copy</button></div><p><strong>It answers <code>200</code> even when checks failed.</strong> Read <code>run.failed</code>, which counts
+everything that did not pass.</p>
+<p><code>fixesNeedApproval</code> is <code>true</code> on Team and up: a <code>healed</code> check then counts as
+failed until a person approves it. Below that it counts as passed.</p>
+<h3 id="post-v1suitesrun"><code>POST /v1/suites/run</code><a class="anchor" href="#post-v1suitesrun" aria-label="Link to this section">#</a></h3>
+<p>The same, by name: <code>?name=Checkout</code>. Upper and lower case don&#39;t matter. If two
+suites share the name, it answers <code>409</code> and runs neither.</p>
+<p>Both calls take <code>?tunnel=name</code>, for this run only.</p>
 <h2 id="browser-contexts">Browser contexts<a class="anchor" href="#browser-contexts" aria-label="Link to this section">#</a></h2>
-<p>A saved cookie jar, so a run does not have to log in again every time. A
-container is destroyed on release and Chromium&#39;s profile goes with it, so
-without one every browser starts signed out of everything. A check names one
-with <code>contextId</code>, and one check fills it by signing in, with <code>savesContext</code>;
-see <a href="/docs/guide-checks#logging-in">logging in</a>. Checks that start signed in are
-on Starter and up.</p>
-<p><strong>Cookies only.</strong> Not <code>localStorage</code>, not <code>sessionStorage</code>, not IndexedDB.
-That is a real limit, not an omission: <code>localStorage</code> can only be written
-while the page is already on the origin that owns it, and a browser that has
-just started is not on any origin — restoring it would mean visiting every
-origin first, which is a visit you did not ask for and one the site can see. If
-your target keeps its session token in <code>localStorage</code> rather than a cookie,
-this will not restore it.</p>
+<p>A saved sign-in, for <a href="/docs/guide-sign-in">checks behind a login</a>. It keeps cookies
+only, and never gives them back.</p>
 <h3 id="post-v1contexts"><code>POST /v1/contexts</code><a class="anchor" href="#post-v1contexts" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;staging-admin&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging-admin"</span> <span class="token punctuation">}</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;contextId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;staging-admin&quot;, &quot;hasState&quot;: false,
-  &quot;updatedAt&quot;: null, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging-admin"</span><span class="token punctuation">,</span> <span class="token property">"hasState"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
-  <span class="token property">"updatedAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span> <span class="token punctuation">}</span></code></pre></div><p><code>name</code> is optional and is for whoever later has to tell these apart; the id is
-the identity. <code>hasState</code> is how you know whether anything has been written
-into it yet. The cookies themselves are never returned — they are credentials
-for someone else&#39;s site, and only the browser has any use for them.</p>
-<p><code>GET /v1/contexts</code> lists this org&#39;s contexts, newest first.
-<code>DELETE /v1/contexts/{contextId}</code> removes one, and is <code>204</code> whether or not it
-was there: deleting the same thing twice gets you what you wanted both times.</p>
-<h2 id="egress-ip">Egress IP<a class="anchor" href="#egress-ip" aria-label="Link to this section">#</a></h2>
-<h3 id="get-egress"><code>GET /egress</code><a class="anchor" href="#get-egress" aria-label="Link to this section">#</a></h3>
-<p>Every page a check opens on the internet is requested from one fixed IPv4
-address, the same for every check and every customer. This returns it. No key
-needed, so a pipeline that writes firewall rules can fetch it.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl https://api.runbrowser.dev/egress">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> https://api.runbrowser.dev/egress</code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{&quot;ip&quot;:&quot;203.0.113.7&quot;}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span><span class="token property">"ip"</span><span class="token operator">:</span><span class="token string">"203.0.113.7"</span><span class="token punctuation">}</span></code></pre></div><p>Allowlist it where a bot wall or a firewall stops a check; see
-<a href="/docs/guide-checks#letting-our-browsers-in">letting our browsers in</a>. A page
-opened through a <a href="#tunnels">tunnel</a> comes from where the tunnel&#39;s agent runs
-instead.</p>
-<hr>
-<h2 id="tunnels">Tunnels<a class="anchor" href="#tunnels" aria-label="Link to this section">#</a></h2>
-<p>On <code>connect.runbrowser.dev</code>. An agent you run inside your network holds a
-connection here, and checks that name it open their pages through it. How to
-run one is in the <a href="/docs/guide-tunnel">tunnel guide</a>.</p>
-<h3 id="get-tunnelagentplatform"><code>GET /tunnel/agent/{platform}</code><a class="anchor" href="#get-tunnelagentplatform" aria-label="Link to this section">#</a></h3>
-<p>The agent itself, for <code>linux-amd64</code>, <code>linux-arm64</code>, <code>darwin-amd64</code>,
-<code>darwin-arm64</code> or <code>windows-amd64</code>. No key needed.</p>
-<h3 id="get-v1tunnels"><code>GET /v1/tunnels</code><a class="anchor" href="#get-v1tunnels" aria-label="Link to this section">#</a></h3>
-<p>Your organisation&#39;s connected tunnels.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="[
-  { &quot;name&quot;: &quot;staging&quot;, &quot;agents&quot;: 1, &quot;connectedAt&quot;: &quot;2026-12-21T08:00:00Z&quot;,
-    &quot;allow&quot;: [&quot;qa.internal&quot;, &quot;localhost:3000&quot;], &quot;from&quot;: &quot;198.51.100.4&quot; }
-]">Copy</button></div><pre class="language-json"><code><span class="token punctuation">[</span>
-  <span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging"</span><span class="token punctuation">,</span> <span class="token property">"agents"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"connectedAt"</span><span class="token operator">:</span> <span class="token string">"2026-12-21T08:00:00Z"</span><span class="token punctuation">,</span>
-    <span class="token property">"allow"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"qa.internal"</span><span class="token punctuation">,</span> <span class="token string">"localhost:3000"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"from"</span><span class="token operator">:</span> <span class="token string">"198.51.100.4"</span> <span class="token punctuation">}</span>
-<span class="token punctuation">]</span></code></pre></div><p><code>agents</code> counts the agents connected under that name; the newest is used, and
-<code>allow</code> and <code>from</code> are its. An empty <code>allow</code> means it opens anything its
-machine reaches.</p>
-<h3 id="get-v1tunnel"><code>GET /v1/tunnel</code><a class="anchor" href="#get-v1tunnel" aria-label="Link to this section">#</a></h3>
-<p>The agent&#39;s own connection, a websocket. Not for calling by hand.</p>
-<hr>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"qa-admin"</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;qa-admin&quot; }">Copy</button></div><div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"qa-admin"</span><span class="token punctuation">,</span> <span class="token property">"hasState"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  <span class="token property">"updatedAt"</span><span class="token operator">:</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;contextId&quot;: &quot;…&quot;, &quot;name&quot;: &quot;qa-admin&quot;, &quot;hasState&quot;: false,
+  &quot;updatedAt&quot;: null, &quot;createdAt&quot;: &quot;2026-08-23T12:00:00Z&quot; }">Copy</button></div><p><code>hasState</code> turns <code>true</code> once something is saved in it.</p>
+<h3 id="get-v1contexts"><code>GET /v1/contexts</code><a class="anchor" href="#get-v1contexts" aria-label="Link to this section">#</a></h3>
+<p>Your contexts, newest first. <code>DELETE /v1/contexts/{contextId}</code> removes one.</p>
 <h2 id="autopilot">Autopilot<a class="anchor" href="#autopilot" aria-label="Link to this section">#</a></h2>
-<p>Describe a task in plain language and a browser works through it. Concepts,
-limits and what it is bad at are in the <a href="/docs/guide-autopilot">autopilot guide</a>;
-this is the wire format.</p>
+<p><a href="/docs/guide-autopilot">Autopilot</a> takes minutes, so you start a run and ask for the
+result later.</p>
 <h3 id="post-v1agentsruns"><code>POST /v1/agents/runs</code><a class="anchor" href="#post-v1agentsruns" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;task&quot;: &quot;Go to news.ycombinator.com and give me the title of the top story.&quot;,
-  &quot;expect&quot;: [
-    { &quot;key&quot;: &quot;top_story_title&quot;, &quot;what&quot;: &quot;headline of the number one story&quot; },
-    { &quot;key&quot;: &quot;site_name&quot;, &quot;what&quot;: &quot;the site's own name&quot;, &quot;equals&quot;: &quot;Hacker News&quot; }
-  ]
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
   <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to news.ycombinator.com and give me the title of the top story."</span><span class="token punctuation">,</span>
   <span class="token property">"expect"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-    <span class="token punctuation">{</span> <span class="token property">"key"</span><span class="token operator">:</span> <span class="token string">"top_story_title"</span><span class="token punctuation">,</span> <span class="token property">"what"</span><span class="token operator">:</span> <span class="token string">"headline of the number one story"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span> <span class="token property">"key"</span><span class="token operator">:</span> <span class="token string">"top_story"</span><span class="token punctuation">,</span> <span class="token property">"what"</span><span class="token operator">:</span> <span class="token string">"headline of the number one story"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
     <span class="token punctuation">{</span> <span class="token property">"key"</span><span class="token operator">:</span> <span class="token string">"site_name"</span><span class="token punctuation">,</span> <span class="token property">"what"</span><span class="token operator">:</span> <span class="token string">"the site's own name"</span><span class="token punctuation">,</span> <span class="token property">"equals"</span><span class="token operator">:</span> <span class="token string">"Hacker News"</span> <span class="token punctuation">}</span>
   <span class="token punctuation">]</span>
-<span class="token punctuation">}</span></code></pre></div><p>Returns <code>202</code> with a run id, immediately:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;runId&quot;: &quot;…&quot;, &quot;status&quot;: &quot;running&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"running"</span> <span class="token punctuation">}</span></code></pre></div><p><code>202</code> rather than <code>200</code> because the work has been accepted and has not been
-done. Poll the run to get the answer. Submit-and-poll rather than a held-open
-request: a run takes minutes, and a request held open for minutes dies to the
-first proxy timeout between you and us. Every check that could refuse the run
-— your plan&#39;s run allowance, the spend ceiling — has already happened by the
-time you get an id, so an id means the work is genuinely under way.</p>
-<p><code>expect</code> is optional. Supply it and the run collects exactly those and nothing
-else; leave it out and it works out for itself what the task requires. An
-entry with <code>equals</code> is an assertion and gets a verdict; one without is a
-question and gets a value.</p>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;task&quot;: &quot;Go to news.ycombinator.com and give me the title of the top story.&quot;,
+  &quot;expect&quot;: [
+    { &quot;key&quot;: &quot;top_story&quot;, &quot;what&quot;: &quot;headline of the number one story&quot; },
+    { &quot;key&quot;: &quot;site_name&quot;, &quot;what&quot;: &quot;the site's own name&quot;, &quot;equals&quot;: &quot;Hacker News&quot; }
+  ]
+}">Copy</button></div><p>It answers <code>202</code> with a <code>runId</code>. <code>expect</code> is optional, up to 10 entries. An entry
+with <code>equals</code> gets a verdict, one without gets a value.</p>
 <h3 id="get-v1agentsrunsrunid"><code>GET /v1/agents/runs/{runId}</code><a class="anchor" href="#get-v1agentsrunsrunid" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;runId&quot;: &quot;…&quot;,
-  &quot;status&quot;: &quot;complete&quot;,
-  &quot;task&quot;: &quot;Go to news.ycombinator.com …&quot;,
-  &quot;result&quot;: &quot;The top story is …&quot;,
-  &quot;facts&quot;: &quot;{\&quot;top_story_title\&quot;:\&quot;…\&quot;,\&quot;site_name\&quot;:\&quot;Hacker News\&quot;}&quot;,
-  &quot;evidence&quot;: &quot;{\&quot;site_name\&quot;:{\&quot;url\&quot;:\&quot;https://news.ycombinator.com/\&quot;,\&quot;quote\&quot;:\&quot;Hacker News\&quot;,\&quot;seenAt\&quot;:\&quot;…\&quot;}}&quot;,
-  &quot;verdicts&quot;: &quot;{\&quot;site_name\&quot;:\&quot;passed\&quot;}&quot;,
-  &quot;steps&quot;: 2,
-  &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;,
-  &quot;durationMs&quot;: 9800
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span>
-  <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"complete"</span><span class="token punctuation">,</span>
-  <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"Go to news.ycombinator.com …"</span><span class="token punctuation">,</span>
-  <span class="token property">"result"</span><span class="token operator">:</span> <span class="token string">"The top story is …"</span><span class="token punctuation">,</span>
-  <span class="token property">"facts"</span><span class="token operator">:</span> <span class="token string">"{\"top_story_title\":\"…\",\"site_name\":\"Hacker News\"}"</span><span class="token punctuation">,</span>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"runId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token string">"complete"</span><span class="token punctuation">,</span> <span class="token property">"task"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"result"</span><span class="token operator">:</span> <span class="token string">"The top story is …"</span><span class="token punctuation">,</span>
+  <span class="token property">"facts"</span><span class="token operator">:</span> <span class="token string">"{\"top_story\":\"…\",\"site_name\":\"Hacker News\"}"</span><span class="token punctuation">,</span>
   <span class="token property">"evidence"</span><span class="token operator">:</span> <span class="token string">"{\"site_name\":{\"url\":\"https://news.ycombinator.com/\",\"quote\":\"Hacker News\",\"seenAt\":\"…\"}}"</span><span class="token punctuation">,</span>
   <span class="token property">"verdicts"</span><span class="token operator">:</span> <span class="token string">"{\"site_name\":\"passed\"}"</span><span class="token punctuation">,</span>
-  <span class="token property">"steps"</span><span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span>
-  <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span>
-  <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9800</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>status</code> is <code>running</code>, <code>complete</code>, <code>failed</code>, <code>exhausted</code> or <code>abandoned</code>.
-<code>exhausted</code> means the run used up its actions with the goal unmet; it is not
-<code>complete</code>. <code>abandoned</code> means it started and never finished, because the
-process running it died or was restarted. <code>facts</code>, <code>evidence</code> and
-<code>verdicts</code> are JSON documents carried as strings — their keys are yours,
-whatever you passed in <code>expect</code> or whatever the run derived, so they have no
-fixed schema.</p>
-<p><strong>A fact missing from <code>evidence</code> was not read off a page.</strong> Treat it as the
-model talking rather than the web answering.</p>
-<p>Verdicts are <code>passed</code>, <code>failed</code> or <code>unresolved</code>. <code>unresolved</code> means no value
-was found at all, which is a different problem from finding the wrong one —
-do not collapse the two.</p>
-<hr>
-<h2 id="mcp">MCP<a class="anchor" href="#mcp" aria-label="Link to this section">#</a></h2>
-<p><code>POST https://connect.runbrowser.dev/mcp</code> — Model Context Protocol over
-Streamable HTTP. Twelve <code>browser_*</code> tools. <code>?tunnel=name</code> opens every page of
-the connection through that <a href="#tunnels">tunnel</a>. <code>fetch</code>, <code>search</code> and <code>extract</code> are
-<a href="/docs/unlisted">unlisted</a>. See <a href="/docs/mcp">mcp.md</a>.</p>
-<hr>
-<h2 id="screenshots">Screenshots<a class="anchor" href="#screenshots" aria-label="Link to this section">#</a></h2>
-<p><code>POST /screenshot</code> on <code>connect.runbrowser.dev</code> is the one REST shortcut a
-RunBrowser account can call: a one-shot HTTP endpoint for when you want a
-picture of a page rather than a browser. It provisions a browser, does the
-work, and releases it. The other shortcuts are <a href="#rest-shortcuts">unlisted</a>.</p>
-<p>It takes <strong>either</strong> a <code>url</code> to load <strong>or</strong> <code>html</code> to render directly — one or
-the other, not both. <code>html</code> is for a page you generated yourself.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;url&quot;: &quot;https://example.com&quot;,
-  &quot;waitForTimeout&quot;: 5000,
-  &quot;cookies&quot;: [{ &quot;name&quot;: &quot;session&quot;, &quot;value&quot;: &quot;…&quot; }],
-  &quot;headers&quot;: { &quot;X-Custom&quot;: &quot;value&quot; }
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"https://example.com"</span><span class="token punctuation">,</span>
-  <span class="token property">"waitForTimeout"</span><span class="token operator">:</span> <span class="token number">5000</span><span class="token punctuation">,</span>
-  <span class="token property">"cookies"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"session"</span><span class="token punctuation">,</span> <span class="token property">"value"</span><span class="token operator">:</span> <span class="token string">"…"</span> <span class="token punctuation">}</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
-  <span class="token property">"headers"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"X-Custom"</span><span class="token operator">:</span> <span class="token string">"value"</span> <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>cookies</code> defaults its URL scope to the page you&#39;re loading, so
-<code>{name, value}</code> alone works for the common case — that&#39;s what gets you
-past consent walls and age gates in a single call.</p>
-<p><strong>Check <code>X-Runbrowser-Page-Status</code> before you trust the result.</strong> Our own status
-says whether the work was done, and a screenshot of somebody&#39;s 404 page is work
-done. This response header carries what the page itself came with, after
-redirects. It is absent when you sent <code>html</code>.</p>
-<h3 id="post-screenshot-imagepngjpegwebp"><code>POST /screenshot</code> → <code>image/png|jpeg|webp</code><a class="anchor" href="#post-screenshot-imagepngjpegwebp" aria-label="Link to this section">#</a></h3>
-<p>Capture the rendered page — or one element of it — as an image. The response
-body is the image bytes with the matching <code>Content-Type</code>; there is no JSON
-envelope to unwrap.</p>
-<p><strong>Options</strong></p>
-<div class="table-wrap"><table>
+  <span class="token property">"steps"</span><span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-23T12:00:00Z"</span><span class="token punctuation">,</span> <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">9800</span>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;runId&quot;: &quot;…&quot;, &quot;status&quot;: &quot;complete&quot;, &quot;task&quot;: &quot;…&quot;, &quot;result&quot;: &quot;The top story is …&quot;,
+  &quot;facts&quot;: &quot;{\&quot;top_story\&quot;:\&quot;…\&quot;,\&quot;site_name\&quot;:\&quot;Hacker News\&quot;}&quot;,
+  &quot;evidence&quot;: &quot;{\&quot;site_name\&quot;:{\&quot;url\&quot;:\&quot;https://news.ycombinator.com/\&quot;,\&quot;quote\&quot;:\&quot;Hacker News\&quot;,\&quot;seenAt\&quot;:\&quot;…\&quot;}}&quot;,
+  &quot;verdicts&quot;: &quot;{\&quot;site_name\&quot;:\&quot;passed\&quot;}&quot;,
+  &quot;steps&quot;: 2, &quot;startedAt&quot;: &quot;2026-08-23T12:00:00Z&quot;, &quot;durationMs&quot;: 9800
+}">Copy</button></div><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>format</code></td>
-<td><code>png</code> | <code>jpeg</code> | <code>webp</code></td>
-<td><code>png</code></td>
-<td><code>Content-Type</code> follows this</td>
-</tr>
-<tr>
-<td><code>fullPage</code></td>
-<td>boolean</td>
-<td><code>false</code></td>
-<td>The whole scrollable page, not just the viewport. Scrolled through first, so pictures that wait to be seen are in it</td>
-</tr>
-<tr>
-<td><code>selector</code></td>
-<td>string</td>
-<td>—</td>
-<td>Clip to the first match, even below the fold. Takes precedence over <code>fullPage</code></td>
-</tr>
-<tr>
-<td><code>quality</code></td>
-<td>1–100</td>
-<td>80</td>
-<td><code>jpeg</code> and <code>webp</code> only; ignored for <code>png</code></td>
-</tr>
-<tr>
-<td><code>viewport</code></td>
-<td><code>{width,height}</code></td>
-<td>1280×720</td>
-<td>The emulated screen size</td>
-</tr>
-</tbody></table>
-</div><p><strong>Request</strong></p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://connect.runbrowser.dev/screenshot \
-  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{ &quot;url&quot;: &quot;https://example.com&quot;, &quot;options&quot;: { &quot;fullPage&quot;: true } }' \
-  --output page.png">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://connect.runbrowser.dev/screenshot <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Content-Type: application/json"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-d</span> <span class="token string">'{ "url": "https://example.com", "options": { "fullPage": true } }'</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">--output</span> page.png</code></pre></div><p>A <code>selector</code> that matches nothing returns <code>400</code> rather than quietly handing
-back the whole page.</p>
-<hr>
-<h2 id="errors">Errors<a class="anchor" href="#errors" aria-label="Link to this section">#</a></h2>
-<p>Full reference, including every code and what to do about it:
-<strong><a href="/docs/errors">Errors</a></strong>.</p>
-<p>The essentials. <code>api.runbrowser.dev</code> returns a JSON envelope in which
-<code>error</code> is always present and everything else is optional. A body that fails
-validation names the fields:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;error&quot;: &quot;invalid_request&quot;, &quot;fields&quot;: [&quot;task: must not be blank&quot;] }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"error"</span><span class="token operator">:</span> <span class="token string">"invalid_request"</span><span class="token punctuation">,</span> <span class="token property">"fields"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"task: must not be blank"</span><span class="token punctuation">]</span> <span class="token punctuation">}</span></code></pre></div><p>A refusal says why, in words you can act on:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;error&quot;: &quot;schedule_too_frequent&quot;,
-  &quot;message&quot;: &quot;The Free plan runs a check at most every hour. Ask for 60 minutes or more, or move up a tier.&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"error"</span><span class="token operator">:</span> <span class="token string">"schedule_too_frequent"</span><span class="token punctuation">,</span>
-  <span class="token property">"message"</span><span class="token operator">:</span> <span class="token string">"The Free plan runs a check at most every hour. Ask for 60 minutes or more, or move up a tier."</span> <span class="token punctuation">}</span></code></pre></div><p><code>connect.runbrowser.dev</code> returns <strong>plain text</strong> instead — with one
-exception, quota rejections, which are JSON. A handler that assumes JSON
-from both will fail to parse the error it was trying to report. See
-<a href="/docs/errors#the-one-thing-to-know-first">the shapes</a>.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Status</th>
-<th>Means</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>400</td>
-<td>The request is wrong; <code>fields</code> or <code>message</code> says how</td>
-</tr>
-<tr>
-<td>401</td>
-<td>Missing, malformed, or revoked key</td>
-</tr>
-<tr>
-<td>402</td>
-<td><code>spend_cap_exceeded</code>: the monthly spend ceiling is reached. Nothing changes until the month rolls over or the ceiling is raised</td>
-</tr>
-<tr>
-<td>403</td>
-<td><code>not_in_plan</code>: your plan doesn&#39;t include this, and the message names the plan that does</td>
-</tr>
-<tr>
-<td>429</td>
-<td>Concurrency limit (after waiting for a slot), monthly quota, or the plan&#39;s check limit (<code>check_limit_reached</code>)</td>
-</tr>
-<tr>
-<td>502</td>
-<td>The browser or an upstream failed</td>
-</tr>
-<tr>
-<td>503</td>
-<td>The fleet is full — retry after 30s (<code>Retry-After</code> is set)</td>
-</tr>
-<tr>
-<td>504</td>
-<td>The page or the target never finished loading</td>
-</tr>
-</tbody></table>
-</div><p>Revoking a key propagates across the fleet in about 100–150ms rather than
-waiting out a cache TTL.</p>
-<hr>
-<h2 id="unlisted">Unlisted (RUNBROWSER_SURFACE=full)<a class="anchor" href="#unlisted" aria-label="Link to this section">#</a></h2>
-<p>A RunBrowser account gets <code>404</code> from every endpoint in this section; see
-<a href="/docs/unlisted">unlisted endpoints</a>. These are what the browser platform under
-the checks offers besides them, and they answer only on a deployment that runs
-with <code>RUNBROWSER_SURFACE=full</code>.</p>
-<h3 id="connecting-a-browser">Connecting a browser<a class="anchor" href="#connecting-a-browser" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="wss://connect.runbrowser.dev?token=ab_…">Copy</button></div><pre class="language-"><code>wss://connect.runbrowser.dev?token=ab_…</code></pre></div><p>Works with <code>chromium.connectOverCDP()</code> and <code>puppeteer.connect({browserWSEndpoint})</code>.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Query param</th>
 <th></th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>token</code></td>
-<td>your API key</td>
+<td><code class="name">status</code></td>
+<td><code class="name">running</code>, <code>complete</code>, <code>failed</code>, <code>exhausted</code> (ran out of steps) or <code>abandoned</code> (interrupted on our side)</td>
 </tr>
 <tr>
-<td><code>session</code></td>
-<td>reattach to a stable session (<code>ssn_…</code>) or redeem a one-use token (<code>tk_…</code>)</td>
+<td><code class="name">facts</code>, <code>evidence</code>, <code>verdicts</code></td>
+<td>JSON in a string, with your own keys</td>
+</tr>
+<tr>
+<td><code class="name">verdicts</code></td>
+<td><code class="name">passed</code>, <code>failed</code>, or <code>unresolved</code> when it was never found</td>
 </tr>
 </tbody></table>
-</div><p>Proxies are no longer offered. A URL that still carries <code>proxy</code> or <code>country</code>
-gets a <code>400</code> saying so, rather than a browser quietly started without one.</p>
-<h3 id="sessions">Sessions<a class="anchor" href="#sessions" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<h3 id="post-v1sessions"><code>POST /v1/sessions</code><a class="anchor" href="#post-v1sessions" aria-label="Link to this section">#</a></h3>
-<p>Create a session up front instead of connecting directly. Two reasons to
-bother: it keeps your API key out of the connect URL, and it&#39;s how you get
-a stable session.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;keepAlive&quot;: true,
-  &quot;maxIdleSeconds&quot;: 600,
-  &quot;record&quot;: true,
-  &quot;contextId&quot;: &quot;…&quot;,
-  &quot;persistContext&quot;: false
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"keepAlive"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
-  <span class="token property">"maxIdleSeconds"</span><span class="token operator">:</span> <span class="token number">600</span><span class="token punctuation">,</span>
-  <span class="token property">"record"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
-  <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span>
-  <span class="token property">"persistContext"</span><span class="token operator">:</span> <span class="token boolean">false</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>contextId</code> starts the browser from a saved cookie jar, so the session begins
-signed in — see <a href="#browser-contexts-in-a-session">browser contexts in a session</a>.</p>
-<p><code>record: true</code> captures the whole session for replay (Team and up — a
-Free or Starter key gets <code>403</code>). Also works as <code>?record=true</code> on a direct
-connect URL. Retrieve it after the session ends with
-<a href="#get-v1sessionsidrecording"><code>GET /v1/sessions/{id}/recording</code></a>.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;sessionId&quot;: &quot;ssn_…&quot;,
-  &quot;connectUrl&quot;: &quot;wss://connect.runbrowser.dev/connect?session=ssn_…&quot;,
-  &quot;expiresAt&quot;: &quot;2026-08-12T12:00:00Z&quot;,
-  &quot;maxIdleSeconds&quot;: 600,
-  &quot;maxDurationSeconds&quot;: 3600
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"sessionId"</span><span class="token operator">:</span> <span class="token string">"ssn_…"</span><span class="token punctuation">,</span>
-  <span class="token property">"connectUrl"</span><span class="token operator">:</span> <span class="token string">"wss://connect.runbrowser.dev/connect?session=ssn_…"</span><span class="token punctuation">,</span>
-  <span class="token property">"expiresAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-12T12:00:00Z"</span><span class="token punctuation">,</span>
-  <span class="token property">"maxIdleSeconds"</span><span class="token operator">:</span> <span class="token number">600</span><span class="token punctuation">,</span>
-  <span class="token property">"maxDurationSeconds"</span><span class="token operator">:</span> <span class="token number">3600</span>
-<span class="token punctuation">}</span></code></pre></div><p>Without <code>keepAlive</code>, you get a short-lived one-use <code>tk_…</code> token instead —
-the credential-safe connect flow, with no parked browser and no idle
-billing.</p>
-<h3 id="get-v1sessions"><code>GET /v1/sessions</code><a class="anchor" href="#get-v1sessions" aria-label="Link to this section">#</a></h3>
-<p>Every session your org currently has running, newest first. Use it to find
-sessions you&#39;ve lost track of — a parked stable session keeps billing until
-it idles out, so this is how you see what you&#39;re paying for.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;count&quot;: 1,
-  &quot;sessions&quot;: [
-    {
-      &quot;sessionId&quot;: &quot;ssn_…&quot;,
-      &quot;startedAt&quot;: &quot;2026-08-12T22:03:04Z&quot;,
-      &quot;keepAlive&quot;: true,
-      &quot;parked&quot;: true,
-      &quot;parkedAt&quot;: &quot;2026-08-12T22:03:04Z&quot;,
-      &quot;idleExpiresAt&quot;: &quot;2026-08-12T22:08:04Z&quot;,
-      &quot;expiresAt&quot;: &quot;2026-08-12T22:18:04Z&quot;
-    }
-  ]
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"count"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
-  <span class="token property">"sessions"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-    <span class="token punctuation">{</span>
-      <span class="token property">"sessionId"</span><span class="token operator">:</span> <span class="token string">"ssn_…"</span><span class="token punctuation">,</span>
-      <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-12T22:03:04Z"</span><span class="token punctuation">,</span>
-      <span class="token property">"keepAlive"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
-      <span class="token property">"parked"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
-      <span class="token property">"parkedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-12T22:03:04Z"</span><span class="token punctuation">,</span>
-      <span class="token property">"idleExpiresAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-12T22:08:04Z"</span><span class="token punctuation">,</span>
-      <span class="token property">"expiresAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-12T22:18:04Z"</span>
-    <span class="token punctuation">}</span>
-  <span class="token punctuation">]</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>parked</code> means no client is attached right now. <code>idleExpiresAt</code> is when the
-session releases itself if nobody reconnects; <code>expiresAt</code> is the absolute
-ceiling. Whichever comes first wins. Both are absent for a one-shot session.</p>
-<h3 id="get-v1sessionsidrecording"><code>GET /v1/sessions/{id}/recording</code><a class="anchor" href="#get-v1sessionsidrecording" aria-label="Link to this section">#</a></h3>
-<p>The replay for a recorded session, once it has ended. <code>404</code> if the session
-was not recorded or the recording has aged out of retention.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;sessionId&quot;: &quot;ssn_…&quot;,
-  &quot;url&quot;: &quot;https://…/recordings/2026-08-17/ssn_….ndjson.gz&quot;,
-  &quot;startedAt&quot;: &quot;2026-08-17T10:00:00Z&quot;,
-  &quot;durationMs&quot;: 42000,
-  &quot;frameCount&quot;: 84,
-  &quot;sizeBytes&quot;: 1048576,
-  &quot;truncated&quot;: false,
-  &quot;format&quot;: &quot;runbrowser-frames-v1&quot;
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"sessionId"</span><span class="token operator">:</span> <span class="token string">"ssn_…"</span><span class="token punctuation">,</span>
-  <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"https://…/recordings/2026-08-17/ssn_….ndjson.gz"</span><span class="token punctuation">,</span>
-  <span class="token property">"startedAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-17T10:00:00Z"</span><span class="token punctuation">,</span>
-  <span class="token property">"durationMs"</span><span class="token operator">:</span> <span class="token number">42000</span><span class="token punctuation">,</span>
-  <span class="token property">"frameCount"</span><span class="token operator">:</span> <span class="token number">84</span><span class="token punctuation">,</span>
-  <span class="token property">"sizeBytes"</span><span class="token operator">:</span> <span class="token number">1048576</span><span class="token punctuation">,</span>
-  <span class="token property">"truncated"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
-  <span class="token property">"format"</span><span class="token operator">:</span> <span class="token string">"runbrowser-frames-v1"</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>url</code> is a gzipped newline-delimited log — each line <code>{ &quot;t&quot;: msSinceStart, &quot;d&quot;: &quot;&lt;base64 JPEG&gt;&quot; }</code>. Play it in the browser at <code>/replay?url=&lt;url&gt;</code>, or
-decode it yourself: the format is stable and named by <code>format</code>. <code>truncated</code>
-is <code>true</code> when a very long session hit the capture size cap and recording
-stopped before the session did.</p>
-<h3 id="post-v1sessionsidclose"><code>POST /v1/sessions/{id}/close</code><a class="anchor" href="#post-v1sessionsidclose" aria-label="Link to this section">#</a></h3>
-<p>Force-release. Stops the meter. Call it when you&#39;re done with a stable
-session.</p>
-<h3 id="post-v1sessionsidviewer-token"><code>POST /v1/sessions/{id}/viewer-token</code><a class="anchor" href="#post-v1sessionsidviewer-token" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;ttlSeconds&quot;: 3600 }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"ttlSeconds"</span><span class="token operator">:</span> <span class="token number">3600</span> <span class="token punctuation">}</span></code></pre></div><div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;sessionId&quot;: &quot;ssn_…&quot;,
-  &quot;viewerUrl&quot;: &quot;wss://connect.runbrowser.dev/view/active?session=…&amp;exp=…&amp;sig=…&quot;,
-  &quot;webUrl&quot;:    &quot;https://connect.runbrowser.dev/viewer?session=…&amp;exp=…&amp;sig=…&quot;,
-  &quot;expiresAt&quot;: &quot;2026-08-12T13:00:00Z&quot;
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"sessionId"</span><span class="token operator">:</span> <span class="token string">"ssn_…"</span><span class="token punctuation">,</span>
-  <span class="token property">"viewerUrl"</span><span class="token operator">:</span> <span class="token string">"wss://connect.runbrowser.dev/view/active?session=…&amp;exp=…&amp;sig=…"</span><span class="token punctuation">,</span>
-  <span class="token property">"webUrl"</span><span class="token operator">:</span>    <span class="token string">"https://connect.runbrowser.dev/viewer?session=…&amp;exp=…&amp;sig=…"</span><span class="token punctuation">,</span>
-  <span class="token property">"expiresAt"</span><span class="token operator">:</span> <span class="token string">"2026-08-12T13:00:00Z"</span>
-<span class="token punctuation">}</span></code></pre></div><p>Default TTL 1 hour, max 24. HMAC-signed; no API key in the URL.</p>
-<h3 id="browser-contexts-in-a-session">Browser contexts in a session<a class="anchor" href="#browser-contexts-in-a-session" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Sessions answer <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. With checks, use <code>contextId</code> and <code>savesContext</code> on <a href="#post-v1checks"><code>POST /v1/checks</code></a> instead.</p>
-</blockquote>
-<p>Pass a <a href="#browser-contexts">browser context</a> at session create:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;keepAlive&quot;: true, &quot;contextId&quot;: &quot;…&quot;, &quot;persistContext&quot;: true }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"keepAlive"</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token property">"contextId"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"persistContext"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><p><code>contextId</code> loads the jar into the browser <strong>before anything navigates</strong>, so
-your first request is already authenticated rather than landing on a login
-page. <code>persistContext</code> writes the jar back when the session ends.</p>
-<p>They are separate switches on purpose. The shape that matters — sign in once,
-then run a hundred cases from that state — wants to load every time and save
-never. If every run wrote back, the hundredth run&#39;s leftovers become the next
-suite&#39;s starting state, and you have a test suite whose result depends on the
-order it happened to run in. So: one job with <code>persistContext</code> that does the
-login, and everything else with <code>contextId</code> alone.</p>
-<p>Contexts also go stale. You are restoring the client half of a session; the
-server can still have expired it. When runs start failing at the login wall,
-re-run the job that saves. One writer per context — two sessions both
-persisting to the same one will clobber each other.</p>
-<h3 id="rest-shortcuts">REST shortcuts<a class="anchor" href="#rest-shortcuts" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> All of these but <a href="#screenshots"><code>/screenshot</code></a> answer <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>One-shot HTTP endpoints on <code>connect.runbrowser.dev</code>, for when you want a
-result rather than a browser. Each one provisions a browser, does the work,
-and releases it. The body shapes follow the conventions common to this class
-of service, so a script written against another one usually needs only a
-change of host.</p>
-<p><code>/pdf</code>, <code>/content</code> and <code>/scrape</code> take the same body as
-<a href="#screenshots"><code>/screenshot</code></a>: <strong>either</strong> a <code>url</code> to load <strong>or</strong> <code>html</code> to
-render directly, plus <code>waitForTimeout</code>, <code>cookies</code> and <code>headers</code>. <code>html</code> is what
-you want for documents you generated yourself: an invoice, a report, an OG
-image. Publishing a customer&#39;s billing details to a public URL just to turn
-them into a PDF is not a step anyone should have to take.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;html&quot;: &quot;&lt;h1&gt;Invoice INV-2026-0001&lt;/h1&gt;…&quot;, &quot;options&quot;: { &quot;printBackground&quot;: true } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"html"</span><span class="token operator">:</span> <span class="token string">"&lt;h1>Invoice INV-2026-0001&lt;/h1>…"</span><span class="token punctuation">,</span> <span class="token property">"options"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"printBackground"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p>Check <code>X-Runbrowser-Page-Status</code> on these too, <a href="#screenshots">as on <code>/screenshot</code></a>.</p>
-<h3 id="post-pdf-applicationpdf"><code>POST /pdf</code> → <code>application/pdf</code><a class="anchor" href="#post-pdf-applicationpdf" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>Render the page to a PDF. The response body is the PDF bytes.</p>
-<p><strong>Options</strong></p>
+</div><p>A fact with no <code>evidence</code> was not read from a page.</p>
+<h2 id="screenshots">Screenshots<a class="anchor" href="#screenshots" aria-label="Link to this section">#</a></h2>
+<h3 id="post-screenshot-imagepngjpegwebp"><code>POST /screenshot</code> → <code>image/png|jpeg|webp</code><a class="anchor" href="#post-screenshot-imagepngjpegwebp" aria-label="Link to this section">#</a></h3>
+<p>On <code>connect.runbrowser.dev</code>. The answer is the picture itself. Examples are in
+<a href="/docs/guide-capture">the guide</a>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>Notes</th>
+<th></th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>format</code></td>
-<td><code>A4</code> | <code>Letter</code> | …</td>
-<td><code>Letter</code></td>
-<td>Paper size</td>
+<td><code class="name">url</code> or <code>html</code></td>
+<td>A page to open, or your own HTML. One of them</td>
 </tr>
 <tr>
-<td><code>landscape</code></td>
-<td>boolean</td>
-<td><code>false</code></td>
-<td></td>
+<td><code class="name">options.fullPage</code></td>
+<td>The whole page, not just the first screen</td>
 </tr>
 <tr>
-<td><code>printBackground</code></td>
-<td>boolean</td>
-<td><code>false</code></td>
-<td><strong>See the warning below</strong></td>
+<td><code class="name">options.selector</code></td>
+<td>Only this element</td>
 </tr>
 <tr>
-<td><code>marginTop</code> / <code>marginBottom</code> / <code>marginLeft</code> / <code>marginRight</code></td>
-<td>CSS length</td>
-<td><code>0</code></td>
-<td>e.g. <code>&quot;0.4in&quot;</code></td>
+<td><code class="name">options.format</code></td>
+<td><code class="name">png</code>, <code>jpeg</code> or <code>webp</code>. Default <code>png</code></td>
+</tr>
+<tr>
+<td><code class="name">options.quality</code></td>
+<td>1 to 100, for <code>jpeg</code> and <code>webp</code>. Default 80</td>
+</tr>
+<tr>
+<td><code class="name">options.viewport</code></td>
+<td>Screen size. Default <code>{ &quot;width&quot;: 1280, &quot;height&quot;: 720 }</code></td>
+</tr>
+<tr>
+<td><code class="name">cookies</code></td>
+<td><code>[{ &quot;name&quot;: &quot;…&quot;, &quot;value&quot;: &quot;…&quot; }]</code>, for this page</td>
+</tr>
+<tr>
+<td><code class="name">headers</code></td>
+<td>Extra request headers</td>
+</tr>
+<tr>
+<td><code class="name">waitForTimeout</code></td>
+<td>How long the page may take to load, in ms. Default 30000, at most 60000</td>
 </tr>
 </tbody></table>
-</div><p><strong>Request</strong></p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://connect.runbrowser.dev/pdf \
-  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{ &quot;html&quot;: &quot;&lt;h1&gt;Invoice INV-2026-0001&lt;/h1&gt;&quot;, &quot;options&quot;: { &quot;printBackground&quot;: true } }' \
-  --output invoice.pdf">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://connect.runbrowser.dev/pdf <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Content-Type: application/json"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-d</span> <span class="token string">'{ "html": "&lt;h1>Invoice INV-2026-0001&lt;/h1>", "options": { "printBackground": true } }'</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">--output</span> invoice.pdf</code></pre></div><p><strong>Set <code>printBackground</code> unless you mean not to.</strong> It defaults to <code>false</code>,
-matching Chrome, which means every background colour in your document is
-dropped: header blocks, table shading, status badges. You get a valid PDF
-with no error and no warning — and white text on a coloured block becomes
-white text on white. It is the most common way a generated document is
-silently wrong.</p>
-<h3 id="post-content-texthtml"><code>POST /content</code> → <code>text/html</code><a class="anchor" href="#post-content-texthtml" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>The page&#39;s HTML <strong>after JavaScript has run</strong> — <code>document.documentElement.outerHTML</code>,
-not the raw server response. Use it when you want the fully-hydrated DOM to
-parse yourself; use <a href="#post-v1fetch"><code>/v1/fetch</code></a> instead if you want it
-cleaned into markdown or text.</p>
-<p><strong>Request</strong></p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">Shell</span><button class="copy" type="button" data-code="curl -X POST https://connect.runbrowser.dev/content \
-  -H &quot;Authorization: Bearer $RUNBROWSER_API_KEY&quot; \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{ &quot;url&quot;: &quot;https://example.com&quot;, &quot;waitForTimeout&quot;: 3000 }'">Copy</button></div><pre class="language-bash"><code><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST https://connect.runbrowser.dev/content <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">$RUNBROWSER_API_KEY</span>"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-H</span> <span class="token string">"Content-Type: application/json"</span> <span class="token punctuation">\</span>
-  <span class="token parameter variable">-d</span> <span class="token string">'{ "url": "https://example.com", "waitForTimeout": 3000 }'</span></code></pre></div><p>The response is the raw HTML string with <code>Content-Type: text/html</code>.</p>
-<h3 id="post-scrape-json"><code>POST /scrape</code> → JSON<a class="anchor" href="#post-scrape-json" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>Pull specific values out of the page by CSS selector, in one call, without
-shipping your own extraction code.</p>
-<p><strong>Request</strong></p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;https://example.com&quot;, &quot;elements&quot;: [
-  { &quot;selector&quot;: &quot;h1&quot; },
-  { &quot;selector&quot;: &quot;a&quot;, &quot;result&quot;: &quot;attr&quot;, &quot;attribute&quot;: &quot;href&quot; }
-] }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"https://example.com"</span><span class="token punctuation">,</span> <span class="token property">"elements"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-  <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"h1"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-  <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"a"</span><span class="token punctuation">,</span> <span class="token property">"result"</span><span class="token operator">:</span> <span class="token string">"attr"</span><span class="token punctuation">,</span> <span class="token property">"attribute"</span><span class="token operator">:</span> <span class="token string">"href"</span> <span class="token punctuation">}</span>
-<span class="token punctuation">]</span> <span class="token punctuation">}</span></code></pre></div><p><code>result</code> is <code>text</code> (default, <code>innerText</code>), <code>html</code> (<code>innerHTML</code>), or <code>attr</code>
-(the named <code>attribute</code>).</p>
-<p><strong>Response</strong> — one entry per selector, each with every match:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;data&quot;: [
-    { &quot;selector&quot;: &quot;h1&quot;, &quot;results&quot;: [&quot;Example Domain&quot;] },
-    { &quot;selector&quot;: &quot;a&quot;, &quot;results&quot;: [&quot;https://www.iana.org/domains/example&quot;] }
-  ]
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"data"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-    <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"h1"</span><span class="token punctuation">,</span> <span class="token property">"results"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"Example Domain"</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-    <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"a"</span><span class="token punctuation">,</span> <span class="token property">"results"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"https://www.iana.org/domains/example"</span><span class="token punctuation">]</span> <span class="token punctuation">}</span>
+</div><p>The header <code>X-Runbrowser-Page-Status</code> has the page&#39;s own status, such as 404.</p>
+<h2 id="tunnels">Tunnels<a class="anchor" href="#tunnels" aria-label="Link to this section">#</a></h2>
+<p>On <code>connect.runbrowser.dev</code>. How to run one is in <a href="/docs/guide-tunnel">private sites</a>.</p>
+<h3 id="get-v1tunnels"><code>GET /v1/tunnels</code><a class="anchor" href="#get-v1tunnels" aria-label="Link to this section">#</a></h3>
+<p>The tunnels connected now.</p>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span>
+  <span class="token property">"tunnels"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"staging"</span><span class="token punctuation">,</span> <span class="token property">"agents"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token property">"connectedAt"</span><span class="token operator">:</span> <span class="token string">"2026-12-21T08:00:00Z"</span><span class="token punctuation">,</span>
+      <span class="token property">"allow"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"qa.internal"</span><span class="token punctuation">,</span> <span class="token string">"localhost:3000"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"from"</span><span class="token operator">:</span> <span class="token string">"198.51.100.4"</span> <span class="token punctuation">}</span>
   <span class="token punctuation">]</span>
-<span class="token punctuation">}</span></code></pre></div><p>A selector that matches nothing returns an <strong>empty</strong> <code>results</code> array, not an
-error — a missing element is a normal result when you&#39;re scraping.</p>
-<h3 id="post-function-json"><code>POST /function</code> → JSON<a class="anchor" href="#post-function-json" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>Run your own JavaScript against the rendered page, in one call.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;code&quot;: &quot;return { title: document.title, n: args.n * 2 }&quot;, &quot;args&quot;: { &quot;n&quot;: 21 } }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"code"</span><span class="token operator">:</span> <span class="token string">"return { title: document.title, n: args.n * 2 }"</span><span class="token punctuation">,</span> <span class="token property">"args"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"n"</span><span class="token operator">:</span> <span class="token number">21</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><p><code>code</code> is the body of an async function receiving <code>args</code>. <code>await</code> freely and
-<code>return</code> a JSON-serialisable value.</p>
-<p>The code runs <strong>in the page</strong>, not in a server-side Puppeteer — there is no
-<code>page</code> object and no filesystem, but there is the DOM, <code>fetch</code>, and the page&#39;s
-own session. It grants nothing you couldn&#39;t already do over CDP; it removes
-having to open and close a session to do it.</p>
-<p>Two failures are reported as <code>400</code> rather than disguised. If your code throws
-you get its message and stack back, because a stack from your own code is what
-makes it debuggable. And if you return something that cannot be JSON — a DOM
-node, a function — you get told so, rather than a <code>200</code> containing <code>{}</code>. Return
-<code>el.textContent</code>, not <code>el</code>.</p>
-<h3 id="post-export-the-resource-as-is"><code>POST /export</code> → the resource, as-is<a class="anchor" href="#post-export-the-resource-as-is" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>Pull a non-HTML resource out through the browser&#39;s session: a PDF behind a
-login, an image, a CSV an application only serves to an authenticated user.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;https://example.com/private/invoice.pdf&quot;, &quot;cookies&quot;: [ … ] }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"https://example.com/private/invoice.pdf"</span><span class="token punctuation">,</span> <span class="token property">"cookies"</span><span class="token operator">:</span> <span class="token punctuation">[</span> … <span class="token punctuation">]</span> <span class="token punctuation">}</span></code></pre></div><p>The response is the file itself with its own content type — not JSON, not
-base64. The upstream status is passed through, so a <code>404</code> arrives as a <code>404</code>.</p>
-<p>It navigates to the URL&#39;s <strong>origin</strong> and fetches the target from inside that
-page. Navigating straight at a PDF hands it to Chrome&#39;s viewer, where there is
-no script context to read the bytes back from; from the origin the fetch is
-same-origin, carries the session, and works for any content type.</p>
-<h3 id="post-smart-scrape-json"><code>POST /smart-scrape</code> → JSON<a class="anchor" href="#post-smart-scrape-json" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>Get the page without deciding first whether it needs a browser.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;format&quot;: &quot;markdown-full&quot;, &quot;forceBrowser&quot;: false }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"format"</span><span class="token operator">:</span> <span class="token string">"markdown-full"</span><span class="token punctuation">,</span> <span class="token property">"forceBrowser"</span><span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span></code></pre></div><p>It tries <code>/v1/fetch</code> — plain HTTP, no browser, a fraction of the cost — and
-escalates to a real render only when that comes back blocked, empty, or
-client-rendered. The response tells you which path it took:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;method&quot;: &quot;http&quot;, &quot;status&quot;: 200, &quot;content&quot;: &quot;…&quot; }
-{ &quot;url&quot;: &quot;…&quot;, &quot;method&quot;: &quot;browser&quot;, &quot;escalationReason&quot;: &quot;thin_body_probably_js_rendered&quot;, &quot;content&quot;: &quot;…&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"method"</span><span class="token operator">:</span> <span class="token string">"http"</span><span class="token punctuation">,</span> <span class="token property">"status"</span><span class="token operator">:</span> <span class="token number">200</span><span class="token punctuation">,</span> <span class="token property">"content"</span><span class="token operator">:</span> <span class="token string">"…"</span> <span class="token punctuation">}</span>
-<span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"method"</span><span class="token operator">:</span> <span class="token string">"browser"</span><span class="token punctuation">,</span> <span class="token property">"escalationReason"</span><span class="token operator">:</span> <span class="token string">"thin_body_probably_js_rendered"</span><span class="token punctuation">,</span> <span class="token property">"content"</span><span class="token operator">:</span> <span class="token string">"…"</span> <span class="token punctuation">}</span></code></pre></div><p><code>escalationReason</code> is worth reading rather than ignoring. <code>anti_bot_cloudflare</code>
-and <code>thin_body_probably_js_rendered</code> are different facts about a target, and
-both are worth knowing before you build a job around it. Set <code>forceBrowser</code>
-when you already know.</p>
-<h3 id="post-map-json"><code>POST /map</code> → JSON<a class="anchor" href="#post-map-json" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>What is on this site.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;limit&quot;: 500, &quot;includeExternal&quot;: false }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"limit"</span><span class="token operator">:</span> <span class="token number">500</span><span class="token punctuation">,</span> <span class="token property">"includeExternal"</span><span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span></code></pre></div><p>Two sources, reported separately, because neither is sufficient alone. The
-sitemap is authoritative and often absent or stale; on-page links are always
-there and only cover one page&#39;s worth. <code>sources.sitemap</code> versus <code>sources.page</code>
-tells you which you got — a 40,000-URL sitemap and forty footer links are very
-different starting points.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;total&quot;: 47, &quot;sources&quot;: { &quot;sitemap&quot;: 0, &quot;page&quot;: 53 }, &quot;urls&quot;: [ … ] }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">47</span><span class="token punctuation">,</span> <span class="token property">"sources"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"sitemap"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token property">"page"</span><span class="token operator">:</span> <span class="token number">53</span> <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token property">"urls"</span><span class="token operator">:</span> <span class="token punctuation">[</span> … <span class="token punctuation">]</span> <span class="token punctuation">}</span></code></pre></div><p>Same-origin only unless you ask otherwise, since a crawl seeded with every
-outbound link is not a crawl of that site. Discovery runs inside the page, so
-a sitemap behind a login is readable for the same reason the page was.</p>
-<h3 id="post-crawl-json"><code>POST /crawl</code> → JSON<a class="anchor" href="#post-crawl-json" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>Walk a site and get every page back in one call.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;maxPages&quot;: 10, &quot;maxDepth&quot;: 2, &quot;includeExternal&quot;: false }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"maxPages"</span><span class="token operator">:</span> <span class="token number">10</span><span class="token punctuation">,</span> <span class="token property">"maxDepth"</span><span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token property">"includeExternal"</span><span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span></code></pre></div><p>The whole walk happens <strong>inside one browser</strong>. The obvious alternative — a loop
-around <code>/content</code> — acquires and releases a browser per page, so a 25-page
-crawl pays 25 cold starts. Here the browser is leased once and navigated
-repeatedly, which is both cheaper and session-like: a cookie set on page one
-still applies on page twelve.</p>
-<p>It is synchronous and bounded (50 pages, depth 5, 150s), and it always tells
-you why it stopped:</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;total&quot;: 6, &quot;stoppedBecause&quot;: &quot;maxPages&quot;, &quot;queuedButNotVisited&quot;: 43, &quot;pages&quot;: [ … ] }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"total"</span><span class="token operator">:</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token property">"stoppedBecause"</span><span class="token operator">:</span> <span class="token string">"maxPages"</span><span class="token punctuation">,</span> <span class="token property">"queuedButNotVisited"</span><span class="token operator">:</span> <span class="token number">43</span><span class="token punctuation">,</span> <span class="token property">"pages"</span><span class="token operator">:</span> <span class="token punctuation">[</span> … <span class="token punctuation">]</span> <span class="token punctuation">}</span></code></pre></div><p><code>stoppedBecause</code> is <code>exhausted</code>, <code>maxPages</code>, <code>maxDepth</code> or <code>deadline</code>. <em>&quot;Did I
-get everything?&quot;</em> is the first question worth asking of a crawl and the
-expensive one to get wrong, so it is never omitted. A page that fails to load
-is recorded with an <code>error</code> and stepped over rather than ending the run. Each
-page carries the <code>status</code> it came with, so a link to nowhere shows up as a <code>404</code>
-and not as a page with little to say.</p>
-<h3 id="post-download-the-file-as-is"><code>POST /download</code> → the file, as-is<a class="anchor" href="#post-download-the-file-as-is" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>Get a file a page links to, through that page&#39;s session.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;selector&quot;: &quot;a.report-download&quot; }
-{ &quot;url&quot;: &quot;…&quot;, &quot;code&quot;: &quot;return document.querySelector('a').href&quot; }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"a.report-download"</span> <span class="token punctuation">}</span>
-<span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"code"</span><span class="token operator">:</span> <span class="token string">"return document.querySelector('a').href"</span> <span class="token punctuation">}</span></code></pre></div><p>Give it a selector whose <code>href</code>/<code>src</code> points at the file, or code that computes
-the URL. The response is the bytes with their own content type, the server&#39;s
-<code>Content-Disposition</code> when it sent one, and an <code>X-Runbrowser-Source-Url</code> header
-naming what was actually fetched.</p>
-<p>Cross-origin links work: it moves to the file&#39;s origin first, and follows any
-redirect that origin performs — a link to <code>iana.org</code> that redirects to
-<code>www.iana.org</code> is fetched from where it landed rather than failing CORS.</p>
-<p><strong>One thing it cannot do:</strong> a download built entirely in JavaScript, with no
-URL to point at — a blob assembled in the page — is out of reach, and you get
-a clear <code>404</code> saying so rather than an empty file.</p>
-<h3 id="primitives">Primitives<a class="anchor" href="#primitives" aria-label="Link to this section">#</a></h3>
-<blockquote>
-<p><strong>Unlisted.</strong> Answers <code>404</code> unless the deployment runs with <code>RUNBROWSER_SURFACE=full</code>. See <a href="/docs/unlisted">unlisted endpoints</a>.</p>
-</blockquote>
-<p>On <code>api.runbrowser.dev</code>. These are the ones that make agent loops cheap.</p>
-<h3 id="post-v1fetch"><code>POST /v1/fetch</code><a class="anchor" href="#post-v1fetch" aria-label="Link to this section">#</a></h3>
-<p><strong>Plain HTTP — no browser, no JavaScript.</strong> Fast and billed against a
-separate allowance rather than browser-time. For pages that need
-rendering, use <code>/v1/extract</code> or a browser.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;url&quot;: &quot;…&quot;, &quot;format&quot;: &quot;markdown&quot;, &quot;method&quot;: &quot;GET&quot;,
-  &quot;headers&quot;: {}, &quot;timeoutMs&quot;: 30000, &quot;followRedirects&quot;: true }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span> <span class="token property">"format"</span><span class="token operator">:</span> <span class="token string">"markdown"</span><span class="token punctuation">,</span> <span class="token property">"method"</span><span class="token operator">:</span> <span class="token string">"GET"</span><span class="token punctuation">,</span>
-  <span class="token property">"headers"</span><span class="token operator">:</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token property">"timeoutMs"</span><span class="token operator">:</span> <span class="token number">30000</span><span class="token punctuation">,</span> <span class="token property">"followRedirects"</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span></code></pre></div><p><code>format</code> is <code>html</code> (default), <code>text</code>, <code>markdown</code> or <code>markdown-full</code>.</p>
-<p><code>followRedirects</code> defaults to <code>true</code>: the redirect chain is walked for you and
-you get the page at the end of it. An HTTPS response is never followed to a
-plain-HTTP one, so a fetch that started encrypted cannot be quietly walked off
-TLS.</p>
-<p>Set it to <code>false</code> and you get the redirect itself — <code>status</code> is the <code>301</code>/<code>302</code>
-and <code>headers.location</code> is where it points. That is the mode you want when the
-redirect <em>is</em> the answer: resolving a shortened or tracking link without
-visiting the destination, checking whether a URL is canonical, or finding out
-that a page is bouncing you to a login rather than serving you. It is also how
-you see a chain hop by hop, which following collapses into a single status.</p>
-<p>Two things to know. The response does not tell you where you landed, so with
-following on, a URL that redirected is indistinguishable from one served
-directly. And the <a href="/docs/errors">URL guard</a> validates the URL you passed, not the
-targets it redirects to — if you are fetching URLs supplied by someone else and
-that distinction matters to you, turn following off and walk the chain
-yourself.</p>
-<p><code>markdown</code> runs Readability first: you get the main article and none of the
-site chrome, which is what you want for prose. That also means navigation
-is stripped — including pagination links — so a listing page comes back
-without the <code>Next</code> link you would need to keep crawling.</p>
-<p><code>markdown-full</code> skips Readability and converts the whole page. Use it for
-listings, product grids, search results, and anything you intend to walk.</p>
-<p>The response carries the body plus <code>status</code>, <code>headers</code>, and block detection
-— <code>blocked</code>, <code>blockProvider</code>, <code>blockReason</code> — so an agent can tell &quot;this
-page is a Cloudflare wall&quot; from &quot;this page is empty&quot; from &quot;this page is a
-404&quot; without guessing. Check <code>status</code>: an error page is still a page, and
-its body reads like ordinary content.</p>
-<h3 id="post-v1search"><code>POST /v1/search</code><a class="anchor" href="#post-v1search" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{ &quot;q&quot;: &quot;browser automation&quot;, &quot;count&quot;: 10, &quot;lang&quot;: &quot;en&quot;,
-  &quot;phrase&quot;: false, &quot;include_hosts&quot;: [&quot;example.com&quot;], &quot;exclude_hosts&quot;: [&quot;spam.example&quot;] }">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span> <span class="token property">"q"</span><span class="token operator">:</span> <span class="token string">"browser automation"</span><span class="token punctuation">,</span> <span class="token property">"count"</span><span class="token operator">:</span> <span class="token number">10</span><span class="token punctuation">,</span> <span class="token property">"lang"</span><span class="token operator">:</span> <span class="token string">"en"</span><span class="token punctuation">,</span>
-  <span class="token property">"phrase"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> <span class="token property">"include_hosts"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"example.com"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token property">"exclude_hosts"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"spam.example"</span><span class="token punctuation">]</span> <span class="token punctuation">}</span></code></pre></div><p>Note the field names: <code>q</code> and <code>count</code>, not <code>query</code> and <code>limit</code>.</p>
-<p><code>count</code> maxes at 20, and your plan caps it further: 3 on Free, 10 on Starter,
-20 on Team and Business. Ask for more than your plan allows and you get your
-plan&#39;s maximum rather than an error, so a downgrade never breaks a working
-integration. The <code>X-RunBrowser-Max-Results</code> response header carries the cap
-that was applied. Omit <code>count</code> entirely and you get your plan&#39;s maximum.</p>
-<h3 id="post-v1extract"><code>POST /v1/extract</code><a class="anchor" href="#post-v1extract" aria-label="Link to this section">#</a></h3>
-<p>Renders the page in a real browser, then asks an LLM for exactly the
-shape you asked for.</p>
-<div class="code-block"><div class="code-bar"><span class="code-lang">JSON</span><button class="copy" type="button" data-code="{
-  &quot;url&quot;: &quot;…&quot;,
-  &quot;schema&quot;: { &quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: { … }, &quot;required&quot;: [ … ] },
-  &quot;instructions&quot;: &quot;only in-stock items&quot;,
-  &quot;contentFormat&quot;: &quot;markdown-full&quot;,
-  &quot;cookies&quot;: [ … ],
-  &quot;headers&quot;: { … },
-  &quot;waitForSelector&quot;: &quot;.results&quot;
-}">Copy</button></div><pre class="language-json"><code><span class="token punctuation">{</span>
-  <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"…"</span><span class="token punctuation">,</span>
-  <span class="token property">"schema"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"object"</span><span class="token punctuation">,</span> <span class="token property">"properties"</span><span class="token operator">:</span> <span class="token punctuation">{</span> … <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token property">"required"</span><span class="token operator">:</span> <span class="token punctuation">[</span> … <span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-  <span class="token property">"instructions"</span><span class="token operator">:</span> <span class="token string">"only in-stock items"</span><span class="token punctuation">,</span>
-  <span class="token property">"contentFormat"</span><span class="token operator">:</span> <span class="token string">"markdown-full"</span><span class="token punctuation">,</span>
-  <span class="token property">"cookies"</span><span class="token operator">:</span> <span class="token punctuation">[</span> … <span class="token punctuation">]</span><span class="token punctuation">,</span>
-  <span class="token property">"headers"</span><span class="token operator">:</span> <span class="token punctuation">{</span> … <span class="token punctuation">}</span><span class="token punctuation">,</span>
-  <span class="token property">"waitForSelector"</span><span class="token operator">:</span> <span class="token string">".results"</span>
-<span class="token punctuation">}</span></code></pre></div><p><code>contentFormat</code> is worth knowing: <code>markdown</code> runs Readability first (right
-for articles), <code>markdown-full</code> skips it and converts the whole
-noise-stripped body (right for listings, grids and search results), <code>text</code>
-and <code>html</code> do what they say. It cuts token cost 5–10x and makes small
-models dramatically more accurate.</p>
-<p>Counts against a separate monthly <code>/extract</code> allowance (25 / 100 / 600 /
-3,000 by tier) on top of browser-time, because each call spends both a
-browser and LLM tokens.</p>
-<p>Returns <code>{data, usage, trace}</code>. Output is validated against your schema;
-on a mismatch we retry once with the validation errors fed back, then
-return 422 rather than handing you data that doesn&#39;t fit.</p>
-<p><strong><code>trace.screenshot_url</code> is <code>null</code>, and that is deliberate.</strong> We don&#39;t keep
-a picture of your page. Capturing one would mean loading the page a second
-time — the extraction itself works from the text — so it would cost you an
-extra page load, show you something the model never actually read, and, on
-anything dynamic, potentially show different content than what you got
-back. We&#39;d rather not hold that, and you&#39;d rather not pay for it.</p>
-<p>If you need to see what the extractor saw, ask for it in your schema: a
-field for the page title, a heading, the raw text of a section. That comes
-from the same content the model read, so it actually answers the question
-a screenshot only appears to.</p>
-<p>Screenshot capture is off. If your use case genuinely needs it, get in
-touch — where it is enabled, retention is bounded by construction and there
-is no &quot;keep forever&quot;.</p>
-<hr>
-<h2 id="metrics">Metrics<a class="anchor" href="#metrics" aria-label="Link to this section">#</a></h2>
-<p><code>GET /metrics</code> on the gateway and <code>/actuator/prometheus</code> on the control
-plane, both Prometheus format. Neither is routed publicly — they are for
-whoever operates the box, and there is nothing here for you to call. Your
-own usage is in the dashboard.</p>
+<span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{
+  &quot;tunnels&quot;: [
+    { &quot;name&quot;: &quot;staging&quot;, &quot;agents&quot;: 1, &quot;connectedAt&quot;: &quot;2026-12-21T08:00:00Z&quot;,
+      &quot;allow&quot;: [&quot;qa.internal&quot;, &quot;localhost:3000&quot;], &quot;from&quot;: &quot;198.51.100.4&quot; }
+  ]
+}">Copy</button></div><h3 id="get-tunnelagentplatform"><code>GET /tunnel/agent/{platform}</code><a class="anchor" href="#get-tunnelagentplatform" aria-label="Link to this section">#</a></h3>
+<p>Downloads the program. No key needed.</p>
+<h2 id="our-address">Our address<a class="anchor" href="#our-address" aria-label="Link to this section">#</a></h2>
+<h3 id="get-egress"><code>GET /egress</code><a class="anchor" href="#get-egress" aria-label="Link to this section">#</a></h3>
+<p>The address all our browsers come from, for your firewall. No key needed.</p>
+<div class="code-block"><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"ip"</span><span class="token operator">:</span> <span class="token string">"203.0.113.7"</span> <span class="token punctuation">}</span></code></pre><button class="copy" type="button" data-code="{ &quot;ip&quot;: &quot;203.0.113.7&quot; }">Copy</button></div><p>Hosting the platform yourself? It has <a href="/docs/unlisted">more endpoints</a>.</p>
 
-    <nav class="pager">
-      <a class="prev" href="/docs/guide-device-profile"><span>Previous</span>Device profiles</a>
-      <a class="next" href="/docs/errors"><span>Next</span>Errors</a>
-    </nav>
-    <hr>
-    <p class="foot">
-      Something wrong, missing, or just annoying here?
-      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20API%20reference">Tell us</a> —
-      we'd rather fix it than have you work around it.
-    </p>
-    <p class="updated">Last updated 2026-12-22</p>
+    <a class="next-page" href="/docs/errors">Next: Errors</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20API%20reference">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
-    <a class="toc-2" href="#checks">Checks</a>
-    <a class="toc-3" href="#post-v1checks">POST /v1/checks</a>
-    <a class="toc-3" href="#post-v1checkscheckidrun">POST /v1/checks/{checkId}/run</a>
-    <a class="toc-3" href="#get-v1checkscheckidruns">GET /v1/checks/{checkId}/runs</a>
-    <a class="toc-3" href="#get-v1suites">GET /v1/suites</a>
-    <a class="toc-3" href="#post-v1suitessuiteidrun">POST /v1/suites/{suiteId}/run</a>
-    <a class="toc-2" href="#browser-contexts">Browser contexts</a>
-    <a class="toc-3" href="#post-v1contexts">POST /v1/contexts</a>
-    <a class="toc-2" href="#egress-ip">Egress IP</a>
-    <a class="toc-3" href="#get-egress">GET /egress</a>
-    <a class="toc-2" href="#tunnels">Tunnels</a>
-    <a class="toc-3" href="#get-tunnelagentplatform">GET /tunnel/agent/{platform}</a>
-    <a class="toc-3" href="#get-v1tunnels">GET /v1/tunnels</a>
-    <a class="toc-3" href="#get-v1tunnel">GET /v1/tunnel</a>
-    <a class="toc-2" href="#autopilot">Autopilot</a>
-    <a class="toc-3" href="#post-v1agentsruns">POST /v1/agents/runs</a>
-    <a class="toc-3" href="#get-v1agentsrunsrunid">GET /v1/agents/runs/{runId}</a>
-    <a class="toc-2" href="#mcp">MCP</a>
-    <a class="toc-2" href="#screenshots">Screenshots</a>
-    <a class="toc-3" href="#post-screenshot-imagepngjpegwebp">POST /screenshot → image/png|jpeg|webp</a>
-    <a class="toc-2" href="#errors">Errors</a>
-    <a class="toc-2" href="#unlisted">Unlisted </a>
-    <a class="toc-3" href="#connecting-a-browser">Connecting a browser</a>
-    <a class="toc-3" href="#sessions">Sessions</a>
-    <a class="toc-3" href="#post-v1sessions">POST /v1/sessions</a>
-    <a class="toc-3" href="#get-v1sessions">GET /v1/sessions</a>
-    <a class="toc-3" href="#get-v1sessionsidrecording">GET /v1/sessions/{id}/recording</a>
-    <a class="toc-3" href="#post-v1sessionsidclose">POST /v1/sessions/{id}/close</a>
-    <a class="toc-3" href="#post-v1sessionsidviewer-token">POST /v1/sessions/{id}/viewer-token</a>
-    <a class="toc-3" href="#browser-contexts-in-a-session">Browser contexts in a session</a>
-    <a class="toc-3" href="#rest-shortcuts">REST shortcuts</a>
-    <a class="toc-3" href="#post-pdf-applicationpdf">POST /pdf → application/pdf</a>
-    <a class="toc-3" href="#post-content-texthtml">POST /content → text/html</a>
-    <a class="toc-3" href="#post-scrape-json">POST /scrape → JSON</a>
-    <a class="toc-3" href="#post-function-json">POST /function → JSON</a>
-    <a class="toc-3" href="#post-export-the-resource-as-is">POST /export → the resource, as-is</a>
-    <a class="toc-3" href="#post-smart-scrape-json">POST /smart-scrape → JSON</a>
-    <a class="toc-3" href="#post-map-json">POST /map → JSON</a>
-    <a class="toc-3" href="#post-crawl-json">POST /crawl → JSON</a>
-    <a class="toc-3" href="#post-download-the-file-as-is">POST /download → the file, as-is</a>
-    <a class="toc-3" href="#primitives">Primitives</a>
-    <a class="toc-3" href="#post-v1fetch">POST /v1/fetch</a>
-    <a class="toc-3" href="#post-v1search">POST /v1/search</a>
-    <a class="toc-3" href="#post-v1extract">POST /v1/extract</a>
-    <a class="toc-2" href="#metrics">Metrics</a>
+    <a href="#checks">Checks</a>
+    <a href="#suites">Suites</a>
+    <a href="#browser-contexts">Browser contexts</a>
+    <a href="#autopilot">Autopilot</a>
+    <a href="#screenshots">Screenshots</a>
+    <a href="#tunnels">Tunnels</a>
+    <a href="#our-address">Our address</a>
   </aside>
 </div>
 <script src="/assets/docs.js" defer></script>

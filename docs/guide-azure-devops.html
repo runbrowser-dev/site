@@ -4,354 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Azure DevOps — runbrowser docs</title>
-<meta name="description" content="Two halves, useful separately: run your checks from a pipeline, and turn the test plans you already have into checks.">
+<meta name="description" content="Run checks in your pipeline, and turn the test plans you have into checks.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
-<header class="docs-header">
-  <a class="logo" href="/">
-    <span class="mark"><img src="/assets/logo.svg" alt="" width="24" height="24"></span>
-    <span>runbrowser <span class="logo-docs">docs</span></span>
-  </a>
+<header class="site-header">
+  <a class="logo" href="/docs/"><img src="/assets/logo.svg" alt="" width="26" height="26">runbrowser docs</a>
   <button id="search-open" class="search-trigger" type="button">
-    <span>Search the docs…</span><span><kbd class="kbd-mod">Ctrl</kbd> <kbd>K</kbd></span>
+    <span>Search</span><kbd><span class="kbd-mod">Ctrl </span>K</kbd>
   </button>
-  <a class="back" href="/">runbrowser.dev &rarr;</a>
+  <a class="home" href="/">runbrowser.dev</a>
 </header>
 
 <div id="search-modal" class="search-modal" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <input id="search-input" type="search" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <input id="search-input" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
     <div id="search-results" class="search-results"></div>
-    <div class="search-hint"><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate · <kbd>&crarr;</kbd> open · <kbd>esc</kbd> close</div>
   </div>
 </div>
 
 <div class="layout">
-  <nav class="sidebar">
-    <span class="nav-title">Get started</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/quickstart">Quickstart</a>
-        <a class="nav-link " href="/docs/concepts">Concepts</a>
-    </div>
-
-    <span class="nav-title nav-title-spaced">Guides</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/guide-checks">Checks</a>
-        <a class="nav-link " href="/docs/guide-github-actions">GitHub Actions</a>
-        <a class="nav-link active" href="/docs/guide-azure-devops">Azure DevOps</a>
-        <a class="nav-link " href="/docs/guide-tunnel">Private sites</a>
-        <a class="nav-link " href="/docs/guide-autopilot">Autopilot</a>
-        <a class="nav-link " href="/docs/guide-capture">Screenshots</a>
-        <a class="nav-link " href="/docs/guide-device-profile">Device profiles</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">API reference</summary>
-      <div class="nav-api">
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#checks">Checks</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1checks"><span class="m m-post">POST</span><span class="ep-path">/v1/checks</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1checkscheckidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/checks/{checkId}/run</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1checkscheckidruns"><span class="m m-get">GET</span><span class="ep-path">/v1/checks/{checkId}/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1suites"><span class="m m-get">GET</span><span class="ep-path">/v1/suites</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1suitessuiteidrun"><span class="m m-post">POST</span><span class="ep-path">/v1/suites/{suiteId}/run</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#browser-contexts">Browser contexts</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1contexts"><span class="m m-post">POST</span><span class="ep-path">/v1/contexts</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#egress-ip">Egress IP</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-egress"><span class="m m-get">GET</span><span class="ep-path">/egress</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#tunnels">Tunnels</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#get-tunnelagentplatform"><span class="m m-get">GET</span><span class="ep-path">/tunnel/agent/{platform}</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnels"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnels</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1tunnel"><span class="m m-get">GET</span><span class="ep-path">/v1/tunnel</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#autopilot">Autopilot</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1agentsruns"><span class="m m-post">POST</span><span class="ep-path">/v1/agents/runs</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1agentsrunsrunid"><span class="m m-get">GET</span><span class="ep-path">/v1/agents/runs/{runId}</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#mcp">MCP</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#screenshots">Screenshots</a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-screenshot-imagepngjpegwebp"><span class="m m-post">POST</span><span class="ep-path">/screenshot</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#errors">Errors</a>
-          
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#unlisted">Unlisted </a>
-          <div class="nav-eps">
-            <a class="ep" href="/docs/api-reference#post-v1sessions"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessions"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions</span></a>
-            <a class="ep" href="/docs/api-reference#get-v1sessionsidrecording"><span class="m m-get">GET</span><span class="ep-path">/v1/sessions/{id}/recording</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidclose"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/close</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1sessionsidviewer-token"><span class="m m-post">POST</span><span class="ep-path">/v1/sessions/{id}/viewer-token</span></a>
-            <a class="ep" href="/docs/api-reference#post-pdf-applicationpdf"><span class="m m-post">POST</span><span class="ep-path">/pdf</span></a>
-            <a class="ep" href="/docs/api-reference#post-content-texthtml"><span class="m m-post">POST</span><span class="ep-path">/content</span></a>
-            <a class="ep" href="/docs/api-reference#post-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-function-json"><span class="m m-post">POST</span><span class="ep-path">/function</span></a>
-            <a class="ep" href="/docs/api-reference#post-export-the-resource-as-is"><span class="m m-post">POST</span><span class="ep-path">/export</span></a>
-            <a class="ep" href="/docs/api-reference#post-smart-scrape-json"><span class="m m-post">POST</span><span class="ep-path">/smart-scrape</span></a>
-            <a class="ep" href="/docs/api-reference#post-map-json"><span class="m m-post">POST</span><span class="ep-path">/map</span></a>
-            <a class="ep" href="/docs/api-reference#post-crawl-json"><span class="m m-post">POST</span><span class="ep-path">/crawl</span></a>
-            <a class="ep" href="/docs/api-reference#post-download-the-file-as-is"><span class="m m-post">POST</span><span class="ep-path">/download</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1fetch"><span class="m m-post">POST</span><span class="ep-path">/v1/fetch</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1search"><span class="m m-post">POST</span><span class="ep-path">/v1/search</span></a>
-            <a class="ep" href="/docs/api-reference#post-v1extract"><span class="m m-post">POST</span><span class="ep-path">/v1/extract</span></a>
-          </div>
-        </div>
-        <div class="nav-cat">
-          <a class="nav-cat-label" href="/docs/api-reference#metrics">Metrics</a>
-          
-        </div>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">Integrations</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/mcp">MCP server</a>
-    </div>
-
-    <details class="nav-group" >
-      <summary class="nav-title nav-title-spaced">Unlisted</summary>
-      <div class="nav-links">
-        <a class="nav-link " href="/docs/unlisted">Unlisted endpoints</a>
-        <a class="nav-link " href="/docs/platform-concepts">Platform concepts</a>
-        <a class="nav-link " href="/docs/guide-sessions">Sessions &amp; stable sessions</a>
-        <a class="nav-link " href="/docs/guide-viewer">The live viewer</a>
-        <a class="nav-link " href="/docs/guide-extract">Structured extraction</a>
-        <a class="nav-link " href="/docs/guide-crawling">Crawling a site</a>
-        <a class="nav-link " href="/docs/guide-sdk">SDKs</a>
-        <a class="nav-link " href="/docs/guide-integrations">LangChain &amp; n8n</a>
-        <a class="nav-link " href="/docs/recipes">Recipes</a>
-      </div>
-    </details>
-
-    <span class="nav-title nav-title-spaced">More</span>
-    <div class="nav-links">
-        <a class="nav-link " href="/docs/errors">Errors</a>
-        <a class="nav-link" href="/#pricing">Pricing</a>
-        <a class="nav-link" href="https://github.com/runbrowser-dev/runbrowser" target="_blank" rel="noopener">Chromium image</a>
+  <nav class="sidebar" aria-label="Docs">
+    <input class="menu-box" type="checkbox" id="menu"><label class="menu-toggle" for="menu">Menu</label>
+    <div class="menu">
+      <span class="nav-title">Start</span>
+      <a class="nav-link" href="/docs/quickstart">Quickstart</a>
+      <a class="nav-link" href="/docs/concepts">How it works</a>
+      <a class="nav-link" href="/docs/guide-checks">Checks</a>
+      <a class="nav-link" href="/docs/guide-sign-in">Behind a login</a>
+      <span class="nav-title">In your build</span>
+      <a class="nav-link" href="/docs/guide-github-actions">GitHub Actions</a>
+      <a class="nav-link active" aria-current="page" href="/docs/guide-azure-devops">Azure DevOps</a>
+      <a class="nav-link" href="/docs/guide-tunnel">Private sites</a>
+      <span class="nav-title">Other tools</span>
+      <a class="nav-link" href="/docs/guide-autopilot">Autopilot</a>
+      <a class="nav-link" href="/docs/guide-capture">Screenshots</a>
+      <a class="nav-link" href="/docs/mcp">MCP server</a>
+      <span class="nav-title">Look it up</span>
+      <a class="nav-link" href="/docs/plans">Plans and limits</a>
+      <a class="nav-link" href="/docs/api-reference">API</a>
+      <a class="nav-link" href="/docs/errors">Errors</a>
+      <a class="nav-link" href="/docs/guide-device-profile">Our browsers</a>
     </div>
   </nav>
   <main class="prose">
-    <div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span><span>Azure DevOps</span></div>
 <h1 id="azure-devops">Azure DevOps</h1>
-<p>Two halves, useful separately: run your checks from a pipeline, and turn the
-test plans you already have into checks.</p>
-<h2 id="run-checks-from-a-pipeline">Run checks from a pipeline<a class="anchor" href="#run-checks-from-a-pipeline" aria-label="Link to this section">#</a></h2>
-<div class="code-block"><div class="code-bar"><span class="code-lang">yaml</span><button class="copy" type="button" data-code="- task: RunBrowserChecks@0
+<p>Run checks in your pipeline, and turn the test plans you have into checks.</p>
+<h2 id="in-a-pipeline">In a pipeline<a class="anchor" href="#in-a-pipeline" aria-label="Link to this section">#</a></h2>
+<p><strong>Not published yet.</strong> Until it is, use <a href="/docs/guide-github-actions#without-the-action">one call</a>
+in a script step. Importing test plans works without it.</p>
+<div class="code-block"><pre class="language-yaml"><code><span class="token punctuation">-</span> <span class="token key atrule">task</span><span class="token punctuation">:</span> RunBrowserChecks@0
+  <span class="token key atrule">inputs</span><span class="token punctuation">:</span>
+    <span class="token key atrule">suite</span><span class="token punctuation">:</span> <span class="token string">'Smoke'</span>
+    <span class="token key atrule">apiKey</span><span class="token punctuation">:</span> <span class="token string">'$(RUNBROWSER_API_KEY)'</span></code></pre><button class="copy" type="button" data-code="- task: RunBrowserChecks@0
   inputs:
     suite: 'Smoke'
-    apiKey: '$(RUNBROWSER_API_KEY)'   # a secret variable, never inline">Copy</button></div><pre class="language-yaml"><code>- task: RunBrowserChecks@0
-  inputs:
-    suite: 'Smoke'
-    apiKey: '$(RUNBROWSER_API_KEY)'   # a secret variable, never inline</code></pre></div><p><code>suite</code> is the suite&#39;s name as the <strong>Checks</strong> page shows it; upper and lower case
-are the same. If two suites share a name the step fails and says so: rename one,
-or use the suite&#39;s id from its header. Keep the key in a secret variable. Runs
-started with an API key are on Starter and up; on Free the step fails with
-<code>403 not_in_plan</code>.</p>
-<p>The step runs every check in the suite against the deployed site and fails the
-build if one does not hold. It is synchronous, so it takes as long as the
-slowest few checks and there is nothing to poll — a step that returned
-immediately and passed would be a step that can never fail.</p>
-<p>Every check runs even after one fails. Stopping at the first would report one
-problem when there were four, and how bad it is is what you decide a rollback
-on.</p>
-<p>On Team and up, a page that changed and that nobody has approved fails the
-build too. The log says so, with a link to where somebody answers
-<a href="/docs/guide-checks#real-bug-or-fine">&quot;real bug, or fine?&quot;</a>:</p>
-<div class="code-block"><div class="code-bar"><span></span><button class="copy" type="button" data-code="? Checkout reaches payment — the page changed and a new way through was found …
-  answer here: https://app.runbrowser.dev/dashboard/heals/…">Copy</button></div><pre class="language-"><code>? Checkout reaches payment — the page changed and a new way through was found …
-  answer here: https://app.runbrowser.dev/dashboard/heals/…</code></pre></div><p>Say it is fine and re-run the step: it passes. Say it is a bug and it stays red
-until the site is fixed. On Starter the changed page counts as passed and the
-build goes on; the question is still asked in the portal.</p>
+    apiKey: '$(RUNBROWSER_API_KEY)'">Copy</button></div><p><code>suite</code> is its name on the <strong>Checks</strong> page. Keep the key in a secret variable. The
+step fails when a check fails, and needs the <a href="/docs/plans">Starter plan</a> or higher.</p>
+<p>When a page changed, the log links to
+<a href="/docs/guide-checks#real-bug-or-fine">&quot;real bug, or fine?&quot;</a>. On Team and up, answer
+it and run the step again. On Starter the build goes on.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Input</th>
-<th>Default</th>
 <th></th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>suite</code></td>
-<td></td>
-<td>The suite to run, by its name or its id</td>
+<td><code class="name">suite</code></td>
+<td>The suite, by name or id</td>
 </tr>
 <tr>
-<td><code>apiKey</code></td>
-<td></td>
-<td>A RunBrowser API key, from a secret variable</td>
+<td><code class="name">apiKey</code></td>
+<td>Your key, from a secret variable</td>
 </tr>
 <tr>
-<td><code>apiUrl</code></td>
-<td><code>https://api.runbrowser.dev</code></td>
-<td>Only for a self-hosted deployment</td>
-</tr>
-<tr>
-<td><code>failOnCheckFailure</code></td>
-<td><code>true</code></td>
-<td><code>false</code> reports the results without failing the build</td>
+<td><code class="name">failOnCheckFailure</code></td>
+<td><code class="name">false</code> only reports. Default <code>true</code></td>
 </tr>
 </tbody></table>
-</div><p>The task has no tunnel input. To check a site only your network reaches, run
-<a href="/docs/guide-tunnel"><code>runbrowser-tunnel</code></a> on a machine inside it and name that
-tunnel on the checks.</p>
-<h2 id="import-test-plans">Import test plans<a class="anchor" href="#import-test-plans" aria-label="Link to this section">#</a></h2>
-<p>Connect a project under <strong>Settings → Azure DevOps</strong>:</p>
+</div><h2 id="import-your-test-plans">Import your test plans<a class="anchor" href="#import-your-test-plans" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>In Azure DevOps, make a personal access token with <strong>Test Management (read &amp;
+write)</strong> and <strong>Work Items (read)</strong>.</li>
+<li>Open <strong>Settings → Azure DevOps</strong> and fill in your organisation, project, the
+token, and where your app runs. We store the token encrypted.</li>
+<li>Choose a test plan, a suite and a schedule, and press <strong>Import suite</strong>.</li>
+</ol>
+<p>Each test case becomes a check. Its steps are the task, and its expected results
+are what must be true. When you or a build run the whole suite, the results go back to your
+test plan. Runs on a schedule don&#39;t.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th></th>
-<th></th>
+<th>In Azure DevOps</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Organisation address</td>
-<td><code>https://dev.azure.com/your-organisation</code>, or the older <code>https://your-organisation.visualstudio.com</code></td>
+<td><strong>Passed</strong>, <strong>Failed</strong></td>
+<td>What the check found</td>
 </tr>
 <tr>
-<td>Project</td>
-<td>Its name, as Azure DevOps shows it</td>
+<td><strong>Blocked</strong></td>
+<td>A changed page is waiting for your answer. On Free and Starter it says <strong>Passed</strong></td>
 </tr>
 <tr>
-<td>Personal access token</td>
-<td>With <strong>Test Management (read &amp; write)</strong> and <strong>Work Items (read)</strong>. It is stored encrypted and never shown again</td>
-</tr>
-<tr>
-<td>Where your app runs</td>
-<td>The address every imported check starts from</td>
+<td><strong>NotApplicable</strong></td>
+<td>The check could not finish. Open the run to see why</td>
 </tr>
 </tbody></table>
-</div><p>The token is checked when you save it, so a typo is caught then rather than by
-results that never arrive. Then choose a test plan, a suite and how often it
-runs, and import it.</p>
-<p>A manual test case is already the shape a check takes:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Azure DevOps</th>
-<th>Here</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Test Suite</td>
-<td>Suite</td>
-</tr>
-<tr>
-<td>Test Case</td>
-<td>Check</td>
-</tr>
-<tr>
-<td>Step actions, in order</td>
-<td>the task</td>
-</tr>
-<tr>
-<td>Step <em>Expected Result</em></td>
-<td>one entry on the checklist</td>
-</tr>
-<tr>
-<td>Suite run</td>
-<td>Test Run, posted back</td>
-</tr>
-</tbody></table>
-</div><p>That checklist is better than what a check normally gets. Left alone, a check
-pins whatever the first run could verify on the page. An imported case states
-what a person decided ought to be true — the difference between &quot;the page still
-says this&quot; and &quot;the page says the right thing&quot;. A case passes only when the site
-agrees with every expected result: another price fails, and one that nothing on
-the page shows is an error.</p>
-<p>Results are posted back as a Test Run on the plan&#39;s own test points, so outcomes
-land on the plan your team already looks at rather than in a second tool. If they
-cannot be sent, because the token expired for example, <strong>Settings → Azure
-DevOps</strong> says why.</p>
-<h3 id="what-gets-skipped-and-why">What gets skipped, and why<a class="anchor" href="#what-gets-skipped-and-why" aria-label="Link to this section">#</a></h3>
-<p>Not every manual case can be a browser check, and pretending otherwise produces
-a green that proves nothing. These are skipped, and each one is named:</p>
+</div><h2 id="what-is-skipped">What is skipped<a class="anchor" href="#what-is-skipped" aria-label="Link to this section">#</a></h2>
+<p>We name every case we skip, and why:</p>
 <ul>
-<li><strong>A step needing something outside a browser</strong> — reading an inbox, checking a
-database row, phoning someone.</li>
-<li><strong>No expected results anywhere</strong> — there would be nothing to check.</li>
-<li><strong>No steps at all</strong> — a title is not a test case.</li>
-<li><strong>More than ten expected results</strong> — more than one check can watch. Split the
-case.</li>
+<li>a step that mentions email or a phone, because it may leave the browser</li>
+<li>no steps, or no expected results</li>
+<li>more than ten expected results. Split the case</li>
 </ul>
-<p>A skipped case is reported as skipped. It is never imported and quietly passed.</p>
-<p>A case we ran but could not carry out comes back to Azure as <strong>NotApplicable</strong>,
-not Failed. It did not find a bug, and one red case for something your software
-did correctly is enough for a team to stop believing the rest of the run.</p>
-<p>On Team and up, a case waiting for somebody to approve a changed page comes back
-as <strong>Blocked</strong>. On Free and Starter it comes back as Passed, as it does here.</p>
-<h3 id="things-worth-knowing">Things worth knowing<a class="anchor" href="#things-worth-knowing" aria-label="Link to this section">#</a></h3>
+<h2 id="good-to-know">Good to know<a class="anchor" href="#good-to-know" aria-label="Link to this section">#</a></h2>
 <ul>
-<li>Manual cases rarely carry a URL — the tester knew the environment — so a
-<strong>base URL</strong> on the connection is prepended to every imported task.</li>
-<li>A case that depends on state left by an earlier case will not work alone.</li>
-<li>Parameterised cases import as one check against the first iteration.
-Data-driven expansion is not done yet.</li>
-<li>Each new check uses an <a href="/docs/guide-checks#limits">AI learning</a> the first time it
-runs.</li>
-<li>Importing a suite again <strong>updates</strong> rather than duplicates. A case whose wording
-changed is learned again, because its journey may have changed too; the others
-keep their steps. The suite keeps the schedule it has here.</li>
-<li>One project can be connected at a time. To use a new token, disconnect the
-project and connect it again; the checks stay.</li>
+<li><strong>Import again to update.</strong> Only cases whose wording changed are worked out
+again.</li>
+<li><strong>Each case must stand alone</strong>, without another case running first.</li>
+<li><strong>A case with parameters</strong> uses only its first set of values.</li>
+<li><strong>One project at a time.</strong> To change the token, disconnect and connect again.
+Your checks stay.</li>
 </ul>
 <h2 id="buying-through-azure">Buying through Azure<a class="anchor" href="#buying-through-azure" aria-label="Link to this section">#</a></h2>
-<p>RunBrowser is being prepared for Azure Marketplace; the listing is not live
-yet. For most enterprises that matters more than it sounds: marketplace-billed
-SaaS is MACC-eligible, so the purchase draws down an Azure commitment your
-organisation has already made rather than needing a new supplier and a new
-budget line.</p>
-<p>A plan bought there is billed by Microsoft. Changing, suspending or cancelling it
-in the Azure portal takes effect here by itself. It has no
-<a href="/docs/guide-checks#limits">extra usage</a>: checks pause when the allowance runs out.</p>
+<p>Not live yet. When it is, a plan can go on your Azure bill.</p>
 
-    <nav class="pager">
-      <a class="prev" href="/docs/guide-github-actions"><span>Previous</span>GitHub Actions</a>
-      <a class="next" href="/docs/guide-tunnel"><span>Next</span>Private sites</a>
-    </nav>
-    <hr>
-    <p class="foot">
-      Something wrong, missing, or just annoying here?
-      <a href="mailto:hi@runbrowser.dev?subject=Docs%20feedback%3A%20Azure%20DevOps">Tell us</a> —
-      we'd rather fix it than have you work around it.
-    </p>
-    <p class="updated">Last updated 2026-12-22</p>
+    <a class="next-page" href="/docs/guide-tunnel">Next: Private sites</a>
+    <p class="page-foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Azure%20DevOps">Tell us</a>. Updated 2026-12-22.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
-    <a class="toc-2" href="#run-checks-from-a-pipeline">Run checks from a pipeline</a>
-    <a class="toc-2" href="#import-test-plans">Import test plans</a>
-    <a class="toc-3" href="#what-gets-skipped-and-why">What gets skipped, and why</a>
-    <a class="toc-3" href="#things-worth-knowing">Things worth knowing</a>
-    <a class="toc-2" href="#buying-through-azure">Buying through Azure</a>
+    <a href="#in-a-pipeline">In a pipeline</a>
+    <a href="#import-your-test-plans">Import your test plans</a>
+    <a href="#what-is-skipped">What is skipped</a>
+    <a href="#good-to-know">Good to know</a>
+    <a href="#buying-through-azure">Buying through Azure</a>
   </aside>
 </div>
 <script src="/assets/docs.js" defer></script>

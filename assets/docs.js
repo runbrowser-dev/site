@@ -151,12 +151,13 @@
   }
 
   // Scored rather than plain substring: a query matching a heading should beat
-  // one buried in body text, and matching every term should beat matching one.
+  // one buried in body text. `found` counts the terms that appear at all.
   function score(entry, terms) {
     var heading = entry.h.toLowerCase()
     var title = entry.t.toLowerCase()
     var body = entry.b.toLowerCase()
     var total = 0
+    var found = 0
     for (var i = 0; i < terms.length; i++) {
       var t = terms[i]
       var s = 0
@@ -165,16 +166,19 @@
       else if (heading.indexOf(t) !== -1) s = 40
       else if (title.indexOf(t) !== -1) s = 15
       if (body.indexOf(t) !== -1) s += 10
-      if (s === 0) return 0 // every term must appear somewhere
+      if (s > 0) found++
       total += s
     }
-    // Canonical pages outrank comparison pages on an otherwise equal match.
-    return total * (entry.w || 1)
+    // The main pages outrank the others on an otherwise equal match.
+    return { e: entry, s: total * (entry.w || 1), found: found }
   }
 
-  function snippet(text, term) {
-    var i = text.toLowerCase().indexOf(term)
-    if (i === -1) return text.slice(0, 110) + (text.length > 110 ? '…' : '')
+  /** The text around the most telling word of the query that is in it. */
+  function snippet(text, longestFirst) {
+    var lower = text.toLowerCase()
+    var term = longestFirst.filter(function (t) { return lower.indexOf(t) !== -1 })[0]
+    if (!term) return escapeHtml(text.slice(0, 110) + (text.length > 110 ? '…' : ''))
+    var i = lower.indexOf(term)
     var start = Math.max(0, i - 40)
     var raw = (start ? '…' : '') + text.slice(start, start + 130) + '…'
     // Highlight after escaping, so the match markup is the only markup.
@@ -183,9 +187,9 @@
 
   function render(query) {
     if (!results) return
-    var q = query.trim().toLowerCase()
+    var q = query.toLowerCase().replace(/[#*`>|[\]()"“”:,]/g, ' ').trim()
     if (!q) {
-      results.innerHTML = '<div class="search-empty">Try <code>concurrency</code>, <code>429</code>, or <code>keepAlive</code>.</div>'
+      results.innerHTML = '<div class="search-empty">Try <code>sign in</code>, <code>429</code> or <code>tunnel</code>.</div>'
       return
     }
     if (!index) {
@@ -193,11 +197,15 @@
       return
     }
     var terms = q.split(/\s+/)
-    var hits = []
-    for (var i = 0; i < index.length; i++) {
-      var s = score(index[i], terms)
-      if (s > 0) hits.push({ e: index[i], s: s })
-    }
+    var hits = index.map(function (entry) {
+      return score(entry, terms)
+    })
+    // Sections with the most of the words. Not all of them: a pasted message
+    // carries names and numbers of its own that no page can know.
+    var most = Math.max.apply(null, hits.map(function (h) { return h.found }))
+    hits = hits.filter(function (h) {
+      return h.found > 0 && h.found === most
+    })
     hits.sort(function (a, b) {
       return b.s - a.s
     })
@@ -207,12 +215,13 @@
       results.innerHTML =
         '<div class="search-empty">No match for <strong>' +
         escapeHtml(query) +
-        "</strong>. If you expected one, that's a docs bug — " +
+        '</strong>. Expected one? ' +
         '<a href="mailto:hi@runbrowser.dev?subject=Docs%20search%3A%20' +
         encodeURIComponent(query) +
-        '">tell us</a>.</div>'
+        '">Tell us</a>.</div>'
       return
     }
+    var longestFirst = terms.slice().sort(function (a, b) { return b.length - a.length })
     active = 0
     results.innerHTML = hits
       .map(function (h, i) {
@@ -231,7 +240,7 @@
           escapeHtml(e.h) +
           '</span>' +
           '<span class="hit-body">' +
-          snippet(e.b, terms[0]) +
+          snippet(e.b, longestFirst) +
           '</span>' +
           '</a>'
         )
