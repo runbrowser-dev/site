@@ -60,6 +60,7 @@ Open the run to see its message.
 |---|---|---|
 | `the server answered HTTP 404` | The page is an error page | Fix the page. If it is meant, say so in the task |
 | `a bot wall (…) blocked the check` | The site turned our browser away | [Let our address in](guide-checks.md#letting-our-browsers-in) |
+| `we could not run this check, because of a problem on our side` | Our fault. Nothing was found wrong with your site | Nothing. In a build, run it again |
 | `signed out: …` | The saved sign-in expired | Run the check that signs in, then resume this one if it paused |
 | `the site is not the way this check says it must be` | On the first run, the page did not match your task | Fix the site or the task |
 | `could not see everything this check is for` | An imported test case expects something no page shows | Write what the page shows, and import again |
