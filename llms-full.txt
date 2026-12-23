@@ -374,6 +374,7 @@ Open the run to see its message.
 |---|---|---|
 | `the server answered HTTP 404` | The page is an error page | Fix the page. If it is meant, say so in the task |
 | `a bot wall (…) blocked the check` | The site turned our browser away | [Let our address in](guide-checks.md#letting-our-browsers-in) |
+| `we could not run this check, because of a problem on our side` | Our fault. Nothing was found wrong with your site | Nothing. In a build, run it again |
 | `signed out: …` | The saved sign-in expired | Run the check that signs in, then resume this one if it paused |
 | `the site is not the way this check says it must be` | On the first run, the page did not match your task | Fix the site or the task |
 | `could not see everything this check is for` | An imported test case expects something no page shows | Write what the page shows, and import again |
@@ -779,6 +780,10 @@ or [with one call](api-reference.md#post-v1suitessuiteidrun).
 Under **Alerts**, add an email address, or a Slack or Teams webhook, and press
 **Send test**. You are told once when a check breaks, once when it works again,
 and once when a changed page needs your answer.
+
+**One bad moment is not an alert.** When a check fails, we wait 15 seconds and run it
+again. You only hear about it if it fails twice. If the trouble is ours, we try again
+every few minutes and tell you if it lasts longer than half an hour.
 
 ## What it can't do
 
@@ -1579,7 +1584,7 @@ This needs the [Starter plan](plans.md) or higher.
 ## Good to know
 
 - **Use a test account.** The password is part of the task, and AI reads it when
-  it works out the steps.
+  it works out the steps. We store it encrypted, and the saved sign-in too.
 - **Run it more often than the sign-in lasts.** Once a day is about 30 runs a
   month.
 - **A failed sign-in never replaces one that works.**

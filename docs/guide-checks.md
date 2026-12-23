@@ -114,6 +114,10 @@ Under **Alerts**, add an email address, or a Slack or Teams webhook, and press
 **Send test**. You are told once when a check breaks, once when it works again,
 and once when a changed page needs your answer.
 
+**One bad moment is not an alert.** When a check fails, we wait 15 seconds and run it
+again. You only hear about it if it fails twice. If the trouble is ours, we try again
+every few minutes and tell you if it lasts longer than half an hour.
+
 ## What it can't do
 
 - **Decide between two paths.** Make two checks.

@@ -20,7 +20,7 @@ This needs the [Starter plan](plans.md) or higher.
 ## Good to know
 
 - **Use a test account.** The password is part of the task, and AI reads it when
-  it works out the steps.
+  it works out the steps. We store it encrypted, and the saved sign-in too.
 - **Run it more often than the sign-in lasts.** Once a day is about 30 runs a
   month.
 - **A failed sign-in never replaces one that works.**

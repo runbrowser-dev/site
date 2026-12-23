@@ -207,6 +207,9 @@ or <a href="/docs/api-reference#post-v1suitessuiteidrun">with one call</a>.</p>
 <p>Under <strong>Alerts</strong>, add an email address, or a Slack or Teams webhook, and press
 <strong>Send test</strong>. You are told once when a check breaks, once when it works again,
 and once when a changed page needs your answer.</p>
+<p><strong>One bad moment is not an alert.</strong> When a check fails, we wait 15 seconds and run it
+again. You only hear about it if it fails twice. If the trouble is ours, we try again
+every few minutes and tell you if it lasts longer than half an hour.</p>
 <h2 id="what-it-cant-do">What it can&#39;t do<a class="anchor" href="#what-it-cant-do" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Decide between two paths.</strong> Make two checks.</li>
@@ -215,7 +218,7 @@ and once when a changed page needs your answer.</p>
 
     <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/concepts"><span>Previous</span>How it works</a><a class="next" href="/docs/guide-sign-in"><span>Next</span>Behind a login</a></nav>
     <hr>
-    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Checks">Tell us</a>. Updated 2026-12-22.</p>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Checks">Tell us</a>. Updated 2026-12-23.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
