@@ -58,8 +58,8 @@ a `selector` saves a lot of tokens.
 
 **Naming an element.** A reference from the snapshot (`e12`), a CSS selector, or
 `text=Save`. Add a place on it with `e12 @75%,50%`, reach into a frame with
-`iframe[title="Booking"] >>> #save`, and point at the last screenshot with
-`@412,300`.
+`iframe[title="Booking"] >>> #save`, into a web component with
+`my-login >> #save`, and point at the last screenshot with `@412,300`.
 
 ## What it tells the agent
 
