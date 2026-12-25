@@ -1,6 +1,6 @@
 # Quickstart
 
-Write one sentence, and a real browser keeps checking it.
+Write one sentence, and a real browser checks it before every release.
 
 ## 1. Create a check
 

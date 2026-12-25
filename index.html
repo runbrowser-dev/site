@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RunBrowser — the tests you never wrote, running every hour</title>
-<meta name="description" content="Write what your site should do in one sentence. A real browser checks it, on a schedule and after every deploy.">
-<meta property="og:title" content="RunBrowser — the tests you never wrote, running every hour">
-<meta property="og:description" content="Write what your site should do in one sentence. A real browser checks it, on a schedule and after every deploy.">
+<title>RunBrowser — regression tests in plain sentences, run before every release</title>
+<meta name="description" content="Write what your site should do in one sentence. A real browser checks it after each deploy to QA, on a pull request, or every night.">
+<meta property="og:title" content="RunBrowser — regression tests in plain sentences, run before every release">
+<meta property="og:description" content="Write what your site should do in one sentence. A real browser checks it after each deploy to QA, on a pull request, or every night.">
 <meta property="og:url" content="https://runbrowser.dev">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#08090b">
@@ -34,7 +34,7 @@
         <a class="nav-link" href="#pricing">Pricing</a>
         <a class="nav-link" href="/docs/">Docs</a>
       </span>
-      <a class="nav-cta" href="#start">Start checking &rarr;</a>
+      <a class="nav-cta" href="#start">Request early access &rarr;</a>
     </nav>
   </div>
 </header>
@@ -45,13 +45,13 @@
     <div class="wrap hero-grid">
       <div>
         <span class="eyebrow"><span class="tick">●</span> browser checks · self-healing · eu-hosted</span>
-        <h1>The tests you<br>never wrote,<br><span class="lit">running every hour.</span></h1>
+        <h1>Your regression tests, in plain sentences, <span class="lit">run before every release.</span></h1>
         <p class="lede">
           Write what your site should do, in one sentence. We work out how once,
-          then repeat it on real Chrome, every hour and after every deploy.
+          then repeat it on real Chrome before every release.
         </p>
         <div class="cta-row">
-          <a class="btn primary" href="#start">Start checking <span class="arr">&rarr;</span></a>
+          <a class="btn primary" href="#start">Request early access <span class="arr">&rarr;</span></a>
           <a class="btn" href="/docs/concepts">How it works <span class="arr">&rarr;</span></a>
         </div>
         <p class="hero-note">Free tier, no card. <b>No selectors to write</b>, no runners to host.</p>
@@ -62,7 +62,7 @@
         <div class="board-bar">
           <span>example.com</span>
           <span class="spacer"></span>
-          <span class="cadence">every 15 min</span>
+          <span class="cadence">after each deploy</span>
         </div>
 
         <div class="chk ok">
@@ -94,7 +94,7 @@
         </div>
 
         <div class="board-foot">
-          <span>96 runs today</span>
+          <span>12 runs today</span>
           <span class="spacer"></span>
           <span class="zero">&euro;0.00 in model spend</span>
         </div>
@@ -122,14 +122,14 @@
       <div class="codewrap">
         <div class="code-top"><span class="file">create-a-check</span><span class="ep">api.runbrowser.dev/v1/checks</span></div>
 <pre><span class="c">// No selectors. No runner. No CI minutes.</span>
-<span class="c">// Say what should be true, and how often to look.</span>
+<span class="c">// Say what should be true. It runs from your build, and every night.</span>
 
 {
   <span class="s">"name"</span>: <span class="s">"Checkout reaches the payment step"</span>,
   <span class="s">"task"</span>: <span class="swap">"Go to example.com, add the first product to the
            basket, open checkout, and confirm the page
            shows a total and a card payment option."</span>,
-  <span class="s">"intervalMinutes"</span>: <span class="k">15</span>
+  <span class="s">"intervalMinutes"</span>: <span class="k">1440</span>
 }</pre>
       </div>
       <p class="code-note">
@@ -215,7 +215,7 @@
 
         <div class="cell third">
           <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 9h18" stroke="currentColor" stroke-width="1.4"/><path d="M8 14h8M8 17h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
-          <h3>In every pull request</h3>
+          <h3>On a pull request</h3>
           <p>The build fails, with what broke and why.</p>
         </div>
 
@@ -238,7 +238,7 @@
   <!-- CI -->
   <section class="block" id="ci">
     <div class="wrap">
-      <div class="sec-head"><span class="idx">03</span><h2>after every deploy</h2></div>
+      <div class="sec-head"><span class="idx">03</span><h2>before every release</h2></div>
       <div class="ci-grid">
         <div class="codewrap">
           <div class="code-top"><span class="file">.github/workflows/deploy.yml</span><span class="ep">runbrowser-dev/run-checks</span></div>
@@ -253,7 +253,7 @@
           <ul class="ci-points">
             <li><b>One step.</b> The job waits for the checks, and fails with what broke and why.</li>
             <li><b>A changed page fails it too</b>, on Team and up. Answer the question and run it again.</li>
-            <li><b>Not deployed yet?</b> <code>start-tunnel: true</code> checks the app on <code>localhost</code>.</li>
+            <li><b>Not deployed yet?</b> <code>start-tunnel: true</code> checks the app on <code>localhost</code>, on Team and up.</li>
           </ul>
           <div class="ci-ann" aria-hidden="true">
             <div><span class="x">✗</span> Checkout reaches payment — step 3 (click #pay): the server answered HTTP 500</div>
@@ -279,7 +279,7 @@
             <tr><td class="q">To add one</td><td class="us"><span class="yes">A sentence</span></td><td class="them">An afternoon</td></tr>
             <tr><td class="q">When the UI changes</td><td class="us"><span class="yes">You are asked once</span></td><td class="them">Red until someone fixes it</td></tr>
             <tr><td class="q">When it really breaks</td><td class="us">What it expected, and what the page says</td><td class="them">A stack trace and a screenshot</td></tr>
-            <tr><td class="q">When it runs</td><td class="us">After every deploy, and on a schedule</td><td class="them">After every push</td></tr>
+            <tr><td class="q">When it runs</td><td class="us">After a deploy to QA, on a pull request, every night</td><td class="them">After every push</td></tr>
             <tr><td class="q">Infrastructure</td><td class="us">None, or one small program for private sites</td><td class="them">Runners, browsers, a queue</td></tr>
           </tbody>
         </table>
@@ -299,7 +299,7 @@
             <li><span class="d">›</span><span><b>25</b> checks</span></li>
             <li><span class="d">›</span><span><b>1,000</b> runs / mo</span></li>
             <li><span class="d">›</span><span><b>50</b> AI learnings / mo</span></li>
-            <li><span class="d">›</span><span><b>1</b> at once, <b>hourly</b></span></li>
+            <li><span class="d">›</span><span><b>1</b> at once</span></li>
             <li><span class="d">›</span><span><b>1</b> person</span></li>
           </ul>
         </div>
@@ -307,9 +307,9 @@
           <span class="pn">Starter</span><span class="pp">&euro;49 <small>/mo</small></span>
           <ul>
             <li><span class="d">›</span><span><b>250</b> checks</span></li>
-            <li><span class="d">›</span><span><b>15,000</b> runs / mo</span></li>
+            <li><span class="d">›</span><span><b>15,000</b> runs / mo<small>30 checks, 20× a day</small></span></li>
             <li><span class="d">›</span><span><b>500</b> AI learnings / mo</span></li>
-            <li><span class="d">›</span><span><b>3</b> at once, every <b>15&nbsp;min</b></span></li>
+            <li><span class="d">›</span><span><b>3</b> at once</span></li>
             <li><span class="d">›</span><span>runs from <b>CI</b></span></li>
             <li><span class="d">›</span><span>checks that start <b>signed in</b></span></li>
             <li><span class="d">›</span><span><b>3</b> people</span></li>
@@ -320,9 +320,10 @@
           <span class="pn">Team</span><span class="pp">&euro;249 <small>/mo</small></span>
           <ul>
             <li><span class="d">›</span><span><b>unlimited</b> checks</span></li>
-            <li><span class="d">›</span><span><b>100,000</b> runs / mo</span></li>
+            <li><span class="d">›</span><span><b>100,000</b> runs / mo<small>100 checks, 40× a day</small></span></li>
             <li><span class="d">›</span><span><b>2,500</b> AI learnings / mo</span></li>
-            <li><span class="d">›</span><span><b>10</b> at once, every <b>5&nbsp;min</b></span></li>
+            <li><span class="d">›</span><span><b>10</b> at once</span></li>
+            <li><span class="d">›</span><span><b>tunnel</b> to private sites</span></li>
             <li><span class="d">›</span><span>a changed page <b>fails the build</b></span></li>
             <li><span class="d">›</span><span>run <b>recordings</b></span></li>
             <li><span class="d">›</span><span><b>10</b> people</span></li>
@@ -332,9 +333,9 @@
           <span class="pn">Business</span><span class="pp">&euro;799 <small>/mo</small></span>
           <ul>
             <li><span class="d">›</span><span><b>unlimited</b> checks</span></li>
-            <li><span class="d">›</span><span><b>500,000</b> runs / mo</span></li>
+            <li><span class="d">›</span><span><b>500,000</b> runs / mo<small>300 checks, 70× a day</small></span></li>
             <li><span class="d">›</span><span><b>8,000</b> AI learnings / mo</span></li>
-            <li><span class="d">›</span><span><b>30</b> at once, every <b>5&nbsp;min</b></span></li>
+            <li><span class="d">›</span><span><b>30</b> at once</span></li>
             <li><span class="d">›</span><span><b>tunnel</b> to private sites</span></li>
             <li><span class="d">›</span><span>run <b>recordings</b></span></li>
             <li><span class="d">›</span><span><b>unlimited</b> people</span></li>
@@ -352,7 +353,8 @@
         </div>
       </div>
       <p class="price-note">
-        A <b>run</b> is one check opening its pages once. An <b>AI learning</b> is working one out.
+        A <b>run</b> is one check opening its pages once. The examples count 22 working days a month.
+        An <b>AI learning</b> is working one out.
         On paid plans, <b>going over does not stop your checks</b>, and it can never cost more than
         your plan's price again unless you raise the limit. <a href="/docs/plans">All limits &rarr;</a>
       </p>
@@ -392,10 +394,10 @@
   <section class="block" id="start">
     <div class="wrap">
       <div class="final">
-        <h2>start checking</h2>
+        <h2>request early access</h2>
         <p>Free tier at launch, no card. Write one sentence, and watch a real browser prove it.</p>
         <div class="cta-row" style="justify-content:center">
-          <a class="btn primary" href="mailto:hi@runbrowser.dev?subject=Early%20access%20-%20runbrowser">Email us <span class="arr">&rarr;</span></a>
+          <a class="btn primary" href="mailto:hi@runbrowser.dev?subject=Early%20access%20-%20runbrowser">Request early access <span class="arr">&rarr;</span></a>
           <a class="btn" href="/docs/">Read the docs <span class="arr">&rarr;</span></a>
           
         </div>

@@ -14,7 +14,7 @@ You pay for runs. AI is only used to work a check out, and has its own allowance
 | Checks that start signed in | — | ✓ | ✓ | ✓ |
 | Approve-the-fix holds a pull request | — | — | ✓ | ✓ |
 | Run recordings | — | — | ✓ | ✓ |
-| Tunnel to private sites | — | — | — | ✓ |
+| Tunnel to private sites | — | — | ✓ | ✓ |
 | People | 1 | 3 | 10 | unlimited |
 
 **Enterprise** starts at €2,000 a month, with an SLA and a DPA. Write to

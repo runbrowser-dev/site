@@ -434,9 +434,9 @@ writeFileSync(
     title: 'Docs',
     slug: '',
     toc: [],
-    description: 'Say in one sentence what your site should do, and a real browser checks it. Quickstart, guides and API.',
+    description: 'Say in one sentence what your site should do, and a real browser checks it before every release. Quickstart, guides and API.',
     body: `    <h1>Docs</h1>
-    <p>Say in one sentence what your site should do. A real browser checks it.</p>
+    <p>Say in one sentence what your site should do. A real browser checks it before every release.</p>
     <div class="cards">
 ${pagesOf(MENU).map(([s, t, blurb]) => `      <a class="card" href="/docs/${s}"><span class="card-title">${escapeHtml(t)}</span><span class="card-blurb">${escapeHtml(blurb)}</span></a>`).join('\n')}
     </div>`,
@@ -457,12 +457,13 @@ const full = []
 const llms = [
   '# runbrowser',
   '',
-  '> Self-healing browser checks: describe in one sentence what your site should do, and a real',
-  '> Chrome proves it on a schedule and after every deploy (GitHub Action, Azure DevOps task or one',
-  '> API call). The journey is worked out once by a language model and replayed without one, so',
-  '> runs are deterministic and cheap. When the markup moves, a check finds a new way through and',
-  '> asks a person "real bug, or fine?" before trusting it; when the page says something else, it',
-  '> fails. Private QA environments are reached through a small tunnel agent. Hosted in the EU.',
+  '> Regression tests in plain sentences: describe in one sentence what your site should do, and a',
+  '> real Chrome checks it before every release: after a deploy to QA, on a pull request (GitHub',
+  '> Action, Azure DevOps task or one API call) or every night. The journey is worked out once by a',
+  '> language model and replayed without one, so runs are deterministic and cheap. When the markup',
+  '> moves, a check finds a new way through and asks a person "real bug, or fine?" before trusting',
+  '> it; when the page says something else, it fails. Private QA environments are reached through a',
+  '> small tunnel agent. Hosted in the EU.',
   '',
 ]
 for (const [title, pages] of [...MENU, ...SELF_HOSTED]) {

@@ -78,7 +78,7 @@ Plain-text bodies.
 | 404 | `session not found` | Already gone |
 | 403 | `session belongs to a different org` | Wrong key |
 | 403 | `session recording is a paid feature; upgrade to Team or contact sales` | `record: true` on a Free or Starter key. Refused at create rather than silently not recording |
-| 403 | `opening a site through a tunnel is on the Business plan` | `tunnel` on a session below Business |
+| 403 | `opening a site through a tunnel is on the Team plan and up` | `tunnel` on a session below Team |
 | 400 | `invalid contextId` | Not a context id. It goes into a URL, so we check its shape rather than passing it on |
 | 400 | `persistContext requires contextId` | Nothing to save it into |
 | 502 | `could not create session: …` | We failed to record it. Retry |

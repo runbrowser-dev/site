@@ -31,7 +31,7 @@ Makes a check. Only `name` and `task` are required.
 | `intervalMinutes` | How often it runs. Default 60. The fastest depends on [your plan](plans.md) |
 | `contextId` | Start signed in from this [browser context](#browser-contexts). Starter and up |
 | `savesContext` | `true` makes this the check that signs in and saves to `contextId` |
-| `tunnel` | Open the site through this [tunnel](guide-tunnel.md). Business |
+| `tunnel` | Open the site through this [tunnel](guide-tunnel.md). Team and up |
 
 It answers with the check:
 

@@ -29,7 +29,7 @@ and up the job fails: answer, then run it again. On Starter it is only a warning
 ## Test the app before it is deployed
 
 The app your job just started is on `localhost`, where our browsers can't reach
-it. Two more lines open it to them, and to nobody else (Business plan):
+it. Two more lines open it to them, and to nobody else (Team and up):
 
 ```yaml
 - run: npm start &

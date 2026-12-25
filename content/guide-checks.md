@@ -1,6 +1,7 @@
 # Checks
 
-One sentence and a schedule. You hear from it when something breaks.
+One sentence. It runs from your build or on a schedule, and you hear from it when
+something breaks.
 
 ## Writing a good task
 

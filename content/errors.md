@@ -83,7 +83,7 @@ Open the run to see its message.
 | `no such host from where the agent runs` | Run it where that name works |
 | `connection refused` | Start the site, or check the port |
 | `it opened the site through tunnel "…"` | A bot wall saw your machine. Let that machine in |
-| `opening a site through a tunnel is on the Business plan` | Move up to Business |
+| `opening a site through a tunnel is on the Team plan and up` | Move up to Team |
 | `the gateway did not accept the API key` | Use a working key |
 | `this account already has 50 tunnel agents connected` | Stop some |
 

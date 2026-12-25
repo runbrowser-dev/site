@@ -238,6 +238,7 @@ pre .swap { background: var(--live-soft); border-radius: 4px; padding: 1px 4px; 
 .plan li { font-size: 13.5px; color: var(--muted); display: flex; gap: 9px; align-items: baseline; font-variant-numeric: tabular-nums; }
 .plan li b { color: var(--text); font-weight: 600; font-family: var(--mono); }
 .plan li .d { color: var(--live); flex: none; }
+.plan li small { display: block; font-size: 12.5px; }
 /* Enterprise is quoted, so its card ends on a mail link rather than a
    button — pushed to the bottom so the cards line up along their last row. */
 .plan .plan-cta { margin-top: auto; padding-top: 18px; font-family: var(--mono); font-size: 12.5px; color: var(--live); text-decoration: none; border-bottom: none; }
@@ -355,4 +356,5 @@ footer { border-top: 1px solid var(--border); margin-top: 20px; }
 
 @media (max-width: 380px) {
   .hero h1 { font-size: 30px; }
+  .nav-cta { font-size: 11.5px; padding: 7px 9px; white-space: nowrap; }
 }

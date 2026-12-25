@@ -23,10 +23,10 @@ one. More in [real bug, or fine?](guide-checks.md#real-bug-or-fine)
 
 | | |
 |---|---|
-| **Check** | A task and a schedule |
+| **Check** | A task, run from a build or on a schedule |
 | **Run** | One check opening its pages once |
 | **AI learning** | AI working out a check's steps: the first time, or after a page changed |
-| **Suite** | Checks that run together, on a schedule or from a build |
+| **Suite** | Checks that run together, from a build or on a schedule |
 | **Saved sign-in** | One check logs in, so [the others start logged in](guide-sign-in.md) |
 | **Tunnel** | A small program that lets us open [sites only your network reaches](guide-tunnel.md) |
 

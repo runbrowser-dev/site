@@ -1,11 +1,12 @@
 # runbrowser
 
-> Self-healing browser checks: describe in one sentence what your site should do, and a real
-> Chrome proves it on a schedule and after every deploy (GitHub Action, Azure DevOps task or one
-> API call). The journey is worked out once by a language model and replayed without one, so
-> runs are deterministic and cheap. When the markup moves, a check finds a new way through and
-> asks a person "real bug, or fine?" before trusting it; when the page says something else, it
-> fails. Private QA environments are reached through a small tunnel agent. Hosted in the EU.
+> Regression tests in plain sentences: describe in one sentence what your site should do, and a
+> real Chrome checks it before every release: after a deploy to QA, on a pull request (GitHub
+> Action, Azure DevOps task or one API call) or every night. The journey is worked out once by a
+> language model and replayed without one, so runs are deterministic and cheap. When the markup
+> moves, a check finds a new way through and asks a person "real bug, or fine?" before trusting
+> it; when the page says something else, it fails. Private QA environments are reached through a
+> small tunnel agent. Hosted in the EU.
 
 ## Start
 

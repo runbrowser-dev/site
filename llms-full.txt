@@ -31,7 +31,7 @@ Makes a check. Only `name` and `task` are required.
 | `intervalMinutes` | How often it runs. Default 60. The fastest depends on [your plan](plans.md) |
 | `contextId` | Start signed in from this [browser context](#browser-contexts). Starter and up |
 | `savesContext` | `true` makes this the check that signs in and saves to `contextId` |
-| `tunnel` | Open the site through this [tunnel](guide-tunnel.md). Business |
+| `tunnel` | Open the site through this [tunnel](guide-tunnel.md). Team and up |
 
 It answers with the check:
 
@@ -293,10 +293,10 @@ one. More in [real bug, or fine?](guide-checks.md#real-bug-or-fine)
 
 | | |
 |---|---|
-| **Check** | A task and a schedule |
+| **Check** | A task, run from a build or on a schedule |
 | **Run** | One check opening its pages once |
 | **AI learning** | AI working out a check's steps: the first time, or after a page changed |
-| **Suite** | Checks that run together, on a schedule or from a build |
+| **Suite** | Checks that run together, from a build or on a schedule |
 | **Saved sign-in** | One check logs in, so [the others start logged in](guide-sign-in.md) |
 | **Tunnel** | A small program that lets us open [sites only your network reaches](guide-tunnel.md) |
 
@@ -397,7 +397,7 @@ Open the run to see its message.
 | `no such host from where the agent runs` | Run it where that name works |
 | `connection refused` | Start the site, or check the port |
 | `it opened the site through tunnel "…"` | A bot wall saw your machine. Let that machine in |
-| `opening a site through a tunnel is on the Business plan` | Move up to Business |
+| `opening a site through a tunnel is on the Team plan and up` | Move up to Team |
 | `the gateway did not accept the API key` | Use a working key |
 | `this account already has 50 tunnel agents connected` | Stop some |
 
@@ -668,7 +668,8 @@ and failures in [errors](errors.md#screenshots).
 
 # Checks
 
-One sentence and a schedule. You hear from it when something breaks.
+One sentence. It runs from your build or on a schedule, and you hear from it when
+something breaks.
 
 ## Writing a good task
 
@@ -1053,7 +1054,7 @@ and up the job fails: answer, then run it again. On Starter it is only a warning
 ## Test the app before it is deployed
 
 The app your job just started is on `localhost`, where our browsers can't reach
-it. Two more lines open it to them, and to nobody else (Business plan):
+it. Two more lines open it to them, and to nobody else (Team and up):
 
 ```yaml
 - run: npm start &
@@ -1632,7 +1633,7 @@ Check a site that only opens inside your network, or on `localhost`.
 
 You run a small program, `runbrowser-tunnel`, on a machine that can open the
 site. It calls out to us, so you open no port and change no firewall rule. This
-needs the [Business plan](plans.md).
+needs [Team or Business](plans.md).
 
 ## Set it up
 
@@ -1918,7 +1919,7 @@ You pay for runs. AI is only used to work a check out, and has its own allowance
 | Checks that start signed in | — | ✓ | ✓ | ✓ |
 | Approve-the-fix holds a pull request | — | — | ✓ | ✓ |
 | Run recordings | — | — | ✓ | ✓ |
-| Tunnel to private sites | — | — | — | ✓ |
+| Tunnel to private sites | — | — | ✓ | ✓ |
 | People | 1 | 3 | 10 | unlimited |
 
 **Enterprise** starts at €2,000 a month, with an SLA and a DPA. Write to
@@ -2231,7 +2232,7 @@ Where browsers run is in [Concepts](concepts.md#where-it-runs).
 
 # Quickstart
 
-Write one sentence, and a real browser keeps checking it.
+Write one sentence, and a real browser checks it before every release.
 
 ## 1. Create a check
 
@@ -3240,7 +3241,7 @@ Plain-text bodies.
 | 404 | `session not found` | Already gone |
 | 403 | `session belongs to a different org` | Wrong key |
 | 403 | `session recording is a paid feature; upgrade to Team or contact sales` | `record: true` on a Free or Starter key. Refused at create rather than silently not recording |
-| 403 | `opening a site through a tunnel is on the Business plan` | `tunnel` on a session below Business |
+| 403 | `opening a site through a tunnel is on the Team plan and up` | `tunnel` on a session below Team |
 | 400 | `invalid contextId` | Not a context id. It goes into a URL, so we check its shape rather than passing it on |
 | 400 | `persistContext requires contextId` | Nothing to save it into |
 | 502 | `could not create session: …` | We failed to record it. Retry |

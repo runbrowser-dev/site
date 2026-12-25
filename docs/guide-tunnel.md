@@ -4,7 +4,7 @@ Check a site that only opens inside your network, or on `localhost`.
 
 You run a small program, `runbrowser-tunnel`, on a machine that can open the
 site. It calls out to us, so you open no port and change no firewall rule. This
-needs the [Business plan](plans.md).
+needs [Team or Business](plans.md).
 
 ## Set it up
 
