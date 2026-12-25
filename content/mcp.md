@@ -36,10 +36,15 @@ run [the tunnel](guide-tunnel.md).
 |---|---|
 | `browser_navigate` | Opens a page |
 | `browser_snapshot` | Lists what can be clicked or filled in, with a selector for each |
-| `browser_click` | Clicks |
-| `browser_type` | Types, and can press Enter |
-| `browser_press_key` | Presses one key |
+| `browser_click` | Clicks, double-clicks or right-clicks |
+| `browser_type` | Types, and can press Enter. Dates are written `2027-03-09` |
+| `browser_press_key` | Presses a key, or several: `Control+K` |
 | `browser_select_option` | Chooses from a dropdown |
+| `browser_hover` | Points at something, for menus that open that way |
+| `browser_drag` | Drags one thing to another, or a slider along its track |
+| `browser_scroll` | Scrolls the page, or a box in it |
+| `browser_upload` | Uploads a test file: `cv.pdf`, `photo.png` |
+| `browser_tabs` | Lists the open tabs, goes to one, closes one |
 | `browser_wait_for` | Waits for an element, or for the page to settle |
 | `browser_get_content` | Reads the page, or one part of it |
 | `browser_evaluate` | Runs your JavaScript and returns the result |
@@ -50,6 +55,11 @@ run [the tunnel](guide-tunnel.md).
 **On a page it has never seen,** an agent does best with `browser_wait_for`, then
 `browser_snapshot`, then a click. Reading one part with `browser_get_content` and
 a `selector` saves a lot of tokens.
+
+**Naming an element.** A reference from the snapshot (`e12`), a CSS selector, or
+`text=Save`. Add a place on it with `e12 @75%,50%`, reach into a frame with
+`iframe[title="Booking"] >>> #save`, and point at the last screenshot with
+`@412,300`.
 
 ## What it tells the agent
 
@@ -66,7 +76,7 @@ Your code can read the same from `_meta`: `page.httpStatus`, `page.failed`,
 
 ## Waiting
 
-Pass `timeoutMs` to click, type, press or select. It waits for the element, acts,
+Pass `timeoutMs` to anything that acts on an element. It waits for the element, acts,
 then waits for what the action loads:
 
 ```json

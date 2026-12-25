@@ -377,7 +377,8 @@ Open the run to see its message.
 | `we could not run this check, because of a problem on our side` | Our fault. Nothing was found wrong with your site | Nothing. In a build, run it again |
 | `signed out: …` | The saved sign-in expired | Run the check that signs in, then resume this one if it paused |
 | `the site is not the way this check says it must be` | On the first run, the page did not match your task | Fix the site or the task |
-| `could not see everything this check is for` | An imported test case expects something no page shows | Write what the page shows, and import again |
+| `could not see everything this check is for` | On the first run, the site did not show what the task asks for. The message says what was missing | Fix the site, or reword the task. For an imported test case, write what the page shows and import again |
+| `repeating them straight away did not come to the same` | The page said something else the second time | Name something that stays the same, like a price or a status |
 | `this month's allowance of … runs is used up` | Free has no extra runs | Move up, or wait for the 1st. The check starts again by itself |
 | `this month's overage ceiling of … is reached` | Your spending limit | Raise it, or move up. The check starts again by itself |
 | `overage is switched off for this org` | Your spending limit is zero | The same |
@@ -1840,10 +1841,15 @@ run [the tunnel](guide-tunnel.md).
 |---|---|
 | `browser_navigate` | Opens a page |
 | `browser_snapshot` | Lists what can be clicked or filled in, with a selector for each |
-| `browser_click` | Clicks |
-| `browser_type` | Types, and can press Enter |
-| `browser_press_key` | Presses one key |
+| `browser_click` | Clicks, double-clicks or right-clicks |
+| `browser_type` | Types, and can press Enter. Dates are written `2027-03-09` |
+| `browser_press_key` | Presses a key, or several: `Control+K` |
 | `browser_select_option` | Chooses from a dropdown |
+| `browser_hover` | Points at something, for menus that open that way |
+| `browser_drag` | Drags one thing to another, or a slider along its track |
+| `browser_scroll` | Scrolls the page, or a box in it |
+| `browser_upload` | Uploads a test file: `cv.pdf`, `photo.png` |
+| `browser_tabs` | Lists the open tabs, goes to one, closes one |
 | `browser_wait_for` | Waits for an element, or for the page to settle |
 | `browser_get_content` | Reads the page, or one part of it |
 | `browser_evaluate` | Runs your JavaScript and returns the result |
@@ -1854,6 +1860,11 @@ run [the tunnel](guide-tunnel.md).
 **On a page it has never seen,** an agent does best with `browser_wait_for`, then
 `browser_snapshot`, then a click. Reading one part with `browser_get_content` and
 a `selector` saves a lot of tokens.
+
+**Naming an element.** A reference from the snapshot (`e12`), a CSS selector, or
+`text=Save`. Add a place on it with `e12 @75%,50%`, reach into a frame with
+`iframe[title="Booking"] >>> #save`, and point at the last screenshot with
+`@412,300`.
 
 ## What it tells the agent
 
@@ -1870,7 +1881,7 @@ Your code can read the same from `_meta`: `page.httpStatus`, `page.failed`,
 
 ## Waiting
 
-Pass `timeoutMs` to click, type, press or select. It waits for the element, acts,
+Pass `timeoutMs` to anything that acts on an element. It waits for the element, acts,
 then waits for what the action loads:
 
 ```json

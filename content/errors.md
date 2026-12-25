@@ -63,7 +63,8 @@ Open the run to see its message.
 | `we could not run this check, because of a problem on our side` | Our fault. Nothing was found wrong with your site | Nothing. In a build, run it again |
 | `signed out: …` | The saved sign-in expired | Run the check that signs in, then resume this one if it paused |
 | `the site is not the way this check says it must be` | On the first run, the page did not match your task | Fix the site or the task |
-| `could not see everything this check is for` | An imported test case expects something no page shows | Write what the page shows, and import again |
+| `could not see everything this check is for` | On the first run, the site did not show what the task asks for. The message says what was missing | Fix the site, or reword the task. For an imported test case, write what the page shows and import again |
+| `repeating them straight away did not come to the same` | The page said something else the second time | Name something that stays the same, like a price or a status |
 | `this month's allowance of … runs is used up` | Free has no extra runs | Move up, or wait for the 1st. The check starts again by itself |
 | `this month's overage ceiling of … is reached` | Your spending limit | Raise it, or move up. The check starts again by itself |
 | `overage is switched off for this org` | Your spending limit is zero | The same |

@@ -112,19 +112,39 @@ run <a href="/docs/guide-tunnel">the tunnel</a>.</p>
 </tr>
 <tr>
 <td><code class="name">browser_click</code></td>
-<td>Clicks</td>
+<td>Clicks, double-clicks or right-clicks</td>
 </tr>
 <tr>
 <td><code class="name">browser_type</code></td>
-<td>Types, and can press Enter</td>
+<td>Types, and can press Enter. Dates are written <code>2027-03-09</code></td>
 </tr>
 <tr>
 <td><code class="name">browser_press_key</code></td>
-<td>Presses one key</td>
+<td>Presses a key, or several: <code>Control+K</code></td>
 </tr>
 <tr>
 <td><code class="name">browser_select_option</code></td>
 <td>Chooses from a dropdown</td>
+</tr>
+<tr>
+<td><code class="name">browser_hover</code></td>
+<td>Points at something, for menus that open that way</td>
+</tr>
+<tr>
+<td><code class="name">browser_drag</code></td>
+<td>Drags one thing to another, or a slider along its track</td>
+</tr>
+<tr>
+<td><code class="name">browser_scroll</code></td>
+<td>Scrolls the page, or a box in it</td>
+</tr>
+<tr>
+<td><code class="name">browser_upload</code></td>
+<td>Uploads a test file: <code>cv.pdf</code>, <code>photo.png</code></td>
+</tr>
+<tr>
+<td><code class="name">browser_tabs</code></td>
+<td>Lists the open tabs, goes to one, closes one</td>
 </tr>
 <tr>
 <td><code class="name">browser_wait_for</code></td>
@@ -154,6 +174,10 @@ run <a href="/docs/guide-tunnel">the tunnel</a>.</p>
 </div><p><strong>On a page it has never seen,</strong> an agent does best with <code>browser_wait_for</code>, then
 <code>browser_snapshot</code>, then a click. Reading one part with <code>browser_get_content</code> and
 a <code>selector</code> saves a lot of tokens.</p>
+<p><strong>Naming an element.</strong> A reference from the snapshot (<code>e12</code>), a CSS selector, or
+<code>text=Save</code>. Add a place on it with <code>e12 @75%,50%</code>, reach into a frame with
+<code>iframe[title=&quot;Booking&quot;] &gt;&gt;&gt; #save</code>, and point at the last screenshot with
+<code>@412,300</code>.</p>
 <h2 id="what-it-tells-the-agent">What it tells the agent<a class="anchor" href="#what-it-tells-the-agent" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Error pages.</strong> The answer says <code>[HTTP 404 — the server says this is an error page]</code>,
@@ -167,7 +191,7 @@ decline is left alone and mentioned.</li>
 <p>Your code can read the same from <code>_meta</code>: <code>page.httpStatus</code>, <code>page.failed</code>,
 <code>page.wall</code> and <code>dialogs</code>.</p>
 <h2 id="waiting">Waiting<a class="anchor" href="#waiting" aria-label="Link to this section">#</a></h2>
-<p>Pass <code>timeoutMs</code> to click, type, press or select. It waits for the element, acts,
+<p>Pass <code>timeoutMs</code> to anything that acts on an element. It waits for the element, acts,
 then waits for what the action loads:</p>
 <div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="{ &quot;name&quot;: &quot;browser_click&quot;, &quot;arguments&quot;: { &quot;selector&quot;: &quot;#next&quot;, &quot;timeoutMs&quot;: 10000 } }">Copy</button></div><pre class="language-json wrap"><code><span class="token punctuation">{</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"browser_click"</span><span class="token punctuation">,</span> <span class="token property">"arguments"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"selector"</span><span class="token operator">:</span> <span class="token string">"#next"</span><span class="token punctuation">,</span> <span class="token property">"timeoutMs"</span><span class="token operator">:</span> <span class="token number">10000</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span></code></pre></div><h2 id="the-browser">The browser<a class="anchor" href="#the-browser" aria-label="Link to this section">#</a></h2>
 <p>It starts with the first <code>browser_*</code> call, and keeps its page and sign-in between
@@ -180,7 +204,7 @@ Clients connect again by themselves. See <a href="/docs/errors#mcp-server">error
 
     <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/guide-capture"><span>Previous</span>Screenshots</a><a class="next" href="/docs/plans"><span>Next</span>Plans and limits</a></nav>
     <hr>
-    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20MCP%20server">Tell us</a>. Updated 2026-12-22.</p>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20MCP%20server">Tell us</a>. Updated 2026-12-25.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
