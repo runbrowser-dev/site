@@ -82,6 +82,7 @@ Plain-text bodies.
 | 400 | `invalid contextId` | Not a context id. It goes into a URL, so we check its shape rather than passing it on |
 | 400 | `persistContext requires contextId` | Nothing to save it into |
 | 502 | `could not create session: …` | We failed to record it. Retry |
+| 502 | `could not provision browser: …` | The browser failed to start. Retry with backoff |
 
 ## Other REST shortcuts
 
