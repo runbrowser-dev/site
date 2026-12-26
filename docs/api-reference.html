@@ -147,8 +147,12 @@ work out its steps again.</p>
 <h3 id="delete-v1checkscheckid"><code>DELETE /v1/checks/{checkId}</code><a class="anchor" href="#delete-v1checkscheckid" aria-label="Link to this section">#</a></h3>
 <p>Removes it.</p>
 <h3 id="post-v1checkscheckidrun"><code>POST /v1/checks/{checkId}/run</code><a class="anchor" href="#post-v1checkscheckidrun" aria-label="Link to this section">#</a></h3>
-<p>Runs it now and waits for the result. Starter and up. Add <code>?tunnel=name</code> to use
-that tunnel for this run only.</p>
+<p>Runs it now and waits for the result. Starter and up. For this run only:</p>
+<ul>
+<li><code>?tunnel=name</code> goes through that tunnel.</li>
+<li><code>?baseUrl=https://pr-123.example.com</code> does the steps there, for
+<a href="/docs/guide-github-actions#test-a-pull-requests-preview">a pull request&#39;s preview</a>.</li>
+</ul>
 <h3 id="get-v1checkscheckidruns"><code>GET /v1/checks/{checkId}/runs</code><a class="anchor" href="#get-v1checkscheckidruns" aria-label="Link to this section">#</a></h3>
 <p>The latest 50 runs, newest first.</p>
 <div class="code-block"><div class="code-bar"><span class="code-lang">json</span><button class="copy" type="button" data-code="[
@@ -243,7 +247,7 @@ failed until a person approves it. Below that it counts as passed.</p>
 <h3 id="post-v1suitesrun"><code>POST /v1/suites/run</code><a class="anchor" href="#post-v1suitesrun" aria-label="Link to this section">#</a></h3>
 <p>The same, by name: <code>?name=Checkout</code>. Upper and lower case don&#39;t matter. If two
 suites share the name, it answers <code>409</code> and runs neither.</p>
-<p>Both calls take <code>?tunnel=name</code>, for this run only.</p>
+<p>Both calls take <code>?tunnel=</code> and <code>?baseUrl=</code>, as one check does.</p>
 <h2 id="browser-contexts">Browser contexts<a class="anchor" href="#browser-contexts" aria-label="Link to this section">#</a></h2>
 <p>A saved sign-in, for <a href="/docs/guide-sign-in">checks behind a login</a>. It keeps cookies
 only, and never gives them back.</p>
@@ -377,7 +381,7 @@ with <code>equals</code> gets a verdict, one without gets a value.</p>
 
     <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/plans"><span>Previous</span>Plans and limits</a><a class="next" href="/docs/errors"><span>Next</span>Errors</a></nav>
     <hr>
-    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20API%20reference">Tell us</a>. Updated 2026-12-25.</p>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20API%20reference">Tell us</a>. Updated 2026-12-26.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

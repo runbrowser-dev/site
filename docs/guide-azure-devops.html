@@ -97,6 +97,10 @@ it and run the step again. On Starter the build goes on.</p>
 <td>Your key, from a secret variable</td>
 </tr>
 <tr>
+<td><code class="name">baseUrl</code></td>
+<td>Where the site is this time, such as <a href="/docs/guide-github-actions#test-a-pull-requests-preview">a pull request&#39;s preview</a></td>
+</tr>
+<tr>
 <td><code class="name">failOnCheckFailure</code></td>
 <td><code class="name">false</code> only reports. Default <code>true</code></td>
 </tr>
@@ -111,7 +115,7 @@ token, and where your app runs. We store the token encrypted.</li>
 </ol>
 <p>Each test case becomes a check. Its steps are the task, and its expected results
 are what must be true. When you or a build run the whole suite, the results go back to your
-test plan. Runs on a schedule don&#39;t.</p>
+test plan. Runs on a schedule don&#39;t, and neither do runs with a <code>baseUrl</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -153,7 +157,7 @@ Your checks stay.</li>
 
     <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/guide-github-actions"><span>Previous</span>GitHub Actions</a><a class="next" href="/docs/guide-tunnel"><span>Next</span>Private sites</a></nav>
     <hr>
-    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Azure%20DevOps">Tell us</a>. Updated 2026-12-22.</p>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Azure%20DevOps">Tell us</a>. Updated 2026-12-26.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

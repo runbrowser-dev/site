@@ -25,6 +25,7 @@ it and run the step again. On Starter the build goes on.
 |---|---|
 | `suite` | The suite, by name or id |
 | `apiKey` | Your key, from a secret variable |
+| `baseUrl` | Where the site is this time, such as [a pull request's preview](guide-github-actions.md#test-a-pull-requests-preview) |
 | `failOnCheckFailure` | `false` only reports. Default `true` |
 
 ## Import your test plans
@@ -37,7 +38,7 @@ it and run the step again. On Starter the build goes on.
 
 Each test case becomes a check. Its steps are the task, and its expected results
 are what must be true. When you or a build run the whole suite, the results go back to your
-test plan. Runs on a schedule don't.
+test plan. Runs on a schedule don't, and neither do runs with a `baseUrl`.
 
 | In Azure DevOps | Means |
 |---|---|

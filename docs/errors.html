@@ -156,6 +156,11 @@ browser time is used up:</p>
 <td>Use the id from <code>POST /v1/contexts</code></td>
 </tr>
 <tr>
+<td><code>400 invalid_base_url</code></td>
+<td><code class="name">baseUrl</code> is not just a site</td>
+<td>Send <code>https://pr-123.example.com</code>, without a page</td>
+</tr>
+<tr>
 <td><code>400 invalid_tunnel</code></td>
 <td>Not a possible tunnel name</td>
 <td>Use letters, digits, <code>.</code>, <code>-</code> and <code>_</code>, up to 64</td>
@@ -560,7 +565,7 @@ lines. We can suspend the account behind it.</p>
 
     <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/api-reference"><span>Previous</span>API</a><a class="next" href="/docs/guide-device-profile"><span>Next</span>Our browsers</a></nav>
     <hr>
-    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Errors">Tell us</a>. Updated 2026-12-25.</p>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20Errors">Tell us</a>. Updated 2026-12-26.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>

@@ -100,10 +100,31 @@ it. Two more lines open it to them, and to nobody else (Team and up):</p>
     <span class="token key atrule">api-key</span><span class="token punctuation">:</span> $<span class="token punctuation">{</span><span class="token punctuation">{</span> secrets.RUNBROWSER_API_KEY <span class="token punctuation">}</span><span class="token punctuation">}</span>
     <span class="token key atrule">start-tunnel</span><span class="token punctuation">:</span> <span class="token boolean important">true</span>
     <span class="token key atrule">tunnel-allow</span><span class="token punctuation">:</span> localhost<span class="token punctuation">:</span><span class="token number">3000</span></code></pre></div><p>Write those checks for <code>http://localhost:3000</code>.</p>
+<h2 id="test-a-pull-requests-preview">Test a pull request&#39;s preview<a class="anchor" href="#test-a-pull-requests-preview" aria-label="Link to this section">#</a></h2>
+<p>Does each pull request get an address of its own? Say which:</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">yaml</span><button class="copy" type="button" data-code="- uses: runbrowser-dev/run-checks@v0
+  with:
+    suite-id: 00000000-0000-0000-0000-000000000000
+    api-key: ${{ secrets.RUNBROWSER_API_KEY }}
+    base-url: https://pr-${{ github.event.number }}.example.com">Copy</button></div><pre class="language-yaml"><code><span class="token punctuation">-</span> <span class="token key atrule">uses</span><span class="token punctuation">:</span> runbrowser<span class="token punctuation">-</span>dev/run<span class="token punctuation">-</span>checks@v0
+  <span class="token key atrule">with</span><span class="token punctuation">:</span>
+    <span class="token key atrule">suite-id</span><span class="token punctuation">:</span> 00000000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span>0000<span class="token punctuation">-</span><span class="token number">000000000000</span>
+    <span class="token key atrule">api-key</span><span class="token punctuation">:</span> $<span class="token punctuation">{</span><span class="token punctuation">{</span> secrets.RUNBROWSER_API_KEY <span class="token punctuation">}</span><span class="token punctuation">}</span>
+    <span class="token key atrule">base-url</span><span class="token punctuation">:</span> https<span class="token punctuation">:</span>//pr<span class="token punctuation">-</span>$<span class="token punctuation">{</span><span class="token punctuation">{</span> github.event.number <span class="token punctuation">}</span><span class="token punctuation">}</span>.example.com</code></pre></div><p>The checks do the same steps there. Such a run only answers for the preview: it
+changes nothing about your checks and alerts nobody.</p>
+<ul>
+<li><strong>Run each check once on its own address first.</strong> That is where its steps are
+worked out.</li>
+<li><strong>A changed page fails the job.</strong> Nobody is asked about it: that comes when the
+change reaches the check&#39;s own address.</li>
+<li><strong>Checks that <a href="/docs/guide-sign-in">start signed in</a> don&#39;t work here.</strong> Leave
+them out of this suite, or let one check sign in and do the rest itself.</li>
+<li><strong>Links must stay on the preview.</strong> One that leads to the check&#39;s own address
+fails the job, so you never test the wrong site.</li>
+</ul>
 <h2 id="good-to-know">Good to know<a class="anchor" href="#good-to-know" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>A check opens the address in its task.</strong> Preview deploys with a new address
-each time don&#39;t work yet.</li>
+<li><strong>A check opens the address in its task</strong>, unless you give a <code>base-url</code>.</li>
 <li><strong>A suite with nothing to check fails</strong>, so an empty one can&#39;t look green.</li>
 </ul>
 <h2 id="all-settings">All settings<a class="anchor" href="#all-settings" aria-label="Link to this section">#</a></h2>
@@ -125,6 +146,10 @@ each time don&#39;t work yet.</li>
 <tr>
 <td><code class="name">fail-on-check-failure</code></td>
 <td><code class="name">false</code> only warns. Default <code>true</code></td>
+</tr>
+<tr>
+<td><code class="name">base-url</code></td>
+<td>Where the site is this time, such as a preview</td>
 </tr>
 <tr>
 <td><code class="name">start-tunnel</code></td>
@@ -171,12 +196,13 @@ the result:</p>
   <span class="token operator">|</span> jq <span class="token parameter variable">-e</span> <span class="token string">'.run.total > 0 and .run.failed == 0'</span></code></pre></div>
     <nav class="pager" aria-label="More pages"><a class="prev" href="/docs/guide-sign-in"><span>Previous</span>Behind a login</a><a class="next" href="/docs/guide-azure-devops"><span>Next</span>Azure DevOps</a></nav>
     <hr>
-    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20GitHub%20Actions">Tell us</a>. Updated 2026-12-25.</p>
+    <p class="foot">Unclear or wrong? <a href="mailto:hi@runbrowser.dev?subject=Docs%3A%20GitHub%20Actions">Tell us</a>. Updated 2026-12-26.</p>
   </main>
   <aside class="toc">
     <span class="toc-title">On this page</span>
     <a href="#what-you-see">What you see</a>
     <a href="#test-the-app-before-it-is-deployed">Test the app before it is deployed</a>
+    <a href="#test-a-pull-requests-preview">Test a pull request's preview</a>
     <a href="#good-to-know">Good to know</a>
     <a href="#all-settings">All settings</a>
     <a href="#without-the-action">Without the action</a>

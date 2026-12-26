@@ -67,8 +67,11 @@ Removes it.
 
 ### `POST /v1/checks/{checkId}/run`
 
-Runs it now and waits for the result. Starter and up. Add `?tunnel=name` to use
-that tunnel for this run only.
+Runs it now and waits for the result. Starter and up. For this run only:
+
+- `?tunnel=name` goes through that tunnel.
+- `?baseUrl=https://pr-123.example.com` does the steps there, for
+  [a pull request's preview](guide-github-actions.md#test-a-pull-requests-preview).
 
 ### `GET /v1/checks/{checkId}/runs`
 
@@ -148,7 +151,7 @@ failed until a person approves it. Below that it counts as passed.
 The same, by name: `?name=Checkout`. Upper and lower case don't matter. If two
 suites share the name, it answers `409` and runs neither.
 
-Both calls take `?tunnel=name`, for this run only.
+Both calls take `?tunnel=` and `?baseUrl=`, as one check does.
 
 ## Browser contexts
 

@@ -45,6 +45,7 @@ A check that fails is not an error. The call answers `200`, and the result is in
 | `400 empty_suite` | The suite has nothing to run | Add a check, or resume one |
 | `400 context_required` | `savesContext` without a `contextId` | Send both |
 | `400 invalid_context` | That isn't a context id | Use the id from `POST /v1/contexts` |
+| `400 invalid_base_url` | `baseUrl` is not just a site | Send `https://pr-123.example.com`, without a page |
 | `400 invalid_tunnel` | Not a possible tunnel name | Use letters, digits, `.`, `-` and `_`, up to 64 |
 | `403 not_in_plan` | The message names the plan you need | Move up, or leave it out |
 | `404 not_found` | Not in your organisation | Check the id or name |
